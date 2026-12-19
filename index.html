@@ -392,8 +392,8 @@
         <!-- ==================== VIEW 1: HOME ==================== -->
         <div id="viewHome" class="space-y-3.5">
 
-            <!-- بطاقة الهوية المصغرة في الأعلى -->
-            <div onclick="switchMainView('profile')" class="glass-card px-4 py-3 flex items-center justify-between cursor-pointer hover:border-[#b91c3c] transition active:scale-[0.99]">
+            <!-- بطاقة الهوية المصغرة في الأعلى (تبرز للمستخدم الجديد قبل التفعيل — تعديل ٢) -->
+            <div id="miniIdentityCard" onclick="switchMainView('profile')" class="glass-card px-4 py-3 flex items-center justify-between cursor-pointer hover:border-[#b91c3c] transition active:scale-[0.99]">
                 <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#fbf8f5] border border-[#dfd3c3] px-3 py-1 rounded-full tabular-nums" id="miniHeartsBadge">
                     <svg class="w-3.5 h-3.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                     <span>0</span>
@@ -401,6 +401,7 @@
                 <div class="flex items-center gap-2 min-w-0">
                     <span id="homeSoulmateChip" class="hidden inline-flex items-center gap-1 text-[10px] font-black text-[#9f1239] bg-[#fbf8f5] border border-[#dfd3c3] px-2 py-0.5 rounded-full shrink-0"></span>
                     <span id="miniHandleDisplay" class="unified-field-text uppercase truncate">فعّل رمزك</span>
+                    <span id="miniActivatePill" class="hidden text-[10px] font-extrabold text-white bg-[#9f1239] px-2.5 py-0.5 rounded-full shrink-0">للبدء</span>
                     <div id="miniUserAvatar" class="pulse-avatar-circle text-[#9f1239]">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
@@ -873,7 +874,11 @@
 
                 <span id="sheetSenderIdentityBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#dfd3c3] text-[10px] font-bold text-stone-600 truncate"></span>
 
-                <div id="sheetPulseScoreHeart"></div>
+                <!-- تعديل رقم ٣: النسبة الرقمية بوضوح بجانب قلب النسبة -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="sheetNotePercentLabel" class="text-xs font-black text-[#9f1239] tabular-nums">0%</span>
+                    <div id="sheetPulseScoreHeart"></div>
+                </div>
             </div>
 
             <!-- بوكس الأصدقاء -->
@@ -1052,6 +1057,7 @@
             pin: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>',
             trashMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
             dotsMenu: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+            lockOpen: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
             defaultUserSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
             defaultHeartSvg: '<svg class="w-8 h-8 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
         };
@@ -1111,6 +1117,24 @@
         let isFirstPulseLoad = true;
         let activeStreaksCache = {};
         let streakDatesCache = {};
+
+        // ================= EDIT 2: MINI IDENTITY ACTIVATION STATE =================
+        function syncMiniIdentityCard() {
+            const card = document.getElementById('miniIdentityCard');
+            const display = document.getElementById('miniHandleDisplay');
+            const pill = document.getElementById('miniActivatePill');
+            if (!card || !display || !pill) return;
+
+            if (userHandle) {
+                display.textContent = userHandle;
+                pill.classList.add('hidden');
+                card.classList.remove('border-[#9f1239]');
+            } else {
+                display.textContent = 'فعّل رمزك';
+                pill.classList.remove('hidden');
+                card.classList.add('border-[#9f1239]');
+            }
+        }
 
         // ================= SOULMATE LINK (∞) & STREAK FOR LINKED ONLY =================
         function isLinkedWith(handle) {
@@ -1575,7 +1599,7 @@
         }
 
         // ================= ACCURATE HEART AREA FILL WITH TOOLTIP =================
-        function buildAccurateHeartFill(score, uid, sizeClass = 'w-6 h-6') {
+        function buildAccurateHeartFill(score, uid, sizeClass = 'w-6 h-6', fillColor = '#9f1239') {
             const clamped = Math.max(0, Math.min(100, Number(score) || 0));
             const heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
             const heartBottom = 21.35;
@@ -1596,8 +1620,8 @@
                                 <rect x="2" y="${filledTopY}" width="20" height="${filledHeight}" />
                             </clipPath>
                         </defs>
-                        <path d="${heartPath}" fill="none" stroke="#9f1239" stroke-width="1.85" stroke-linejoin="round" />
-                        <path d="${heartPath}" fill="#9f1239" clip-path="url(#${clipId})" />
+                        <path d="${heartPath}" fill="none" stroke="${fillColor}" stroke-width="1.85" stroke-linejoin="round" />
+                        <path d="${heartPath}" fill="${fillColor}" clip-path="url(#${clipId})" />
                     </svg>
                 </div>
             `;
@@ -1923,6 +1947,7 @@
             selectedSheetMood = '';
             const modal = document.getElementById('sendPulseSheetModal');
             const scoreHeartHost = document.getElementById('sheetPulseScoreHeart');
+            const percentLabel = document.getElementById('sheetNotePercentLabel');
             const noteInput = document.getElementById('loveNote');
             const emojiPopover = document.getElementById('sheetEmojiPickerPopover');
             const statusBox = document.getElementById('sheetDeliveryStatus');
@@ -1935,6 +1960,9 @@
 
             updateSheetSenderBadge();
 
+            if (percentLabel) {
+                percentLabel.textContent = `${effectiveScore}%`;
+            }
             if (scoreHeartHost) {
                 scoreHeartHost.innerHTML = buildAccurateHeartFill(effectiveScore, `sheet_${Date.now()}`, 'w-6 h-6');
             }
@@ -2177,6 +2205,7 @@
                 document.getElementById('profileAlertDot').classList.remove('hidden');
             }
 
+            syncMiniIdentityCard();
             checkIosInstallHint();
             updateSoundUI();
             applyProfileSettingsUI();
@@ -2809,11 +2838,13 @@
                             cacheAvatarForHandle(userHandle, myAvatarData);
                             db.ref('avatars/' + userHandle).set(myAvatarData).catch(() => {});
                         }
+                        syncMiniIdentityCard();
                         syncUserSettingsToCloud();
                         listenForSoulmateState(userHandle);
                         refreshAllAvatarsUI();
                         setHandleLockedState(userHandle);
                         listenForIncomingPulses(userHandle);
+                        listenForSentPulseAcks(userHandle);
                         initPushNotifications(userHandle);
                         renderFriendsManagePage();
                     } else if (userHandle) {
@@ -2827,16 +2858,19 @@
                                     cacheAvatarForHandle(userHandle, myAvatarData);
                                     db.ref('avatars/' + userHandle).set(myAvatarData).catch(() => {});
                                 }
+                                syncMiniIdentityCard();
                                 syncUserSettingsToCloud();
                                 listenForSoulmateState(userHandle);
                                 refreshAllAvatarsUI();
                                 setHandleLockedState(userHandle);
                                 listenForIncomingPulses(userHandle);
+                                listenForSentPulseAcks(userHandle);
                                 initPushNotifications(userHandle);
                                 renderFriendsManagePage();
                             } else {
                                 localStorage.removeItem('feely_user_handle');
                                 userHandle = null;
+                                syncMiniIdentityCard();
                                 document.getElementById('profileAlertDot').classList.remove('hidden');
                             }
                         });
@@ -2974,11 +3008,8 @@
                 const today = new Date().toDateString();
 
                 let currentStreak = data.streak || 0;
-                // ستريك ذكي: يسمح بفترة سماح مرنة ليوم واحد عابر
                 if (data.lastDate && data.lastDate !== today && data.lastDate !== yesterday) {
-                    if (data.lastDate === twoDaysAgo && !data.graceUsed) {
-                        // لا يزال ضمن يوم السماح المرن
-                    } else {
+                    if (!(data.lastDate === twoDaysAgo && !data.graceUsed)) {
                         currentStreak = 0;
                     }
                 }
@@ -3070,6 +3101,7 @@
 
                 db.ref('users/' + currentUser.uid + '/handle').set(handle);
                 db.ref('stats/' + handle + '/receivedCount').transaction(curr => curr || 0);
+                syncMiniIdentityCard();
                 syncUserSettingsToCloud();
                 listenForSoulmateState(handle);
                 if (myAvatarData) {
@@ -3080,6 +3112,7 @@
                 refreshAllAvatarsUI();
                 setHandleLockedState(userHandle);
                 listenForIncomingPulses(userHandle);
+                listenForSentPulseAcks(userHandle);
                 initPushNotifications(userHandle);
                 renderFriendsManagePage();
                 triggerFloatingHearts(14);
@@ -3097,12 +3130,11 @@
         function setHandleLockedState(handle) {
             const input = document.getElementById('usernameInput');
             const btn = document.getElementById('handleActionBtn');
-            const miniDisplay = document.getElementById('miniHandleDisplay');
             const alertDot = document.getElementById('profileAlertDot');
             
             input.value = handle;
             input.disabled = true;
-            if (miniDisplay) miniDisplay.textContent = handle;
+            syncMiniIdentityCard();
             if (alertDot) alertDot.classList.add('hidden');
             
             btn.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`;
@@ -3112,19 +3144,28 @@
 
         function getMyShareableLink() { return window.location.origin + window.location.pathname + '?u=' + userHandle; }
 
+        function getMyShareMessage() {
+            const link = getMyShareableLink();
+            return `افتح رابطي على Feely وأرسل لي نبضتك اليوم (∞): ${link}`;
+        }
+
         function copyMyLink() {
             if (!userHandle) {
                 return showToast("فعّل رمزك أولاً", 'error');
             }
-            const link = getMyShareableLink();
-            navigator.clipboard.writeText(link);
-            showToast("تم النسخ");
+            const msg = getMyShareMessage();
+            navigator.clipboard.writeText(msg);
+            showToast("تم نسخ رابط الدعوة");
         }
 
         function shareMyLink() {
+            if (!userHandle) {
+                return showToast("فعّل رمزك أولاً", 'error');
+            }
             const link = getMyShareableLink();
+            const text = `افتح رابطي على Feely وأرسل لي نبضتك اليوم (∞):`;
             if (navigator.share) {
-                navigator.share({ title: 'Feely', url: link }).catch(() => {});
+                navigator.share({ title: 'Feely', text, url: link }).catch(() => {});
             } else { copyMyLink(); }
         }
 
@@ -3213,13 +3254,17 @@
                             return;
                         }
 
+                        const pulseId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
                         const pulseData = {
+                            pulseId: pulseId,
                             target: target,
                             sender: senderIdentity.name,
                             senderHandle: senderIdentity.handle,
                             score: enforcedScore,
                             mood: moodTag,
                             note: note,
+                            isOpened: false,
+                            openedAt: null,
                             timestamp: Date.now()
                         };
 
@@ -3250,6 +3295,57 @@
             processNext(0);
         }
 
+        // ================= EDIT 1: LOCKED INCOMING & SENT ACK SYNC =================
+        function acceptIncomingPulse(e, index, firebaseKey) {
+            if (e) e.stopPropagation();
+            const item = incomingPulses[index];
+            if (!item || item.isOpened) return;
+
+            const openedAt = Date.now();
+            item.isOpened = true;
+            item.openedAt = openedAt;
+
+            const key = firebaseKey || item._fbKey;
+            if (userHandle && key) {
+                db.ref(`pulses/${userHandle}/${key}`).update({ isOpened: true, openedAt }).catch(() => {});
+            }
+
+            if (item.pulseId && item.senderHandle && item.senderHandle !== 'مجهول') {
+                db.ref(`pulseAcks/${item.senderHandle}/${item.pulseId}`).set({
+                    by: userHandle || '',
+                    openedAt
+                }).catch(() => {});
+            }
+
+            if (unreadPulsesCount > 0) {
+                unreadPulsesCount = Math.max(0, unreadPulsesCount - 1);
+                updateBellBadgeState();
+            }
+
+            triggerFloatingHearts(16);
+            playHeartbeatSound();
+            renderPulsesList();
+        }
+
+        function listenForSentPulseAcks(handle) {
+            if (!handle) return;
+            db.ref(`pulseAcks/${handle}`).on('value', snap => {
+                const acks = snap.val() || {};
+                let changed = false;
+                sentPulses = sentPulses.map(p => {
+                    if (p.pulseId && acks[p.pulseId] && !p.isOpened) {
+                        changed = true;
+                        return { ...p, isOpened: true, openedAt: acks[p.pulseId].openedAt || Date.now() };
+                    }
+                    return p;
+                });
+                if (changed) {
+                    localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
+                    if (activeTab === 'sent') renderPulsesList();
+                }
+            });
+        }
+
         function listenForIncomingPulses(handle) {
             db.ref('pulses/' + handle).on('value', (snapshot) => {
                 const previousCount = incomingPulses.length;
@@ -3271,8 +3367,7 @@
                         highlightedIncomingKey = newestItem?._fbKey || null;
 
                         if (document.visibilityState === 'visible') {
-                            triggerFloatingHearts(20);
-                            playHeartbeatSound();
+                            triggerFloatingHearts(10);
                         } else {
                             unreadPulsesCount += newAdditions;
                             updateBellBadgeState();
@@ -3311,13 +3406,13 @@
             if ("Notification" in window && Notification.permission === "granted") {
                 const moodPart = pulse.mood ? ` · ${pulse.mood}` : '';
                 new Notification("Feely", {
-                    body: `${pulse.sender} (${pulse.score}%)${moodPart}` + (pulse.note ? ` · ${pulse.note}` : ''),
+                    body: `نبضة جديدة من ${pulse.sender}${moodPart}`,
                     icon: "https://cdn-icons-png.flaticon.com/512/2589/2589175.png"
                 });
             }
         }
 
-        // ================= RTL SOCIAL PULSES LIST =================
+        // ================= RTL SOCIAL PULSES LIST (EDITS 1 & 4) =================
         function renderPulsesList() {
             const list = document.getElementById('pulsesList');
             list.innerHTML = '';
@@ -3336,6 +3431,7 @@
             currentData.forEach((item, idx) => {
                 const exactDateTime = formatExactDateTime(item.timestamp);
                 const isIncoming = activeTab === 'incoming';
+                const isLockedIncoming = isIncoming && !item.isOpened;
                 const targetOrSender = isIncoming ? (item.senderHandle || item.sender) : item.target;
                 const isAnonSender = targetOrSender === 'مجهول';
                 const linked = !isAnonSender && isLinkedWith(targetOrSender);
@@ -3352,8 +3448,13 @@
                     ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] bg-[#f5efe6] border border-[#dfd3c3] text-[#9f1239] font-black px-1.5 py-0.5 rounded-full tabular-nums">∞ ${ICONS.heartSmall} <span>${currentStreakVal}</span></span>` 
                     : '';
 
-                const moodBadge = item.mood
-                    ? `<span class="text-[9.5px] bg-[#f5efe6] border border-[#dfd3c3] text-[#9f1239] font-bold px-1.5 py-0.5 rounded-full">${item.mood}</span>`
+                // تعديل رقم ٤: شارة حالة خفيفة بدون إطار سميك + نقطة جديدة لغير المفتوحة
+                const moodBadge = (!isLockedIncoming && item.mood)
+                    ? `<span class="text-[9.5px] bg-[#9f1239]/10 text-[#9f1239] font-bold px-1.5 py-0.5 rounded-full">${item.mood}</span>`
+                    : '';
+
+                const unreadDotHTML = isLockedIncoming
+                    ? `<span class="inline-block size-1.5 rounded-full bg-[#9f1239] shrink-0"></span>`
                     : '';
 
                 const linkTag = linked
@@ -3388,11 +3489,26 @@
                        </div>`
                     : '';
 
-                const noteBlockHTML = item.note
+                const noteBlockHTML = (!isLockedIncoming && item.note)
                     ? `<div class="mt-1 rounded-xl bg-[#ffffff] border border-[#e7ddd0] px-2 py-0.5 text-[10px] text-stone-600 leading-snug break-words">
                            ${item.note}
                        </div>`
                     : '';
+
+                const rightVisualHTML = isLockedIncoming
+                    ? `<button type="button"
+                               onclick="acceptIncomingPulse(event, ${idx}, '${fbKeySafe}')"
+                               title="فتح النبضة"
+                               aria-label="فتح النبضة"
+                               class="grid size-7 place-items-center rounded-full bg-[#fbf8f5] hover:bg-[#f5efe6] text-[#9f1239] border border-[#dfd3c3] transition active:scale-90 shrink-0">
+                           ${ICONS.lockOpen}
+                       </button>`
+                    : buildAccurateHeartFill(
+                        item.score,
+                        cardKey,
+                        'w-6 h-6',
+                        isIncoming ? '#9f1239' : (item.isOpened ? '#9f1239' : '#dfd3c3')
+                    );
 
                 const wrapper = document.createElement('div');
                 wrapper.className = "space-y-0.5";
@@ -3403,6 +3519,10 @@
                     if (openActionMenuKey) {
                         openActionMenuKey = null;
                         renderPulsesList();
+                        return;
+                    }
+                    if (isLockedIncoming) {
+                        acceptIncomingPulse(null, idx, fbKeySafe);
                         return;
                     }
                     if (!isAnonSender) {
@@ -3425,12 +3545,15 @@
                                     ${streakBadge}
                                     ${moodBadge}
                                 </div>
-                                <p class="text-[9.5px] text-stone-500 font-medium tabular-nums tracking-tight">${exactDateTime}</p>
+                                <div class="flex items-center gap-1.5">
+                                    ${unreadDotHTML}
+                                    <p class="text-[9.5px] text-stone-500 font-medium tabular-nums tracking-tight">${exactDateTime}</p>
+                                </div>
                             </div>
                         </div>
 
                         <div class="self-center shrink-0">
-                            ${buildAccurateHeartFill(item.score, cardKey, 'w-6 h-6')}
+                            ${rightVisualHTML}
                         </div>
                     </div>
                     ${noteBlockHTML}
