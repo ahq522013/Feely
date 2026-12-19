@@ -1202,7 +1202,7 @@
                                 <button type="button" onclick="acceptSoulmateRequest('${reqHandle}')"
                                         class="px-2.5 py-1 rounded-lg bg-[#9f1239] text-white text-[10px] font-bold transition active:scale-95">قبول</button>
                                 <button type="button" onclick="declineSoulmateRequest('${reqHandle}')"
-                                        class="px-2 py-1 rounded-lg bg-[#fbf8f5] text-stone-600 border border-[#dfd3c3] text-[10px] font-bold transition active:scale-95">رفض</button>
+                                        class="px-2.5 py-1 rounded-lg bg-[#fbf8f5] text-stone-600 border border-[#dfd3c3] text-[10px] font-bold transition active:scale-95">رفض</button>
                             </div>
                             <span class="font-mono text-[11px] font-black text-slate-800 uppercase truncate">∞ ${reqHandle}</span>
                         `;
@@ -3295,7 +3295,7 @@
             processNext(0);
         }
 
-        // ================= EDIT 1: LOCKED INCOMING & SENT ACK SYNC =================
+        // ================= EDIT 1: LOCKED INCOMING & SENT ACK SYNC (INCLUDING SELF-SEND) =================
         function acceptIncomingPulse(e, index, firebaseKey) {
             if (e) e.stopPropagation();
             const item = incomingPulses[index];
@@ -3315,6 +3315,21 @@
                     by: userHandle || '',
                     openedAt
                 }).catch(() => {});
+            }
+
+            // مزامنة فورية لـ sentPulses (تضمن تحوّل القلب فوراً حتى عند الإرسال للنفس)
+            if (item.pulseId) {
+                let sentChanged = false;
+                sentPulses = sentPulses.map(p => {
+                    if (p.pulseId === item.pulseId) {
+                        sentChanged = true;
+                        return { ...p, isOpened: true, openedAt };
+                    }
+                    return p;
+                });
+                if (sentChanged) {
+                    localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
+                }
             }
 
             if (unreadPulsesCount > 0) {
@@ -3389,6 +3404,7 @@
                 db.ref('stats/' + handle + '/receivedCount').set(totalCount);
 
                 if (activeTab === 'incoming') renderPulsesList();
+                else renderPulsesList();
             });
         }
 
@@ -3495,6 +3511,11 @@
                        </div>`
                     : '';
 
+                const matchedIncoming = (!isIncoming && item.pulseId)
+                    ? incomingPulses.find(inc => inc.pulseId === item.pulseId)
+                    : null;
+                const isSentOpened = Boolean(item.isOpened || (matchedIncoming && matchedIncoming.isOpened));
+
                 const rightVisualHTML = isLockedIncoming
                     ? `<button type="button"
                                onclick="acceptIncomingPulse(event, ${idx}, '${fbKeySafe}')"
@@ -3507,7 +3528,7 @@
                         item.score,
                         cardKey,
                         'w-6 h-6',
-                        isIncoming ? '#9f1239' : (item.isOpened ? '#9f1239' : '#dfd3c3')
+                        isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3')
                     );
 
                 const wrapper = document.createElement('div');
