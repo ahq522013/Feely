@@ -232,6 +232,29 @@
             box-shadow: 0 8px 18px -8px rgba(159, 18, 57, 0.12);
         }
 
+        /* Veil Overlay for Locked Incoming Pulses with Smooth Fade */
+        .pulse-item-card.is-locked-veil {
+            position: relative;
+            overflow: hidden;
+        }
+        .pulse-veil-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(245, 239, 230, 0.78);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 15;
+            opacity: 1;
+            transition: opacity 0.24s ease;
+        }
+        .pulse-veil-overlay.is-fading {
+            opacity: 0;
+            pointer-events: none;
+        }
+
         /* Heart Send Button & Circular Progress Ring */
         @keyframes heartHalo {
             0% { box-shadow: 0 0 0 0 rgba(159, 18, 57, 0.25); }
@@ -448,7 +471,6 @@
 
             <!-- بطاقة إرسال النبضة -->
             <section class="glass-card p-5 sm:p-6 space-y-3 relative">
-                <!-- أيقونة التصفح الخفي وبوكس تنبيه صغير متناسق بجانبها -->
                 <div class="absolute top-4 right-4 z-10 flex items-center gap-1.5">
                     <button type="button" id="anonymousToggleBtn" onclick="toggleAnonymousMode()" title="التصفح الخفي"
                             class="grid size-8 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 border border-[#dfd3c3] hover:border-[#b91c3c] transition-all active:scale-90 shrink-0">
@@ -467,7 +489,6 @@
                 </div>
 
                 <div class="text-center space-y-2.5 pt-2 relative">
-                    <!-- زر القلب الدائري مع إطار الشحن الدائري حوله -->
                     <div class="relative inline-flex flex-col items-center justify-center">
                         <button type="button" id="mainHeartOrb"
                                 onpointerdown="startHeartCharge(event)"
@@ -488,7 +509,6 @@
                                         stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
                             </svg>
 
-                            <!-- القلب بلون أحمر قاتم متزن ومع حد أسود عند تفعيل وضع التخفي -->
                             <svg id="dynamicHeartSvg" style="transform: scale(0.68);" class="w-12 h-12 transition-transform duration-75 drop-shadow-sm pointer-events-none relative z-10" viewBox="0 0 24 24">
                                 <defs>
                                     <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -506,7 +526,6 @@
                         </button>
                     </div>
 
-                    <!-- النص الإرشادي بخط صغير رصاصي تحت القلب -->
                     <p id="heartGuideHint" class="text-[11px] font-medium text-stone-500 pt-0.5">لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة</p>
                 </div>
             </section>
@@ -551,7 +570,6 @@
                     </h2>
                 </div>
 
-                <!-- بطاقة الارتباط الرسمي (∞) أو إرسال طلب ارتباط -->
                 <div id="soulmateLinkBox" class="rounded-2xl bg-[#fbf8f5] border border-[#dfd3c3] p-3 space-y-2.5">
                     <div id="activeSoulmateBanner" class="hidden flex items-center justify-between gap-2">
                         <button type="button" onclick="unlinkSoulmate()"
@@ -575,18 +593,14 @@
                     </div>
 
                     <div id="outgoingSoulmatePending" class="hidden text-[10px] font-bold text-stone-500 text-right"></div>
-
-                    <!-- طلبات الارتباط الواردة -->
                     <div id="incomingSoulmateRequestsList" class="space-y-1.5"></div>
                 </div>
 
-                <!-- تنبيه ستريك المرتبطين النشط لم يُحدَّث اليوم -->
                 <div id="streakReminderBanner" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#dfd3c3] px-3 py-2 text-[10px] font-bold text-[#9f1239] flex items-center justify-between">
                     <span id="streakReminderText">ستريك الارتباط (∞) بانتظار نبضة اليوم</span>
                     <span class="size-2 rounded-full bg-[#9f1239]"></span>
                 </div>
 
-                <!-- إضافة رمز صديق جديد -->
                 <div class="white-compact-box flex items-center gap-1.5 px-2 py-1.5 shadow-2xs">
                     <button type="button" onclick="confirmAddRecipient()" title="إضافة"
                             class="size-7 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#dfd3c3] flex items-center justify-center shrink-0 transition-all active:scale-90">
@@ -600,7 +614,6 @@
                            class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase pr-1">
                 </div>
 
-                <!-- تصفية سريعة لقائمة الأصدقاء -->
                 <div class="white-compact-box bg-[#ffffff] flex items-center gap-1.5 px-2.5 py-1 shadow-2xs">
                     <svg class="w-3.5 h-3.5 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -610,7 +623,6 @@
                            class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase">
                 </div>
 
-                <!-- قائمة الأصدقاء للإدارة والتثبيت والحذف والاختيار الافتراضي -->
                 <div id="friendsManageList" class="smooth-scroll-list space-y-2 max-h-96 overflow-y-auto px-0.5 py-0.5">
                     <div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-7 px-4 text-center">
                         <p class="text-xs text-stone-500 font-medium">لا يوجد أصدقاء</p>
@@ -635,7 +647,6 @@
                     </div>
                 </form>
 
-                <!-- آخر عمليات البحث -->
                 <div id="recentSearchesSection" class="hidden space-y-1.5 pt-1">
                     <div class="flex items-center justify-between">
                         <button type="button" onclick="clearRecentSearches()" class="text-[10px] text-stone-500 hover:text-[#9f1239]">مسح</button>
@@ -644,22 +655,15 @@
                     <div id="recentSearchesList" class="flex flex-wrap gap-1.5"></div>
                 </div>
 
-                <!-- نتيجة البحث -->
                 <div id="searchResultBox" class="hidden pt-2 border-t border-[#dfd3c3] space-y-3">
                     <div class="bg-[#fbf8f5] rounded-3xl p-5 border border-[#dfd3c3] text-center space-y-3 shadow-xs">
-                        <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-[#881337] to-[#be123c] text-white font-mono text-xl font-black flex items-center justify-center mx-auto shadow-md overflow-hidden" id="searchResultAvatar">
-                            ?
-                        </div>
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-[#881337] to-[#be123c] text-white font-mono text-xl font-black flex items-center justify-center mx-auto shadow-md overflow-hidden" id="searchResultAvatar">?</div>
                         <div id="searchResultHandle" class="font-mono text-2xl font-black tracking-[0.25em] text-slate-900 uppercase break-all">---</div>
                         <div id="searchResultLinkBadge" class="hidden text-xs font-black text-[#9f1239]"></div>
                         
                         <div class="flex flex-wrap items-center justify-center gap-2">
-                            <span id="searchResultHearts" class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#dfd3c3] px-3.5 py-1.5 rounded-full tabular-nums">
-                                0
-                            </span>
-                            <span id="searchResultStreak" class="hidden inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-[#f5efe6] border border-[#dfd3c3] px-3 py-1.5 rounded-full tabular-nums">
-                                0
-                            </span>
+                            <span id="searchResultHearts" class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#dfd3c3] px-3.5 py-1.5 rounded-full tabular-nums">0</span>
+                            <span id="searchResultStreak" class="hidden inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-[#f5efe6] border border-[#dfd3c3] px-3 py-1.5 rounded-full tabular-nums">0</span>
                         </div>
 
                         <div class="pt-2 flex gap-2">
@@ -725,13 +729,11 @@
                     </div>
                 </div>
 
-                <!-- تنبيه تثبيت PWA على آيفون (يظهر فقط لمستخدمي Safari على iOS خارج التطبيق المثبت) -->
                 <div id="iosInstallHintBox" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#dfd3c3] p-3 text-right space-y-1">
                     <p class="text-[11px] font-bold text-[#9f1239]">تثبيت Feely على شاشة الآيفون</p>
                     <p class="text-[10px] text-stone-600 leading-relaxed">افتح الرابط في Safari، اضغط زر المشاركة في الأسفل، ثم اختر «إضافة إلى الشاشة الرئيسية» لتصلك النبضات كالتطبيقات.</p>
                 </div>
 
-                <!-- ضوابط الخصوصية والعدّاد والارتباط -->
                 <div class="bg-[#fbf8f5] rounded-2xl p-3.5 border border-[#dfd3c3] space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="text-right">
@@ -771,7 +773,6 @@
                     </div>
                 </div>
 
-                <!-- إعدادات الصوت والحساب داخل صفحة ملفي -->
                 <div class="bg-[#fbf8f5] rounded-2xl p-3.5 border border-[#dfd3c3] space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <button type="button" id="soundToggleBtn" onclick="toggleSoundEffect()"
@@ -819,10 +820,9 @@
 
     </main>
 
-    <!-- الشريط السفلي الثابت غير العائم (٤ أيقونات: النبض، المقربون، البحث، الجرس) -->
+    <!-- الشريط السفلي الثابت غير العائم -->
     <nav class="fixed-bottom-nav" aria-label="التنقل السفلي">
         <div class="w-full max-w-md mx-auto h-[62px] px-4 flex items-center justify-around">
-            <!-- 1. النبض -->
             <button type="button" id="navHomeBtn" onclick="switchMainView('home')" title="النبض"
                     class="grid size-10 place-items-center rounded-full bg-[#9f1239] text-white shadow-sm transition-all active:scale-90">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -830,7 +830,6 @@
                 </svg>
             </button>
 
-            <!-- 2. المقربون -->
             <button type="button" id="navFriendsBtn" onclick="switchMainView('friends')" title="المقربون"
                     class="relative grid size-10 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] transition-all active:scale-90">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -839,7 +838,6 @@
                 <span id="friendsReqDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#fbf8f5]"></span>
             </button>
 
-            <!-- 3. البحث -->
             <button type="button" id="navSearchBtn" onclick="switchMainView('search')" title="البحث"
                     class="grid size-10 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] transition-all active:scale-90">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -847,7 +845,6 @@
                 </svg>
             </button>
 
-            <!-- 4. الجرس -->
             <button id="notificationBellBtn" onclick="handleBellClick()" title="الجرس"
                     class="relative grid size-10 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] transition-all active:scale-90">
                 <svg id="bellSvgIcon" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -861,7 +858,7 @@
         </div>
     </nav>
 
-    <!-- نافذة اختيار الأصدقاء والرسالة القصيرة بعد فك الضغط عن القلب -->
+    <!-- نافذة اختيار الأصدقاء والرسالة القصيرة -->
     <div id="sendPulseSheetModal" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="sheet-pop-in bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 space-y-3 border border-[#dfd3c3] shadow-2xl relative text-right">
             <div class="flex items-center justify-between gap-2">
@@ -934,7 +931,6 @@
         </div>
     </div>
 
-    <!-- Footer -->
     <footer class="mt-2 text-center text-[11px] text-stone-500 py-2">
         Feely © 2026
     </footer>
@@ -1016,14 +1012,7 @@
                 display: "standalone",
                 background_color: "#FBF8F5",
                 theme_color: "#FBF8F5",
-                icons: [
-                    {
-                        src: iconDataUrl,
-                        sizes: "512x512",
-                        type: "image/svg+xml",
-                        purpose: "any maskable"
-                    }
-                ]
+                icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
             };
 
             const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
@@ -1050,7 +1039,6 @@
             pin: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>',
             trashMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
             dotsMenu: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
-            lockOpen: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
             defaultUserSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
             defaultHeartSvg: '<svg class="w-8 h-8 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
         };
@@ -1147,22 +1135,12 @@
             updateBellBadgeState();
 
             if (linkedPartnerHandle) {
-                if (homeChip) {
-                    homeChip.textContent = `∞ ${linkedPartnerHandle}`;
-                    homeChip.classList.remove('hidden');
-                }
+                if (homeChip) { homeChip.textContent = `∞ ${linkedPartnerHandle}`; homeChip.classList.remove('hidden'); }
                 if (profileBadge) {
-                    if (showLinkBadgeSetting) {
-                        profileBadge.textContent = `∞ مرتبط بـ ${linkedPartnerHandle}`;
-                        profileBadge.classList.remove('hidden');
-                    } else {
-                        profileBadge.classList.add('hidden');
-                    }
+                    if (showLinkBadgeSetting) { profileBadge.textContent = `∞ مرتبط بـ ${linkedPartnerHandle}`; profileBadge.classList.remove('hidden'); }
+                    else profileBadge.classList.add('hidden');
                 }
-                if (activeBanner && activeText) {
-                    activeText.textContent = `مرتبط بـ ${linkedPartnerHandle}`;
-                    activeBanner.classList.remove('hidden');
-                }
+                if (activeBanner && activeText) { activeText.textContent = `مرتبط بـ ${linkedPartnerHandle}`; activeBanner.classList.remove('hidden'); }
                 if (reqRow) reqRow.classList.add('hidden');
                 if (outPending) outPending.classList.add('hidden');
             } else {
@@ -1174,9 +1152,7 @@
                     if (outgoingLinkTarget) {
                         outPending.textContent = `طلب ارتباط مرسل إلى (${outgoingLinkTarget}) بانتظار الموافقة`;
                         outPending.classList.remove('hidden');
-                    } else {
-                        outPending.classList.add('hidden');
-                    }
+                    } else outPending.classList.add('hidden');
                 }
             }
 
@@ -1188,10 +1164,8 @@
                         row.className = 'flex items-center justify-between gap-2 bg-[#f5efe6] border border-[#dfd3c3] rounded-xl px-2.5 py-2';
                         row.innerHTML = `
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="acceptSoulmateRequest('${reqHandle}')"
-                                        class="px-2.5 py-1 rounded-lg bg-[#9f1239] text-white text-[10px] font-bold transition active:scale-95">قبول</button>
-                                <button type="button" onclick="declineSoulmateRequest('${reqHandle}')"
-                                        class="px-2.5 py-1 rounded-lg bg-[#fbf8f5] text-stone-600 border border-[#dfd3c3] text-[10px] font-bold transition active:scale-95">رفض</button>
+                                <button type="button" onclick="acceptSoulmateRequest('${reqHandle}')" class="px-2.5 py-1 rounded-lg bg-[#9f1239] text-white text-[10px] font-bold transition active:scale-95">قبول</button>
+                                <button type="button" onclick="declineSoulmateRequest('${reqHandle}')" class="px-2.5 py-1 rounded-lg bg-[#fbf8f5] text-stone-600 border border-[#dfd3c3] text-[10px] font-bold transition active:scale-95">رفض</button>
                             </div>
                             <span class="font-mono text-[11px] font-black text-slate-800 uppercase truncate">∞ ${reqHandle}</span>
                         `;
@@ -1220,9 +1194,7 @@
                     const targetInput = document.getElementById('targetIdInput');
                     if (targetInput && !targetInput.value.trim()) targetInput.value = linkedPartnerHandle;
                     checkTargetStreak(linkedPartnerHandle);
-                } else {
-                    localStorage.removeItem('feely_linked_partner');
-                }
+                } else localStorage.removeItem('feely_linked_partner');
                 applySoulmateUI();
             });
 
@@ -1337,24 +1309,21 @@
         function toggleCounterVisibilitySetting() {
             showCounterSetting = !showCounterSetting;
             localStorage.setItem('feely_show_counter', String(showCounterSetting));
-            applyProfileSettingsUI();
-            syncUserSettingsToCloud();
+            applyProfileSettingsUI(); syncUserSettingsToCloud();
             if (navigator.vibrate) navigator.vibrate(10);
         }
 
         function toggleLinkBadgeVisibilitySetting() {
             showLinkBadgeSetting = !showLinkBadgeSetting;
             localStorage.setItem('feely_show_link_badge', String(showLinkBadgeSetting));
-            applyProfileSettingsUI();
-            syncUserSettingsToCloud();
+            applyProfileSettingsUI(); syncUserSettingsToCloud();
             if (navigator.vibrate) navigator.vibrate(10);
         }
 
         function toggleAllowAnonymousSetting() {
             allowAnonymousSetting = !allowAnonymousSetting;
             localStorage.setItem('feely_allow_anonymous', String(allowAnonymousSetting));
-            applyProfileSettingsUI();
-            syncUserSettingsToCloud();
+            applyProfileSettingsUI(); syncUserSettingsToCloud();
             if (navigator.vibrate) navigator.vibrate(10);
             showToast(allowAnonymousSetting ? 'تم تفعيل استقبال المجهول' : 'تم إيقاف استقبال المجهول');
         }
@@ -1390,10 +1359,7 @@
         function fetchHandleAvatarFromCloud(handle, onLoaded) {
             const clean = (handle || '').trim().toUpperCase();
             if (!clean || clean === 'مجهول') return;
-            if (avatarsCache[clean]) {
-                if (typeof onLoaded === 'function') onLoaded(avatarsCache[clean]);
-                return;
-            }
+            if (avatarsCache[clean]) { if (typeof onLoaded === 'function') onLoaded(avatarsCache[clean]); return; }
             db.ref('avatars/' + clean).once('value', snap => {
                 const val = snap.val();
                 if (val && typeof val === 'string') {
@@ -1437,8 +1403,7 @@
                 img.onload = () => {
                     const canvas = document.createElement('canvas');
                     const size = 160;
-                    canvas.width = size;
-                    canvas.height = size;
+                    canvas.width = size; canvas.height = size;
                     const ctx = canvas.getContext('2d');
                     const minSide = Math.min(img.width, img.height);
                     ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
@@ -1502,9 +1467,7 @@
 
         function showHeartScoreTip(el, e) {
             if (e) e.stopPropagation();
-            document.querySelectorAll('.heart-tooltip-host.tip-visible').forEach(node => {
-                if (node !== el) node.classList.remove('tip-visible');
-            });
+            document.querySelectorAll('.heart-tooltip-host.tip-visible').forEach(node => { if (node !== el) node.classList.remove('tip-visible'); });
             el.classList.add('tip-visible');
             clearTimeout(el._tipTimer);
             el._tipTimer = setTimeout(() => el.classList.remove('tip-visible'), 1400);
@@ -1521,11 +1484,7 @@
                 <div onclick="showHeartScoreTip(this, event)" title="${clamped}%" class="heart-tooltip-host shrink-0 cursor-pointer select-none p-0.5">
                     <span class="heart-score-tip tabular-nums">${clamped}%</span>
                     <svg class="${sizeClass} shrink-0" viewBox="0 0 24 24">
-                        <defs>
-                            <clipPath id="${clipId}">
-                                <rect x="2" y="${filledTopY}" width="20" height="${filledHeight}" />
-                            </clipPath>
-                        </defs>
+                        <defs><clipPath id="${clipId}"><rect x="2" y="${filledTopY}" width="20" height="${filledHeight}" /></clipPath></defs>
                         <path d="${heartPath}" fill="none" stroke="${fillColor}" stroke-width="1.85" stroke-linejoin="round" />
                         <path d="${heartPath}" fill="${fillColor}" clip-path="url(#${clipId})" />
                     </svg>
@@ -1577,9 +1536,7 @@
             if (pending.length > 0) {
                 textEl.textContent = `ستريك الارتباط (∞) بانتظار نبضة اليوم (${pending[0]})`;
                 banner.classList.remove('hidden');
-            } else {
-                banner.classList.add('hidden');
-            }
+            } else banner.classList.add('hidden');
         }
 
         function formatExactDateTime(ts) {
@@ -1614,9 +1571,7 @@
                 unreadPulsesCount = 0;
                 updateBellBadgeState();
                 focusIncomingPulsesWithCue(true);
-            } else {
-                showToast('لا توجد إشعارات جديدة');
-            }
+            } else showToast('لا توجد إشعارات جديدة');
         }
 
         function confirmAddRecipient() {
@@ -1704,8 +1659,7 @@
                 row.onclick = () => setDefaultRecipient(handle);
                 row.innerHTML = `
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="togglePinFriend(event, '${handle}')" title="تثبيت"
-                                class="grid size-7 place-items-center rounded-full border transition active:scale-90 ${isPinned ? 'bg-[#9f1239] text-white border-[#9f1239]' : 'bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border-[#dfd3c3]'}">${ICONS.pin}</button>
+                        <button type="button" onclick="togglePinFriend(event, '${handle}')" title="تثبيت" class="grid size-7 place-items-center rounded-full border transition active:scale-90 ${isPinned ? 'bg-[#9f1239] text-white border-[#9f1239]' : 'bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border-[#dfd3c3]'}">${ICONS.pin}</button>
                         ${!linked ? `<button type="button" onclick="removeFriendFromManage(event, '${handle}')" title="حذف" class="grid size-7 place-items-center rounded-full bg-[#f5efe6] hover:bg-[#9f1239] text-slate-600 hover:text-white border border-[#dfd3c3] transition active:scale-90"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : ''}
                     </div>
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -2189,9 +2143,8 @@
                     const showCnt = settings.showCounter !== false;
                     const showLink = settings.showLinkBadge !== false;
                     const heartsBadge = document.getElementById('searchResultHearts');
-                    if (!showCnt) {
-                        heartsBadge.classList.add('hidden');
-                    } else {
+                    if (!showCnt) heartsBadge.classList.add('hidden');
+                    else {
                         heartsBadge.classList.remove('hidden');
                         db.ref('stats/' + rawCode + '/receivedCount').once('value', countSnap => {
                             heartsBadge.innerHTML = `${ICONS.heartFill} <span>${countSnap.val() || 0}</span>`;
@@ -2201,20 +2154,14 @@
                     const streakEl = document.getElementById('searchResultStreak');
                     db.ref('links/' + rawCode).once('value', linkSnap => {
                         const partner = linkSnap.val();
-                        if (partner && showLink) {
-                            linkBadgeEl.textContent = `∞ مرتبط بـ ${String(partner).toUpperCase()}`;
-                            linkBadgeEl.classList.remove('hidden');
-                        } else {
-                            linkBadgeEl.classList.add('hidden');
-                        }
+                        if (partner && showLink) { linkBadgeEl.textContent = `∞ مرتبط بـ ${String(partner).toUpperCase()}`; linkBadgeEl.classList.remove('hidden'); }
+                        else linkBadgeEl.classList.add('hidden');
                         if (partner && userHandle && String(partner).toUpperCase() === userHandle) {
                             checkTargetStreak(rawCode, (streakVal) => {
                                 streakEl.innerHTML = `∞ ${ICONS.heartSmall} <span>${streakVal}</span>`;
                                 streakEl.classList.remove('hidden');
                             });
-                        } else {
-                            streakEl.classList.add('hidden');
-                        }
+                        } else streakEl.classList.add('hidden');
                     });
                 });
 
@@ -2279,20 +2226,14 @@
                     const showLink = settings.showLinkBadge !== false;
                     db.ref('links/' + cleanHandle).once('value', linkSnap => {
                         const partner = linkSnap.val();
-                        if (partner && showLink) {
-                            friendLinkBadge.textContent = `∞ مرتبط بـ ${String(partner).toUpperCase()}`;
-                            friendLinkBadge.classList.remove('hidden');
-                        } else {
-                            friendLinkBadge.classList.add('hidden');
-                        }
+                        if (partner && showLink) { friendLinkBadge.textContent = `∞ مرتبط بـ ${String(partner).toUpperCase()}`; friendLinkBadge.classList.remove('hidden'); }
+                        else friendLinkBadge.classList.add('hidden');
                         if (partner && userHandle && String(partner).toUpperCase() === userHandle) {
                             checkTargetStreak(cleanHandle, (streakVal) => {
                                 friendStreakEl.innerHTML = `∞ ${ICONS.heartFill} <span>${streakVal}</span>`;
                                 friendStreakEl.classList.remove('hidden');
                             });
-                        } else {
-                            friendStreakEl.classList.add('hidden');
-                        }
+                        } else friendStreakEl.classList.add('hidden');
                     });
                 });
 
@@ -2423,9 +2364,8 @@
                         renderFriendsManagePage();
                     };
 
-                    if (userData.handle) {
-                        activateHandle(userData.handle);
-                    } else if (userHandle) {
+                    if (userData.handle) activateHandle(userData.handle);
+                    else if (userHandle) {
                         const cleanStoredHandle = userHandle.trim().toUpperCase();
                         db.ref('handles/' + cleanStoredHandle).once('value', hSnap => {
                             if (hSnap.exists() && hSnap.val() === user.uid) {
@@ -2440,9 +2380,7 @@
                         });
                     }
                 });
-            } else {
-                auth.signInAnonymously().catch(err => console.error("Anonymous auth error:", err));
-            }
+            } else auth.signInAnonymously().catch(err => console.error("Anonymous auth error:", err));
         });
 
         function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
@@ -2461,9 +2399,7 @@
                     if (err.code === 'auth/credential-already-in-use') auth.signInWithCredential(err.credential).catch(e => showAuthError(e.message));
                     else showAuthError(err.message);
                 });
-            } else {
-                auth.signInWithPopup(provider).catch(err => showAuthError(err.message));
-            }
+            } else auth.signInWithPopup(provider).catch(err => showAuthError(err.message));
         }
 
         function handleSmartEmailAuth(e) {
@@ -2491,9 +2427,7 @@
                         auth.signInWithEmailAndPassword(email, password).then(() => done()).catch(done);
                     } else done(err);
                 });
-            } else {
-                auth.signInWithEmailAndPassword(email, password).then(() => done()).catch(done);
-            }
+            } else auth.signInWithEmailAndPassword(email, password).then(() => done()).catch(done);
         }
 
         function showAuthError(msg) {
@@ -2722,36 +2656,49 @@
         function acceptIncomingPulse(e, index, firebaseKey) {
             if (e) e.stopPropagation();
             const item = incomingPulses[index];
-            if (!item || item.isOpened) return;
+            if (!item || item.isOpened || item._unlocking) return;
 
-            const openedAt = Date.now();
-            item.isOpened = true;
-            item.openedAt = openedAt;
-
+            item._unlocking = true;
             const key = firebaseKey || item._fbKey;
-            if (userHandle && key) db.ref(`pulses/${userHandle}/${key}`).update({ isOpened: true, openedAt }).catch(() => {});
+            const cardSelectorKey = key || `idx_${index}_${item.timestamp || 0}`;
+            const cardEl = document.querySelector(`[data-incoming-key="${cardSelectorKey}"]`);
+            const veilEl = cardEl ? cardEl.querySelector('.pulse-veil-overlay') : null;
 
-            if (item.pulseId && item.senderHandle && item.senderHandle !== 'مجهول') {
-                db.ref(`pulseAcks/${item.senderHandle}/${item.pulseId}`).set({ by: userHandle || '', openedAt }).catch(() => {});
-                db.ref(`sentPulses/${item.senderHandle}/${item.pulseId}`).update({ isOpened: true, openedAt }).catch(() => {});
-            }
+            if (veilEl) veilEl.classList.add('is-fading');
 
-            if (item.pulseId) {
-                let sentChanged = false;
-                sentPulses = sentPulses.map(p => {
-                    if (p.pulseId === item.pulseId) { sentChanged = true; return { ...p, isOpened: true, openedAt }; }
-                    return p;
-                });
-                if (sentChanged) localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
-            }
+            const finalizeOpen = () => {
+                const openedAt = Date.now();
+                item._unlocking = false;
+                item.isOpened = true;
+                item.openedAt = openedAt;
 
-            if (unreadPulsesCount > 0) {
-                unreadPulsesCount = Math.max(0, unreadPulsesCount - 1);
-                updateBellBadgeState();
-            }
-            triggerFloatingHearts(16);
-            playHeartbeatSound();
-            renderPulsesList();
+                if (userHandle && key) db.ref(`pulses/${userHandle}/${key}`).update({ isOpened: true, openedAt }).catch(() => {});
+
+                if (item.pulseId && item.senderHandle && item.senderHandle !== 'مجهول') {
+                    db.ref(`pulseAcks/${item.senderHandle}/${item.pulseId}`).set({ by: userHandle || '', openedAt }).catch(() => {});
+                    db.ref(`sentPulses/${item.senderHandle}/${item.pulseId}`).update({ isOpened: true, openedAt }).catch(() => {});
+                }
+
+                if (item.pulseId) {
+                    let sentChanged = false;
+                    sentPulses = sentPulses.map(p => {
+                        if (p.pulseId === item.pulseId) { sentChanged = true; return { ...p, isOpened: true, openedAt }; }
+                        return p;
+                    });
+                    if (sentChanged) localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
+                }
+
+                if (unreadPulsesCount > 0) {
+                    unreadPulsesCount = Math.max(0, unreadPulsesCount - 1);
+                    updateBellBadgeState();
+                }
+
+                triggerFloatingHearts(16);
+                playHeartbeatSound();
+                renderPulsesList();
+            };
+
+            setTimeout(finalizeOpen, veilEl ? 240 : 0);
         }
 
         function mergeSentPulsesState() {
@@ -2893,6 +2840,7 @@
                     : `<div class="pulse-avatar-circle font-mono text-[10px] font-black text-stone-700">${avatarUrl ? `<img src="${avatarUrl}" alt="${targetOrSender}" class="w-full h-full object-cover">` : targetOrSender.charAt(0)}</div>`;
 
                 const fbKeySafe = (item._fbKey || '').replace(/'/g, '');
+                const cardSelectorKey = fbKeySafe || `idx_${idx}_${item.timestamp || 0}`;
                 const besideDotsBarHTML = isMenuOpen
                     ? `<div onclick="event.stopPropagation()" class="pulse-beside-dots-bar status-pill-fade"><button type="button" onclick="deletePulseFromHistory(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="حذف" class="pulse-action-circle hover:bg-[#9f1239] text-stone-500 hover:text-white">${ICONS.trashMini}</button></div>`
                     : '';
@@ -2903,15 +2851,20 @@
                 const matchedIncoming = (!isIncoming && item.pulseId) ? incomingPulses.find(inc => inc.pulseId === item.pulseId) : null;
                 const isSentOpened = Boolean(item.isOpened || (matchedIncoming && matchedIncoming.isOpened));
 
+                const veilOverlayHTML = (isLockedIncoming || item._unlocking)
+                    ? `<div class="pulse-veil-overlay pointer-events-none ${item._unlocking ? 'is-fading' : ''}" aria-hidden="true"><span class="size-2 rounded-full bg-[#9f1239]"></span></div>`
+                    : '';
+
                 const rightVisualHTML = isLockedIncoming
-                    ? `<button type="button" onclick="acceptIncomingPulse(event, ${idx}, '${fbKeySafe}')" title="فتح النبضة" aria-label="فتح النبضة" class="grid size-7 place-items-center rounded-full bg-[#fbf8f5] hover:bg-[#f5efe6] text-[#9f1239] border border-[#dfd3c3] transition active:scale-90 shrink-0">${ICONS.lockOpen}</button>`
+                    ? ''
                     : buildAccurateHeartFill(item.score, cardKey, 'w-6 h-6', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'));
 
                 const wrapper = document.createElement('div');
                 wrapper.className = "space-y-0.5";
 
                 const pulseCard = document.createElement('div');
-                pulseCard.className = `pulse-item-card px-2.5 py-2 text-right cursor-pointer active:scale-[0.99] ${isFresh ? 'pulse-fresh-arrive' : ''}`;
+                pulseCard.className = `pulse-item-card px-2.5 py-2 text-right cursor-pointer active:scale-[0.99] ${isFresh ? 'pulse-fresh-arrive' : ''} ${isLockedIncoming ? 'is-locked-veil' : ''}`;
+                if (isIncoming) pulseCard.setAttribute('data-incoming-key', cardSelectorKey);
                 pulseCard.onclick = () => {
                     if (openActionMenuKey) { openActionMenuKey = null; renderPulsesList(); return; }
                     if (isLockedIncoming) { acceptIncomingPulse(null, idx, fbKeySafe); return; }
@@ -2919,6 +2872,7 @@
                     if (isIncoming && unreadPulsesCount > 0) { unreadPulsesCount = 0; updateBellBadgeState(); }
                 };
                 pulseCard.innerHTML = `
+                    ${veilOverlayHTML}
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             ${avatarHTML}
