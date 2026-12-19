@@ -864,7 +864,6 @@
     <!-- نافذة اختيار الأصدقاء والرسالة القصيرة بعد فك الضغط عن القلب -->
     <div id="sendPulseSheetModal" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="sheet-pop-in bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 space-y-3 border border-[#dfd3c3] shadow-2xl relative text-right">
-            <!-- الشريط العلوي للنافذة -->
             <div class="flex items-center justify-between gap-2">
                 <button type="button" onclick="closeSendPulseSheet()" class="grid size-7 place-items-center rounded-full text-slate-600 hover:text-slate-900 bg-[#fbf8f5] border border-[#dfd3c3] transition active:scale-90 shrink-0">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -874,20 +873,17 @@
 
                 <span id="sheetSenderIdentityBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#dfd3c3] text-[10px] font-bold text-stone-600 truncate"></span>
 
-                <!-- تعديل رقم ٣: النسبة الرقمية بوضوح بجانب قلب النسبة -->
                 <div class="flex items-center gap-1.5 shrink-0">
                     <span id="sheetNotePercentLabel" class="text-xs font-black text-[#9f1239] tabular-nums">0%</span>
                     <div id="sheetPulseScoreHeart"></div>
                 </div>
             </div>
 
-            <!-- بوكس الأصدقاء -->
             <div class="pulse-item-card p-2.5 space-y-1.5">
                 <p class="text-[10.5px] font-bold text-stone-600 px-0.5">اختر صديق:</p>
                 <div id="sheetFriendsContainer" class="smooth-scroll-list flex gap-2.5 overflow-x-auto pb-1 pt-0.5 px-0.5 hide-scrollbar"></div>
             </div>
 
-            <!-- محدد حالة النبضة السريع (اختياري) -->
             <div id="sheetMoodSelector" class="grid grid-cols-4 gap-1.5">
                 <button type="button" data-mood="" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition">عادي</button>
                 <button type="button" data-mood="شوق" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#dfd3c3] transition">شوق</button>
@@ -895,7 +891,6 @@
                 <button type="button" data-mood="ضيق" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#dfd3c3] transition">ضيق</button>
             </div>
 
-            <!-- بوكس إضافة رسالة قصيرة بثبات حد -->
             <div class="relative space-y-2">
                 <div class="sheet-note-box flex items-end gap-1.5 px-2 py-1.5 shadow-2xs">
                     <button type="button" id="sheetEmojiToggleBtn" onclick="toggleSheetEmojiPicker()"
@@ -925,7 +920,6 @@
                     <button type="button" onclick="insertEmojiToNote('💫')" class="text-lg hover:bg-[#f5efe6] rounded-xl hover:scale-115 active:scale-90 transition py-1">💫</button>
                 </div>
 
-                <!-- صف منفصل لزر الإرسال بالأيقونة فقط ومؤشر الحالة -->
                 <div class="flex items-center justify-between gap-2 pt-0.5">
                     <div id="sheetDeliveryStatus" class="hidden status-pill-fade text-[10px] font-bold text-stone-600 py-0.5"></div>
                     <div class="flex-1"></div>
@@ -1001,7 +995,6 @@
         let messaging = null;
         try { messaging = firebase.messaging(); } catch (e) {}
 
-        // ================= PWA MANIFEST & APP ICON GENERATOR =================
         function initPwaManifest() {
             const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="120" fill="#FBF8F5"/><rect x="28" y="28" width="456" height="456" rx="100" fill="#f5efe6" stroke="#dfd3c3" stroke-width="8"/><path d="M256 410l-34-31C118 286 58 232 58 164c0-56 44-100 100-100 32 0 63 15 84 40 21-25 52-40 84-40 56 0 100 44 100 100 0 68-60 122-164 215l-22 31z" fill="#9f1239"/></svg>`;
             const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
@@ -1089,7 +1082,6 @@
         let showLinkBadgeSetting = localStorage.getItem('feely_show_link_badge') !== 'false';
         let allowAnonymousSetting = localStorage.getItem('feely_allow_anonymous') !== 'false';
 
-        // Soulmate (∞) state
         let linkedPartnerHandle = localStorage.getItem('feely_linked_partner') || null;
         let outgoingLinkTarget = null;
         let incomingLinkRequests = [];
@@ -1109,6 +1101,7 @@
         
         let incomingPulses = [];
         let sentPulses = JSON.parse(localStorage.getItem('feely_sent_pulses') || '[]');
+        let latestPulseAcksMap = {};
         let dismissedIncomingKeys = JSON.parse(localStorage.getItem('feely_dismissed_incoming') || '[]');
         let pinnedFriends = JSON.parse(localStorage.getItem('feely_pinned_friends') || '[]');
         let favoriteFriends = JSON.parse(localStorage.getItem('feely_favorite_friends') || '[]');
@@ -1118,7 +1111,6 @@
         let activeStreaksCache = {};
         let streakDatesCache = {};
 
-        // ================= EDIT 2: MINI IDENTITY ACTIVATION STATE =================
         function syncMiniIdentityCard() {
             const card = document.getElementById('miniIdentityCard');
             const display = document.getElementById('miniHandleDisplay');
@@ -1136,7 +1128,6 @@
             }
         }
 
-        // ================= SOULMATE LINK (∞) & STREAK FOR LINKED ONLY =================
         function isLinkedWith(handle) {
             const clean = (handle || '').trim().toUpperCase();
             return Boolean(linkedPartnerHandle && clean && clean === linkedPartnerHandle);
@@ -1152,9 +1143,7 @@
             const reqList = document.getElementById('incomingSoulmateRequestsList');
             const reqDot = document.getElementById('friendsReqDot');
 
-            if (reqDot) {
-                reqDot.classList.toggle('hidden', incomingLinkRequests.length === 0);
-            }
+            if (reqDot) reqDot.classList.toggle('hidden', incomingLinkRequests.length === 0);
             updateBellBadgeState();
 
             if (linkedPartnerHandle) {
@@ -1229,9 +1218,7 @@
                         localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends));
                     }
                     const targetInput = document.getElementById('targetIdInput');
-                    if (targetInput && !targetInput.value.trim()) {
-                        targetInput.value = linkedPartnerHandle;
-                    }
+                    if (targetInput && !targetInput.value.trim()) targetInput.value = linkedPartnerHandle;
                     checkTargetStreak(linkedPartnerHandle);
                 } else {
                     localStorage.removeItem('feely_linked_partner');
@@ -1247,60 +1234,42 @@
         }
 
         function sendSoulmateRequest() {
-            if (!userHandle || !currentUser) {
-                return showToast('فعّل رمزك أولاً من صفحة ملفي', 'error');
-            }
-            if (linkedPartnerHandle) {
-                return showToast(`أنت مرتبط بـ (${linkedPartnerHandle})`, 'error');
-            }
+            if (!userHandle || !currentUser) return showToast('فعّل رمزك أولاً من صفحة ملفي', 'error');
+            if (linkedPartnerHandle) return showToast(`أنت مرتبط بـ (${linkedPartnerHandle})`, 'error');
             const input = document.getElementById('soulmateTargetInput');
             const target = (input?.value || '').trim().toUpperCase();
-            if (!target) {
-                return showToast('أدخل رمز الشريك', 'error');
-            }
-            if (target === userHandle) {
-                return showToast('لا يمكنك الارتباط برمزك نفسه', 'error');
-            }
+            if (!target) return showToast('أدخل رمز الشريك', 'error');
+            if (target === userHandle) return showToast('لا يمكنك الارتباط برمزك نفسه', 'error');
 
             db.ref('handles/' + target).once('value', snap => {
-                if (!snap.exists()) {
-                    return showToast(`(${target}) غير موجود`, 'error');
-                }
-                db.ref('linkRequests/' + target + '/' + userHandle).set({
-                    from: userHandle,
-                    timestamp: Date.now()
-                }).then(() => {
+                if (!snap.exists()) return showToast(`(${target}) غير موجود`, 'error');
+                db.ref('linkRequests/' + target + '/' + userHandle).set({ from: userHandle, timestamp: Date.now() }).then(() => {
                     outgoingLinkTarget = target;
                     if (input) input.value = '';
                     applySoulmateUI();
                     showToast(`تم إرسال طلب ارتباط (∞) إلى (${target})`);
-                }).catch(err => {
-                    showToast(err.code === 'PERMISSION_DENIED' ? 'تعذر الإرسال: راجع صلاحيات قاعدة البيانات' : err.message, 'error');
-                });
+                }).catch(err => showToast(err.code === 'PERMISSION_DENIED' ? 'تعذر الإرسال: راجع صلاحيات قاعدة البيانات' : err.message, 'error'));
             });
         }
 
         function acceptSoulmateRequest(requesterHandle) {
             if (!userHandle) return;
             const cleanReq = requesterHandle.trim().toUpperCase();
-
-            db.ref('links/' + userHandle).set(cleanReq).then(() => {
-                return db.ref('links/' + cleanReq).set(userHandle);
-            }).then(() => {
-                db.ref('linkRequests/' + userHandle + '/' + cleanReq).remove().catch(() => {});
-                db.ref('linkRequests/' + cleanReq + '/' + userHandle).remove().catch(() => {});
-                linkedPartnerHandle = cleanReq;
-                localStorage.setItem('feely_linked_partner', cleanReq);
-                pinnedFriends = [cleanReq, ...pinnedFriends.filter(f => f !== cleanReq)];
-                localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends));
-                const targetInput = document.getElementById('targetIdInput');
-                if (targetInput) targetInput.value = cleanReq;
-                checkTargetStreak(cleanReq);
-                applySoulmateUI();
-                showToast(`تم الارتباط (∞) مع (${cleanReq})`);
-            }).catch(err => {
-                showToast(err.code === 'PERMISSION_DENIED' ? 'تعذر القبول: راجع صلاحيات قاعدة البيانات' : err.message, 'error');
-            });
+            db.ref('links/' + userHandle).set(cleanReq)
+                .then(() => db.ref('links/' + cleanReq).set(userHandle))
+                .then(() => {
+                    db.ref('linkRequests/' + userHandle + '/' + cleanReq).remove().catch(() => {});
+                    db.ref('linkRequests/' + cleanReq + '/' + userHandle).remove().catch(() => {});
+                    linkedPartnerHandle = cleanReq;
+                    localStorage.setItem('feely_linked_partner', cleanReq);
+                    pinnedFriends = [cleanReq, ...pinnedFriends.filter(f => f !== cleanReq)];
+                    localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends));
+                    const targetInput = document.getElementById('targetIdInput');
+                    if (targetInput) targetInput.value = cleanReq;
+                    checkTargetStreak(cleanReq);
+                    applySoulmateUI();
+                    showToast(`تم الارتباط (∞) مع (${cleanReq})`);
+                }).catch(err => showToast(err.code === 'PERMISSION_DENIED' ? 'تعذر القبول: راجع صلاحيات قاعدة البيانات' : err.message, 'error'));
         }
 
         function declineSoulmateRequest(requesterHandle) {
@@ -1315,17 +1284,11 @@
             if (!userHandle || !linkedPartnerHandle) return;
             const partner = linkedPartnerHandle;
             const pairKey = getFirebasePairKey(userHandle, partner);
-
             db.ref('links/' + userHandle).remove().catch(() => {});
             db.ref('links/' + partner).once('value', snap => {
-                if (snap.val() === userHandle) {
-                    db.ref('links/' + partner).remove().catch(() => {});
-                }
+                if (snap.val() === userHandle) db.ref('links/' + partner).remove().catch(() => {});
             });
-            if (pairKey) {
-                db.ref('streaks/' + pairKey).remove().catch(() => {});
-            }
-
+            if (pairKey) db.ref('streaks/' + pairKey).remove().catch(() => {});
             linkedPartnerHandle = null;
             delete activeStreaksCache[partner];
             delete streakDatesCache[partner];
@@ -1334,44 +1297,31 @@
             showToast(`تم فك الارتباط عن (${partner})`);
         }
 
-        // ================= PROFILE PRIVACY & COUNTER TOGGLES =================
         function applyProfileSettingsUI() {
             const counterBtn = document.getElementById('toggleCounterVisibilityBtn');
             const counterKnob = document.getElementById('toggleCounterKnob');
             const counterWrapper = document.getElementById('profileCounterWrapper');
             const miniBadge = document.getElementById('miniHeartsBadge');
-
             if (counterBtn && counterKnob) {
-                counterBtn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                    showCounterSetting ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'
-                }`;
+                counterBtn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${showCounterSetting ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'}`;
                 counterKnob.style.transform = showCounterSetting ? 'translateX(0)' : 'translateX(-20px)';
             }
-            if (counterWrapper) {
-                counterWrapper.classList.toggle('hidden', !showCounterSetting);
-            }
-            if (miniBadge) {
-                miniBadge.classList.toggle('invisible', !showCounterSetting);
-            }
+            if (counterWrapper) counterWrapper.classList.toggle('hidden', !showCounterSetting);
+            if (miniBadge) miniBadge.classList.toggle('invisible', !showCounterSetting);
 
             const linkBtn = document.getElementById('toggleLinkBadgeBtn');
             const linkKnob = document.getElementById('toggleLinkBadgeKnob');
             if (linkBtn && linkKnob) {
-                linkBtn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                    showLinkBadgeSetting ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'
-                }`;
+                linkBtn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${showLinkBadgeSetting ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'}`;
                 linkKnob.style.transform = showLinkBadgeSetting ? 'translateX(0)' : 'translateX(-20px)';
             }
 
             const anonBtn = document.getElementById('toggleAllowAnonBtn');
             const anonKnob = document.getElementById('toggleAllowAnonKnob');
             if (anonBtn && anonKnob) {
-                anonBtn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
-                    allowAnonymousSetting ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'
-                }`;
+                anonBtn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${allowAnonymousSetting ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'}`;
                 anonKnob.style.transform = allowAnonymousSetting ? 'translateX(0)' : 'translateX(-20px)';
             }
-
             applySoulmateUI();
         }
 
@@ -1409,31 +1359,24 @@
             showToast(allowAnonymousSetting ? 'تم تفعيل استقبال المجهول' : 'تم إيقاف استقبال المجهول');
         }
 
-        // ================= iOS INSTALL HINT =================
         function checkIosInstallHint() {
             const box = document.getElementById('iosInstallHintBox');
             if (!box) return;
             const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-            if (isIos && !isStandalone) {
-                box.classList.remove('hidden');
-            }
+            if (isIos && !isStandalone) box.classList.remove('hidden');
         }
 
-        // ================= PULSE CARD ACTION MENU =================
         function togglePulseActionMenu(e, cardKey) {
             if (e) e.stopPropagation();
             openActionMenuKey = openActionMenuKey === cardKey ? null : cardKey;
             renderPulsesList();
         }
 
-        // ================= PROFILE AVATAR & GLOBAL MIRRORING =================
         function getAvatarForHandle(handle) {
             const clean = (handle || '').trim().toUpperCase();
             if (!clean) return null;
-            if (userHandle && clean === userHandle.toUpperCase() && myAvatarData) {
-                return myAvatarData;
-            }
+            if (userHandle && clean === userHandle.toUpperCase() && myAvatarData) return myAvatarData;
             return avatarsCache[clean] || null;
         }
 
@@ -1462,40 +1405,22 @@
 
         function refreshAllAvatarsUI() {
             const profilePreview = document.getElementById('profileAvatarPreview');
-            if (profilePreview) {
-                if (myAvatarData) {
-                    profilePreview.innerHTML = `<img src="${myAvatarData}" alt="Avatar" class="w-full h-full object-cover">`;
-                } else {
-                    profilePreview.innerHTML = ICONS.defaultHeartSvg;
-                }
-            }
+            if (profilePreview) profilePreview.innerHTML = myAvatarData ? `<img src="${myAvatarData}" alt="Avatar" class="w-full h-full object-cover">` : ICONS.defaultHeartSvg;
 
             const miniAvatar = document.getElementById('miniUserAvatar');
-            if (miniAvatar) {
-                if (myAvatarData) {
-                    miniAvatar.innerHTML = `<img src="${myAvatarData}" alt="Avatar" class="w-full h-full object-cover">`;
-                } else {
-                    miniAvatar.innerHTML = ICONS.defaultUserSvg;
-                }
-            }
+            if (miniAvatar) miniAvatar.innerHTML = myAvatarData ? `<img src="${myAvatarData}" alt="Avatar" class="w-full h-full object-cover">` : ICONS.defaultUserSvg;
 
             if (activeFriendHandle) {
                 const fAvatar = getAvatarForHandle(activeFriendHandle);
                 const fEl = document.getElementById('friendProfileAvatar');
-                if (fEl) {
-                    fEl.innerHTML = fAvatar
-                        ? `<img src="${fAvatar}" alt="${activeFriendHandle}" class="w-full h-full object-cover">`
-                        : activeFriendHandle.charAt(0);
-                }
+                if (fEl) fEl.innerHTML = fAvatar ? `<img src="${fAvatar}" alt="${activeFriendHandle}" class="w-full h-full object-cover">` : activeFriendHandle.charAt(0);
             }
 
             const searchHandle = (document.getElementById('searchResultHandle')?.textContent || '').trim().toUpperCase();
             if (searchHandle && searchHandle !== '---') {
                 const sAvatar = getAvatarForHandle(searchHandle);
                 const sEl = document.getElementById('searchResultAvatar');
-                if (sEl && sAvatar) {
-                    sEl.innerHTML = `<img src="${sAvatar}" alt="${searchHandle}" class="w-full h-full object-cover">`;
-                }
+                if (sEl && sAvatar) sEl.innerHTML = `<img src="${sAvatar}" alt="${searchHandle}" class="w-full h-full object-cover">`;
             }
 
             renderFriendsManagePage();
@@ -1506,7 +1431,6 @@
         function handleAvatarFileChange(e) {
             const file = e && e.target && e.target.files && e.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const img = new Image();
@@ -1516,16 +1440,11 @@
                     canvas.width = size;
                     canvas.height = size;
                     const ctx = canvas.getContext('2d');
-
                     const minSide = Math.min(img.width, img.height);
-                    const sx = (img.width - minSide) / 2;
-                    const sy = (img.height - minSide) / 2;
-                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
+                    ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
                     const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
                     myAvatarData = compressedDataUrl;
                     localStorage.setItem('feely_user_avatar', compressedDataUrl);
-
                     if (userHandle) {
                         cacheAvatarForHandle(userHandle, compressedDataUrl);
                         if (currentUser) {
@@ -1533,7 +1452,6 @@
                             db.ref('users/' + currentUser.uid + '/avatar').set(compressedDataUrl).catch(() => {});
                         }
                     }
-
                     refreshAllAvatarsUI();
                     showToast('تم تحديث الصورة الشخصية');
                 };
@@ -1543,7 +1461,6 @@
             e.target.value = '';
         }
 
-        // ================= DELETE PULSE FROM HISTORY (SILENT — NO SOUND/VIBRATION) =================
         function deletePulseFromHistory(e, isIncoming, index, firebaseKey) {
             if (e) e.stopPropagation();
             openActionMenuKey = null;
@@ -1563,13 +1480,16 @@
                 const tabBadge = document.getElementById('incomingTabCountBadge');
                 if (tabBadge) tabBadge.textContent = incomingPulses.length;
             } else {
+                const removed = sentPulses[index];
+                if (removed && removed.pulseId && userHandle) {
+                    db.ref(`sentPulses/${userHandle}/${removed.pulseId}`).remove().catch(() => {});
+                }
                 sentPulses.splice(index, 1);
                 localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
             }
             renderPulsesList();
         }
 
-        // ================= SUBTLE SOCIAL DELIVERY STATUS HELPER =================
         function setSheetDeliveryStatus(text, isError = false, autoHideMs = 2200) {
             const box = document.getElementById('sheetDeliveryStatus');
             if (!box) return;
@@ -1577,15 +1497,9 @@
             box.textContent = text;
             box.className = `status-pill-fade text-[10px] font-bold py-0.5 ${isError ? 'text-[#9f1239]' : 'text-stone-600'}`;
             box.classList.remove('hidden');
-
-            if (autoHideMs > 0) {
-                box._hideTimer = setTimeout(() => {
-                    box.classList.add('hidden');
-                }, autoHideMs);
-            }
+            if (autoHideMs > 0) box._hideTimer = setTimeout(() => box.classList.add('hidden'), autoHideMs);
         }
 
-        // ================= SHOW SCORE TOOLTIP ON MOBILE TAP OR DESKTOP HOVER =================
         function showHeartScoreTip(el, e) {
             if (e) e.stopPropagation();
             document.querySelectorAll('.heart-tooltip-host.tip-visible').forEach(node => {
@@ -1593,26 +1507,18 @@
             });
             el.classList.add('tip-visible');
             clearTimeout(el._tipTimer);
-            el._tipTimer = setTimeout(() => {
-                el.classList.remove('tip-visible');
-            }, 1400);
+            el._tipTimer = setTimeout(() => el.classList.remove('tip-visible'), 1400);
         }
 
-        // ================= ACCURATE HEART AREA FILL WITH TOOLTIP =================
         function buildAccurateHeartFill(score, uid, sizeClass = 'w-6 h-6', fillColor = '#9f1239') {
             const clamped = Math.max(0, Math.min(100, Number(score) || 0));
             const heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
-            const heartBottom = 21.35;
-            const heartSpan = 18.35;
-            const fillRatio = clamped / 100;
-            const filledHeight = +(heartSpan * fillRatio).toFixed(3);
-            const filledTopY = +(heartBottom - filledHeight).toFixed(3);
+            const filledHeight = +(18.35 * (clamped / 100)).toFixed(3);
+            const filledTopY = +(21.35 - filledHeight).toFixed(3);
             const clipId = `heartAreaClip_${uid}`;
 
             return `
-                <div onclick="showHeartScoreTip(this, event)"
-                     title="${clamped}%"
-                     class="heart-tooltip-host shrink-0 cursor-pointer select-none p-0.5">
+                <div onclick="showHeartScoreTip(this, event)" title="${clamped}%" class="heart-tooltip-host shrink-0 cursor-pointer select-none p-0.5">
                     <span class="heart-score-tip tabular-nums">${clamped}%</span>
                     <svg class="${sizeClass} shrink-0" viewBox="0 0 24 24">
                         <defs>
@@ -1627,27 +1533,19 @@
             `;
         }
 
-        // ================= AUTO-GROW SINGLE LINE TEXTAREA =================
         function autoGrowLoveNote(el) {
             if (!el) return;
             el.style.height = 'auto';
             el.style.height = Math.min(el.scrollHeight, 96) + 'px';
         }
 
-        // ================= ORDERED FRIENDS LIST (LINKED PARTNER PINNED FIRST) =================
         function getOrderedFriendsList() {
             const sentTargets = sentPulses.map(p => (p.target || '').trim().toUpperCase()).filter(Boolean);
             const pinnedUpper = pinnedFriends.map(h => h.trim().toUpperCase()).filter(Boolean);
-            const baseList = linkedPartnerHandle
-                ? [linkedPartnerHandle, ...sentTargets, ...pinnedUpper]
-                : [...sentTargets, ...pinnedUpper];
+            const baseList = linkedPartnerHandle ? [linkedPartnerHandle, ...sentTargets, ...pinnedUpper] : [...sentTargets, ...pinnedUpper];
             const combined = [...new Set(baseList)].filter(h => !hiddenFriends.includes(h));
-
             const sortedRest = combined.filter(h => !favoriteFriends.includes(h) && h !== linkedPartnerHandle);
-            if (friendsSortMode === 'streak') {
-                sortedRest.sort((a, b) => (activeStreaksCache[b] || 0) - (activeStreaksCache[a] || 0));
-            }
-
+            if (friendsSortMode === 'streak') sortedRest.sort((a, b) => (activeStreaksCache[b] || 0) - (activeStreaksCache[a] || 0));
             const favs = favoriteFriends.filter(h => combined.includes(h) && h !== linkedPartnerHandle);
             const partnerArr = linkedPartnerHandle && combined.includes(linkedPartnerHandle) ? [linkedPartnerHandle] : [];
             return [...partnerArr, ...favs, ...sortedRest];
@@ -1657,20 +1555,14 @@
             friendsSortMode = friendsSortMode === 'recent' ? 'streak' : 'recent';
             localStorage.setItem('feely_friends_sort', friendsSortMode);
             const btn = document.getElementById('friendsSortToggleBtn');
-            if (btn) {
-                btn.textContent = friendsSortMode === 'streak' ? 'الترتيب: الستريك' : 'الترتيب: الأحدث';
-            }
+            if (btn) btn.textContent = friendsSortMode === 'streak' ? 'الترتيب: الستريك' : 'الترتيب: الأحدث';
             renderFriendsManagePage();
         }
 
         function togglePinFriend(e, handle) {
             if (e) e.stopPropagation();
             const clean = handle.trim().toUpperCase();
-            if (favoriteFriends.includes(clean)) {
-                favoriteFriends = favoriteFriends.filter(f => f !== clean);
-            } else {
-                favoriteFriends.unshift(clean);
-            }
+            favoriteFriends = favoriteFriends.includes(clean) ? favoriteFriends.filter(f => f !== clean) : [clean, ...favoriteFriends];
             localStorage.setItem('feely_favorite_friends', JSON.stringify(favoriteFriends));
             renderFriendsManagePage();
             renderSheetFriendsList();
@@ -1680,71 +1572,44 @@
             const banner = document.getElementById('streakReminderBanner');
             const textEl = document.getElementById('streakReminderText');
             if (!banner || !textEl) return;
-
             const todayStr = new Date().toDateString();
-            const pendingStreakFriends = friends.filter(h => {
-                if (!isLinkedWith(h)) return false;
-                const st = activeStreaksCache[h] || 0;
-                const lastD = streakDatesCache[h] || '';
-                return st > 0 && lastD !== todayStr;
-            });
-
-            if (pendingStreakFriends.length > 0) {
-                textEl.textContent = `ستريك الارتباط (∞) بانتظار نبضة اليوم (${pendingStreakFriends[0]})`;
+            const pending = friends.filter(h => isLinkedWith(h) && (activeStreaksCache[h] || 0) > 0 && (streakDatesCache[h] || '') !== todayStr);
+            if (pending.length > 0) {
+                textEl.textContent = `ستريك الارتباط (∞) بانتظار نبضة اليوم (${pending[0]})`;
                 banner.classList.remove('hidden');
             } else {
                 banner.classList.add('hidden');
             }
         }
 
-        // ================= FORMAT EXACT DATE & TIME =================
         function formatExactDateTime(ts) {
             if (!ts) return '';
             const d = new Date(ts);
-            const timeStr = d.toLocaleTimeString('ar-SA', {
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: true
-            });
-            const day = String(d.getDate()).padStart(2, '0');
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const year = d.getFullYear();
-            return `${day}/${month}/${year} · ${timeStr}`;
+            const timeStr = d.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', hour12: true });
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()} · ${timeStr}`;
         }
 
-        // ================= NOTIFICATION BELL =================
         function updateBellBadgeState() {
             const bellBadge = document.getElementById('bellBadge');
             const bellBtn = document.getElementById('notificationBellBtn');
             if (!bellBadge || !bellBtn) return;
-
             const hasAlert = unreadPulsesCount > 0 || incomingLinkRequests.length > 0;
-            if (hasAlert) {
-                bellBadge.classList.remove('hidden');
-                bellBtn.classList.add('text-[#9f1239]', 'border-[#b91c3c]', 'bg-[#fbf8f5]');
-                bellBtn.classList.remove('text-slate-600');
-            } else {
-                bellBadge.classList.add('hidden');
-                bellBtn.classList.remove('text-[#9f1239]', 'border-[#b91c3c]', 'bg-[#fbf8f5]');
-                bellBtn.classList.add('text-slate-600');
-            }
+            bellBadge.classList.toggle('hidden', !hasAlert);
+            bellBtn.classList.toggle('text-[#9f1239]', hasAlert);
+            bellBtn.classList.toggle('border-[#b91c3c]', hasAlert);
+            bellBtn.classList.toggle('bg-[#fbf8f5]', hasAlert);
+            bellBtn.classList.toggle('text-slate-600', !hasAlert);
         }
 
         function handleBellClick() {
             if ("Notification" in window && Notification.permission === "default") {
-                Notification.requestPermission().then(permission => {
-                    if (permission === "granted" && userHandle) {
-                        initPushNotifications(userHandle);
-                    }
-                });
+                Notification.requestPermission().then(p => { if (p === "granted" && userHandle) initPushNotifications(userHandle); });
             }
-
             if (incomingLinkRequests.length > 0) {
                 switchMainView('friends');
                 showToast(`لديك طلب ارتباط (∞) من (${incomingLinkRequests[0]})`);
                 return;
             }
-
             if (unreadPulsesCount > 0) {
                 unreadPulsesCount = 0;
                 updateBellBadgeState();
@@ -1754,30 +1619,20 @@
             }
         }
 
-        // ================= ADD / REMOVE FRIENDS IN DEDICATED PAGE =================
         function confirmAddRecipient() {
             const input = document.getElementById('targetIdInput');
             const code = input.value.trim().toUpperCase();
-            if (!code) {
-                input.focus();
-                return showToast('أضف رمز صديق', 'error');
-            }
-
+            if (!code) { input.focus(); return showToast('أضف رمز صديق', 'error'); }
             db.ref('handles/' + code).once('value', snapshot => {
-                if (!snapshot.exists()) {
-                    return showToast(`(${code}) غير موجود`, 'error');
-                }
-
+                if (!snapshot.exists()) return showToast(`(${code}) غير موجود`, 'error');
                 if (hiddenFriends.includes(code)) {
                     hiddenFriends = hiddenFriends.filter(f => f !== code);
                     localStorage.setItem('feely_hidden_friends', JSON.stringify(hiddenFriends));
                 }
-
                 if (!pinnedFriends.includes(code)) {
                     pinnedFriends.unshift(code);
                     localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends));
                 }
-
                 fetchHandleAvatarFromCloud(code, () => refreshAllAvatarsUI());
                 input.value = '';
                 renderFriendsManagePage();
@@ -1790,22 +1645,16 @@
         function removeFriendFromManage(e, handle) {
             e.stopPropagation();
             const clean = handle.trim().toUpperCase();
-
             pinnedFriends = pinnedFriends.filter(f => f !== clean);
             favoriteFriends = favoriteFriends.filter(f => f !== clean);
             localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends));
             localStorage.setItem('feely_favorite_friends', JSON.stringify(favoriteFriends));
-
             if (!hiddenFriends.includes(clean)) {
                 hiddenFriends.push(clean);
                 localStorage.setItem('feely_hidden_friends', JSON.stringify(hiddenFriends));
             }
-
             const targetInput = document.getElementById('targetIdInput');
-            if (targetInput && targetInput.value.trim().toUpperCase() === clean) {
-                targetInput.value = '';
-            }
-
+            if (targetInput && targetInput.value.trim().toUpperCase() === clean) targetInput.value = '';
             renderFriendsManagePage();
             if (navigator.vibrate) navigator.vibrate(12);
         }
@@ -1825,26 +1674,18 @@
         function renderFriendsManagePage() {
             const list = document.getElementById('friendsManageList');
             if (!list) return;
-
             const sortBtn = document.getElementById('friendsSortToggleBtn');
-            if (sortBtn) {
-                sortBtn.textContent = friendsSortMode === 'streak' ? 'الترتيب: الستريك' : 'الترتيب: الأحدث';
-            }
+            if (sortBtn) sortBtn.textContent = friendsSortMode === 'streak' ? 'الترتيب: الستريك' : 'الترتيب: الأحدث';
 
             const allFriends = getOrderedFriendsList();
             updateStreakReminderBanner(allFriends);
-
             const filterVal = (document.getElementById('friendsFilterInput')?.value || '').trim().toUpperCase();
             const friends = filterVal ? allFriends.filter(h => h.includes(filterVal)) : allFriends;
             const defaultTarget = (document.getElementById('targetIdInput')?.value || '').trim().toUpperCase() || linkedPartnerHandle || allFriends[0] || '';
             const todayStr = new Date().toDateString();
 
             if (friends.length === 0) {
-                list.innerHTML = `
-                    <div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-7 px-4 text-center">
-                        <p class="text-xs text-stone-500 font-medium">${filterVal ? 'لا توجد نتائج مطابقة' : 'لا يوجد أصدقاء'}</p>
-                    </div>
-                `;
+                list.innerHTML = `<div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-7 px-4 text-center"><p class="text-xs text-stone-500 font-medium">${filterVal ? 'لا توجد نتائج مطابقة' : 'لا يوجد أصدقاء'}</p></div>`;
                 return;
             }
 
@@ -1856,43 +1697,17 @@
                 const streakVal = linked ? (activeStreaksCache[handle] || 0) : 0;
                 const needsToday = linked && streakVal > 0 && (streakDatesCache[handle] || '') !== todayStr;
                 const avatarUrl = getAvatarForHandle(handle);
-
-                if (!avatarUrl) {
-                    fetchHandleAvatarFromCloud(handle, () => renderFriendsManagePage());
-                }
-
-                const avatarContent = avatarUrl
-                    ? `<img src="${avatarUrl}" alt="${handle}" class="w-full h-full object-cover">`
-                    : handle.charAt(0);
-
-                const streakPillHTML = linked
-                    ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black text-[#9f1239] tabular-nums mt-0.5">
-                           ${ICONS.heartSmall} <span>${streakVal}</span>
-                       </span>`
-                    : '';
+                if (!avatarUrl) fetchHandleAvatarFromCloud(handle, () => renderFriendsManagePage());
 
                 const row = document.createElement('div');
-                row.className = `flex items-center justify-between gap-2.5 rounded-2xl p-3 border transition cursor-pointer active:scale-[0.99] ${
-                    linked || isDefault ? 'bg-[#fbf8f5] border-[#9f1239]' : 'bg-[#fbf8f5] border-[#dfd3c3] hover:border-[#b91c3c]'
-                }`;
+                row.className = `flex items-center justify-between gap-2.5 rounded-2xl p-3 border transition cursor-pointer active:scale-[0.99] ${linked || isDefault ? 'bg-[#fbf8f5] border-[#9f1239]' : 'bg-[#fbf8f5] border-[#dfd3c3] hover:border-[#b91c3c]'}`;
                 row.onclick = () => setDefaultRecipient(handle);
                 row.innerHTML = `
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button type="button" onclick="togglePinFriend(event, '${handle}')" title="تثبيت"
-                                class="grid size-7 place-items-center rounded-full border transition active:scale-90 ${
-                                    isPinned ? 'bg-[#9f1239] text-white border-[#9f1239]' : 'bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border-[#dfd3c3]'
-                                }">
-                            ${ICONS.pin}
-                        </button>
-                        ${!linked ? `
-                        <button type="button" onclick="removeFriendFromManage(event, '${handle}')" title="حذف"
-                                class="grid size-7 place-items-center rounded-full bg-[#f5efe6] hover:bg-[#9f1239] text-slate-600 hover:text-white border border-[#dfd3c3] transition active:scale-90">
-                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                            </svg>
-                        </button>` : ''}
+                                class="grid size-7 place-items-center rounded-full border transition active:scale-90 ${isPinned ? 'bg-[#9f1239] text-white border-[#9f1239]' : 'bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border-[#dfd3c3]'}">${ICONS.pin}</button>
+                        ${!linked ? `<button type="button" onclick="removeFriendFromManage(event, '${handle}')" title="حذف" class="grid size-7 place-items-center rounded-full bg-[#f5efe6] hover:bg-[#9f1239] text-slate-600 hover:text-white border border-[#dfd3c3] transition active:scale-90"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : ''}
                     </div>
-
                     <div class="flex items-center gap-2.5 min-w-0">
                         <div class="text-right min-w-0">
                             <div class="flex items-center justify-end gap-1.5">
@@ -1901,26 +1716,20 @@
                                 ${isDefault ? `<span class="size-2 rounded-full bg-[#9f1239]"></span>` : ''}
                                 ${needsToday ? `<span class="size-1.5 rounded-full bg-[#be123c]" title="بانتظار اليوم"></span>` : ''}
                             </div>
-                            ${streakPillHTML}
+                            ${linked ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black text-[#9f1239] tabular-nums mt-0.5">${ICONS.heartSmall} <span>${streakVal}</span></span>` : ''}
                         </div>
-                        <div class="story-ring shrink-0">
-                            <div class="size-9 rounded-full bg-[#f5efe6] flex items-center justify-center font-mono text-xs font-black text-slate-900 overflow-hidden">
-                                ${avatarContent}
-                            </div>
-                        </div>
+                        <div class="story-ring shrink-0"><div class="size-9 rounded-full bg-[#f5efe6] flex items-center justify-center font-mono text-xs font-black text-slate-900 overflow-hidden">${avatarUrl ? `<img src="${avatarUrl}" alt="${handle}" class="w-full h-full object-cover">` : handle.charAt(0)}</div></div>
                     </div>
                 `;
                 list.appendChild(row);
             });
         }
 
-        // ================= PULSE RECIPIENT, MOOD & NOTE SHEET MODAL =================
         function selectSheetMood(btn) {
             if (!btn) return;
             selectedSheetMood = btn.dataset.mood || '';
             document.querySelectorAll('#sheetMoodSelector button').forEach(el => {
-                const isActive = el === btn;
-                el.className = isActive
+                el.className = el === btn
                     ? 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition'
                     : 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#dfd3c3] transition';
             });
@@ -1934,9 +1743,7 @@
                 badge.innerHTML = `${ICONS.incognitoIcon} <span>إرسال كمجهول (100%)</span>`;
             } else {
                 const myAv = getAvatarForHandle(userHandle);
-                const miniAvHtml = myAv
-                    ? `<img src="${myAv}" alt="${userHandle}" class="size-4 rounded-full object-cover shrink-0">`
-                    : `<span class="size-1.5 rounded-full bg-[#9f1239]"></span>`;
+                const miniAvHtml = myAv ? `<img src="${myAv}" alt="${userHandle}" class="size-4 rounded-full object-cover shrink-0">` : `<span class="size-1.5 rounded-full bg-[#9f1239]"></span>`;
                 badge.innerHTML = `${miniAvHtml} <span class="font-mono uppercase">${userHandle}</span>`;
             }
         }
@@ -1957,58 +1764,41 @@
                     ? 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition'
                     : 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#dfd3c3] transition';
             });
-
             updateSheetSenderBadge();
-
-            if (percentLabel) {
-                percentLabel.textContent = `${effectiveScore}%`;
-            }
-            if (scoreHeartHost) {
-                scoreHeartHost.innerHTML = buildAccurateHeartFill(effectiveScore, `sheet_${Date.now()}`, 'w-6 h-6');
-            }
-            if (noteInput) {
-                noteInput.value = '';
-                noteInput.style.height = 'auto';
-            }
+            if (percentLabel) percentLabel.textContent = `${effectiveScore}%`;
+            if (scoreHeartHost) scoreHeartHost.innerHTML = buildAccurateHeartFill(effectiveScore, `sheet_${Date.now()}`, 'w-6 h-6');
+            if (noteInput) { noteInput.value = ''; noteInput.style.height = 'auto'; }
             if (emojiPopover) emojiPopover.classList.add('hidden');
             if (statusBox) statusBox.classList.add('hidden');
 
             const ordered = getOrderedFriendsList();
             const prefilled = (document.getElementById('targetIdInput')?.value || '').trim().toUpperCase();
-
             if (linkedPartnerHandle && ordered.includes(linkedPartnerHandle) && (!prefilled || prefilled === linkedPartnerHandle)) {
                 selectedRecipientsInSheet = [linkedPartnerHandle];
             } else if (prefilled && ordered.includes(prefilled)) {
                 selectedRecipientsInSheet = [prefilled];
-            } else if (ordered.length > 0) {
-                selectedRecipientsInSheet = [ordered[0]];
             } else {
-                selectedRecipientsInSheet = [];
+                selectedRecipientsInSheet = ordered.length > 0 ? [ordered[0]] : [];
             }
 
             ordered.forEach(h => {
                 if (isLinkedWith(h)) checkTargetStreak(h, () => renderSheetFriendsList());
                 fetchHandleAvatarFromCloud(h, () => renderSheetFriendsList());
             });
-
             renderSheetFriendsList();
             modal.classList.remove('hidden');
         }
 
         function closeSendPulseSheet() {
-            const modal = document.getElementById('sendPulseSheetModal');
-            if (modal) modal.classList.add('hidden');
-            const emojiPopover = document.getElementById('sheetEmojiPickerPopover');
-            if (emojiPopover) emojiPopover.classList.add('hidden');
+            document.getElementById('sendPulseSheetModal')?.classList.add('hidden');
+            document.getElementById('sheetEmojiPickerPopover')?.classList.add('hidden');
         }
 
         function toggleSheetFriendSelection(handle) {
             const clean = handle.trim().toUpperCase();
-            if (selectedRecipientsInSheet.includes(clean)) {
-                selectedRecipientsInSheet = selectedRecipientsInSheet.filter(h => h !== clean);
-            } else {
-                selectedRecipientsInSheet.push(clean);
-            }
+            selectedRecipientsInSheet = selectedRecipientsInSheet.includes(clean)
+                ? selectedRecipientsInSheet.filter(h => h !== clean)
+                : [...selectedRecipientsInSheet, clean];
             if (navigator.vibrate) navigator.vibrate(10);
             renderSheetFriendsList();
         }
@@ -2016,40 +1806,25 @@
         function renderSheetFriendsList() {
             const container = document.getElementById('sheetFriendsContainer');
             if (!container) return;
-
             const ordered = getOrderedFriendsList();
             if (ordered.length === 0) {
                 container.innerHTML = `<p class="text-[11px] text-stone-500 py-2 w-full text-center">لا يوجد أصدقاء مضافون</p>`;
                 return;
             }
-
             container.innerHTML = '';
             ordered.forEach(handle => {
                 const isSelected = selectedRecipientsInSheet.includes(handle);
                 const linked = isLinkedWith(handle);
                 const streakVal = linked ? (activeStreaksCache[handle] || 0) : 0;
                 const avatarUrl = getAvatarForHandle(handle);
-
-                const circleInner = avatarUrl
-                    ? `<img src="${avatarUrl}" alt="${handle}" class="w-full h-full object-cover">`
-                    : handle.charAt(0);
-
-                const streakPill = linked
-                    ? `<span class="streak-pill absolute -bottom-1 left-1/2 -translate-x-1/2 bg-[#f5efe6] border border-[#dfd3c3] text-[#9f1239] text-[8.5px] font-black px-1 py-0 rounded-full shadow-2xs inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums">
-                           ${ICONS.heartSmall} <span>${streakVal}</span>
-                       </span>`
-                    : '';
-
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.onclick = () => toggleSheetFriendSelection(handle);
                 btn.className = "flex flex-col items-center gap-1 shrink-0 transition active:scale-90 group";
                 btn.innerHTML = `
                     <div class="relative">
-                        <div class="size-9 rounded-full border-2 ${isSelected ? 'border-[#9f1239] bg-[#FBF8F5] text-[#9f1239]' : 'border-[#dfd3c3] bg-[#f5efe6] text-stone-700'} flex items-center justify-center font-mono text-xs font-black transition-colors overflow-hidden">
-                            ${circleInner}
-                        </div>
-                        ${streakPill}
+                        <div class="size-9 rounded-full border-2 ${isSelected ? 'border-[#9f1239] bg-[#FBF8F5] text-[#9f1239]' : 'border-[#dfd3c3] bg-[#f5efe6] text-stone-700'} flex items-center justify-center font-mono text-xs font-black transition-colors overflow-hidden">${avatarUrl ? `<img src="${avatarUrl}" alt="${handle}" class="w-full h-full object-cover">` : handle.charAt(0)}</div>
+                        ${linked ? `<span class="streak-pill absolute -bottom-1 left-1/2 -translate-x-1/2 bg-[#f5efe6] border border-[#dfd3c3] text-[#9f1239] text-[8.5px] font-black px-1 py-0 rounded-full shadow-2xs inline-flex items-center gap-0.5 whitespace-nowrap tabular-nums">${ICONS.heartSmall} <span>${streakVal}</span></span>` : ''}
                     </div>
                     <span class="font-mono text-[9.5px] ${isSelected ? 'font-black text-[#9f1239]' : 'font-bold text-stone-600'} uppercase max-w-[54px] truncate mt-0.5">${linked ? '∞ ' : ''}${handle}</span>
                 `;
@@ -2058,9 +1833,7 @@
         }
 
         function toggleSheetEmojiPicker() {
-            const popover = document.getElementById('sheetEmojiPickerPopover');
-            if (!popover) return;
-            popover.classList.toggle('hidden');
+            document.getElementById('sheetEmojiPickerPopover')?.classList.toggle('hidden');
         }
 
         function insertEmojiToNote(emoji) {
@@ -2074,14 +1847,8 @@
         function submitSheetPulse() {
             const note = (document.getElementById('loveNote')?.value || '').trim();
             const targetsToSend = [...selectedRecipientsInSheet];
-
-            if (targetsToSend.length === 0) {
-                setSheetDeliveryStatus('اختر صديقاً', true);
-                return;
-            }
-
+            if (targetsToSend.length === 0) return setSheetDeliveryStatus('اختر صديقاً', true);
             const scoreToSend = (isAnonymousMode || !userHandle) ? 100 : pendingPulseScore;
-
             sendPulseToMultipleTargets(targetsToSend, scoreToSend, note, {
                 fromSheet: true,
                 mood: selectedSheetMood,
@@ -2096,23 +1863,15 @@
             });
         }
 
-        // ================= INCOGNITO TOGGLE + HEART BLACK BORDER =================
         function applyDisguiseHeartAppearance() {
             const btn = document.getElementById('anonymousToggleBtn');
             const heartPath = document.getElementById('dynamicHeartMainPath');
-
             if (isAnonymousMode) {
                 btn.className = "grid size-8 place-items-center rounded-full bg-slate-900 text-white border border-slate-800 shadow-xs transition-all active:scale-90 shrink-0";
-                if (heartPath) {
-                    heartPath.setAttribute('stroke', '#0f172a');
-                    heartPath.setAttribute('stroke-width', '1.35');
-                }
+                if (heartPath) { heartPath.setAttribute('stroke', '#0f172a'); heartPath.setAttribute('stroke-width', '1.35'); }
             } else {
                 btn.className = "grid size-8 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 border border-[#dfd3c3] hover:border-[#b91c3c] transition-all active:scale-90 shrink-0";
-                if (heartPath) {
-                    heartPath.setAttribute('stroke', 'none');
-                    heartPath.setAttribute('stroke-width', '0');
-                }
+                if (heartPath) { heartPath.setAttribute('stroke', 'none'); heartPath.setAttribute('stroke-width', '0'); }
             }
             updateSheetSenderBadge();
         }
@@ -2121,14 +1880,10 @@
             const pill = document.getElementById('anonMiniPill');
             const pillText = document.getElementById('anonMiniPillText');
             if (!pill || !pillText) return;
-
             clearTimeout(anonMiniPillTimer);
             pillText.textContent = text;
             pill.classList.remove('hidden');
-
-            anonMiniPillTimer = setTimeout(() => {
-                pill.classList.add('hidden');
-            }, 2200);
+            anonMiniPillTimer = setTimeout(() => pill.classList.add('hidden'), 2200);
         }
 
         function toggleAnonymousMode() {
@@ -2138,30 +1893,18 @@
             if (navigator.vibrate) navigator.vibrate(12);
         }
 
-        // ================= UNIFIED CENTERED TOAST NOTIFICATION (BEIGE THEME) =================
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer');
             if (!container) return;
-
             const isError = type === 'error';
             const toast = document.createElement('div');
-            toast.className = `toast-enter w-full flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#f5efe6]/95 backdrop-blur-md shadow-xl shadow-stone-900/10 border ${
-                isError ? 'border-[#9f1239]' : 'border-[#dfd3c3]'
-            } text-xs font-bold text-slate-800 mb-2`;
-
+            toast.className = `toast-enter w-full flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#f5efe6]/95 backdrop-blur-md shadow-xl shadow-stone-900/10 border ${isError ? 'border-[#9f1239]' : 'border-[#dfd3c3]'} text-xs font-bold text-slate-800 mb-2`;
             const badgeHTML = isError
                 ? `<span class="size-6 rounded-full bg-[#9f1239] text-white font-black flex items-center justify-center shrink-0 shadow-2xs">!</span>`
                 : `<span class="size-6 rounded-full bg-gradient-to-tr from-[#881337] to-[#be123c] text-white flex items-center justify-center shrink-0 shadow-2xs">${ICONS.check}</span>`;
-
-            toast.innerHTML = `
-                ${badgeHTML}
-                <span class="flex-1 text-center leading-snug text-slate-800">${message}</span>
-                <span class="size-6 shrink-0"></span>
-            `;
-
+            toast.innerHTML = `${badgeHTML}<span class="flex-1 text-center leading-snug text-slate-800">${message}</span><span class="size-6 shrink-0"></span>`;
             container.innerHTML = '';
             container.appendChild(toast);
-
             setTimeout(() => {
                 toast.style.opacity = '0';
                 toast.style.transform = 'translateY(-14px) scale(0.96)';
@@ -2176,34 +1919,20 @@
             if (incomingPulses.length > 0 && incomingPulses[0]._fbKey) {
                 highlightedIncomingKey = incomingPulses[0]._fbKey;
                 renderPulsesList();
-                setTimeout(() => {
-                    highlightedIncomingKey = null;
-                }, 1700);
+                setTimeout(() => { highlightedIncomingKey = null; }, 1700);
             }
-            const feedSection = document.getElementById('pulsesFeedSection');
-            if (feedSection) {
-                feedSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+            document.getElementById('pulsesFeedSection')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             triggerFloatingHearts(14);
-            if (playSound) {
-                playHeartbeatSound();
-            }
+            if (playSound) playHeartbeatSound();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const userParam = urlParams.get('u');
             const pulseParam = urlParams.get('pulse');
-            if (userParam) {
-                openFriendProfile(userParam.toUpperCase());
-            } else if (pulseParam === 'incoming') {
-                switchMainView('home');
-                switchPulseTab('incoming');
-            }
-
-            if (!userHandle) {
-                document.getElementById('profileAlertDot').classList.remove('hidden');
-            }
+            if (userParam) openFriendProfile(userParam.toUpperCase());
+            else if (pulseParam === 'incoming') { switchMainView('home'); switchPulseTab('incoming'); }
+            if (!userHandle) document.getElementById('profileAlertDot').classList.remove('hidden');
 
             syncMiniIdentityCard();
             checkIosInstallHint();
@@ -2235,27 +1964,21 @@
             }
         });
 
-        // ================= DOUBLE-TAP (100%) + LONG-PRESS CHARGE + DRAG-TO-CANCEL =================
         function spawnChargeNumberPulse(val) {
             const stage = document.getElementById('chargeNumbersStage');
             const orb = document.getElementById('mainHeartOrb');
             if (!stage) return;
-
-            let x = activePointerCoords.x;
-            let y = activePointerCoords.y;
-
+            let x = activePointerCoords.x, y = activePointerCoords.y;
             if ((!x && !y) && orb) {
                 const rect = orb.getBoundingClientRect();
                 x = rect.left + rect.width / 2;
                 y = rect.top + rect.height / 2;
             }
-
             const numEl = document.createElement('span');
             numEl.className = 'charge-number-pop';
             numEl.style.left = x + 'px';
             numEl.style.top = y + 'px';
             numEl.textContent = val + '%';
-
             stage.appendChild(numEl);
             setTimeout(() => numEl.remove(), 1100);
         }
@@ -2263,42 +1986,29 @@
         function updateLoveMeterUI(val, emitPulse = false) {
             const clamped = Math.max(0, Math.min(100, Math.round(val)));
             currentLoveValue = clamped;
-
             const svg = document.getElementById('dynamicHeartSvg');
-            if (svg) {
-                const scale = 0.68 + (clamped / 100) * 0.74;
-                svg.style.transform = `scale(${scale.toFixed(3)})`;
-            }
-
+            if (svg) svg.style.transform = `scale(${(0.68 + (clamped / 100) * 0.74).toFixed(3)})`;
             const ring = document.getElementById('circularChargeRing');
-            if (ring) {
-                const offset = RING_CIRCUMFERENCE * (1 - clamped / 100);
-                ring.style.strokeDashoffset = offset.toFixed(2);
-            }
-
-            if (emitPulse && isChargingHeart && !isChargeCancelArmed) {
-                spawnChargeNumberPulse(clamped);
-            }
+            if (ring) ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - clamped / 100)).toFixed(2);
+            if (emitPulse && isChargingHeart && !isChargeCancelArmed) spawnChargeNumberPulse(clamped);
         }
 
         function handleGlobalPointerMove(e) {
             if (!isChargingHeart) return;
             activePointerCoords = { x: e.clientX, y: e.clientY };
-
             const dist = Math.hypot(e.clientX - chargeOriginCoords.x, e.clientY - chargeOriginCoords.y);
             const orb = document.getElementById('mainHeartOrb');
             const hint = document.getElementById('heartGuideHint');
-
             if (dist > CANCEL_DRAG_DISTANCE_PX) {
                 if (!isChargeCancelArmed) {
                     isChargeCancelArmed = true;
-                    if (orb) orb.classList.add('heart-cancel-armed');
+                    orb?.classList.add('heart-cancel-armed');
                     if (hint) hint.textContent = 'أفلت الآن لإلغاء النبضة بهدوء';
                     if (navigator.vibrate) navigator.vibrate(10);
                 }
             } else if (isChargeCancelArmed) {
                 isChargeCancelArmed = false;
-                if (orb) orb.classList.remove('heart-cancel-armed');
+                orb?.classList.remove('heart-cancel-armed');
                 if (hint) hint.textContent = 'اسحب للخارج للإلغاء · أو أفلت للإرسال';
             }
         }
@@ -2307,9 +2017,7 @@
             clearTimeout(chargeDelayTimer);
             chargeDelayTimer = null;
             detachGlobalChargeListeners();
-            if (isChargingHeart) {
-                finishHeartChargeAndOpenSheet();
-            }
+            if (isChargingHeart) finishHeartChargeAndOpenSheet();
         }
 
         function attachGlobalChargeListeners() {
@@ -2326,14 +2034,10 @@
 
         function triggerDoubleTapInstant100() {
             lastHeartTapTimestamp = 0;
-            clearTimeout(chargeDelayTimer);
-            clearTimeout(chargeStepTimer);
-            chargeDelayTimer = null;
-            chargeStepTimer = null;
-            isChargingHeart = false;
-            isChargeCancelArmed = false;
+            clearTimeout(chargeDelayTimer); clearTimeout(chargeStepTimer);
+            chargeDelayTimer = null; chargeStepTimer = null;
+            isChargingHeart = false; isChargeCancelArmed = false;
             detachGlobalChargeListeners();
-
             const orb = document.getElementById('mainHeartOrb');
             if (orb) {
                 orb.classList.remove('heart-charging', 'heart-cancel-armed', 'heart-double-burst');
@@ -2341,22 +2045,16 @@
                 orb.classList.add('heart-double-burst');
                 setTimeout(() => orb.classList.remove('heart-double-burst'), 360);
             }
-
             updateLoveMeterUI(100, false);
             spawnChargeNumberPulse(100);
             if (navigator.vibrate) navigator.vibrate([25, 35, 35]);
-
-            setTimeout(() => {
-                if (!isChargingHeart) updateLoveMeterUI(0, false);
-            }, 240);
-
+            setTimeout(() => { if (!isChargingHeart) updateLoveMeterUI(0, false); }, 240);
             openSendPulseSheet(100);
         }
 
         function startHeartCharge(e) {
             if (e) e.preventDefault();
             if (isSendingPulse || isChargingHeart) return;
-
             const now = Date.now();
             const orb = document.getElementById('mainHeartOrb');
             if (orb) {
@@ -2368,132 +2066,81 @@
                 activePointerCoords = startCoords;
                 chargeOriginCoords = startCoords;
             }
-
             if (lastHeartTapTimestamp > 0 && (now - lastHeartTapTimestamp) <= DOUBLE_TAP_WINDOW_MS) {
                 triggerDoubleTapInstant100();
                 return;
             }
-
             lastHeartTapTimestamp = now;
             attachGlobalChargeListeners();
-
             chargeDelayTimer = setTimeout(() => {
                 lastHeartTapTimestamp = 0;
                 isChargingHeart = true;
                 isChargeCancelArmed = false;
-
-                if (orb) orb.classList.add('heart-charging');
+                orb?.classList.add('heart-charging');
                 const hint = document.getElementById('heartGuideHint');
                 if (hint) hint.textContent = 'اسحب للخارج للإلغاء · أو أفلت للإرسال';
-
                 let val = 1;
                 updateLoveMeterUI(val, true);
                 if (navigator.vibrate) navigator.vibrate(12);
-
                 const tick = () => {
                     if (!isChargingHeart || val >= 100) return;
                     if (!isChargeCancelArmed) {
                         val += 1;
                         updateLoveMeterUI(val, true);
-
-                        if ([25, 50, 75, 100].includes(val) && navigator.vibrate) {
-                            navigator.vibrate(val === 100 ? [30, 40, 30] : 15);
-                        }
+                        if ([25, 50, 75, 100].includes(val) && navigator.vibrate) navigator.vibrate(val === 100 ? [30, 40, 30] : 15);
                     }
-
-                    const progress = val / 100;
-                    const nextDelay = Math.max(95, Math.round(150 * Math.pow(1 - progress, 0.7)));
-                    chargeStepTimer = setTimeout(tick, nextDelay);
+                    chargeStepTimer = setTimeout(tick, Math.max(95, Math.round(150 * Math.pow(1 - val / 100, 0.7))));
                 };
-
                 chargeStepTimer = setTimeout(tick, 120);
             }, LONG_PRESS_START_DELAY_MS);
         }
 
         function finishHeartChargeAndOpenSheet() {
             if (!isChargingHeart) return;
-
-            clearTimeout(chargeDelayTimer);
-            clearTimeout(chargeStepTimer);
-            chargeDelayTimer = null;
-            chargeStepTimer = null;
+            clearTimeout(chargeDelayTimer); clearTimeout(chargeStepTimer);
+            chargeDelayTimer = null; chargeStepTimer = null;
             const wasCancelled = isChargeCancelArmed;
-            isChargingHeart = false;
-            isChargeCancelArmed = false;
+            isChargingHeart = false; isChargeCancelArmed = false;
             detachGlobalChargeListeners();
-
-            const orb = document.getElementById('mainHeartOrb');
-            if (orb) orb.classList.remove('heart-charging', 'heart-cancel-armed');
+            document.getElementById('mainHeartOrb')?.classList.remove('heart-charging', 'heart-cancel-armed');
             const hint = document.getElementById('heartGuideHint');
             if (hint) hint.textContent = 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة';
-
-            if (wasCancelled) {
-                updateLoveMeterUI(0, false);
-                showToast('تم إلغاء النبضة بهدوء');
-                return;
-            }
-
+            if (wasCancelled) { updateLoveMeterUI(0, false); showToast('تم إلغاء النبضة بهدوء'); return; }
             const selectedScore = (isAnonymousMode || !userHandle) ? 100 : currentLoveValue;
-            setTimeout(() => {
-                if (!isChargingHeart) updateLoveMeterUI(0, false);
-            }, 220);
-
+            setTimeout(() => { if (!isChargingHeart) updateLoveMeterUI(0, false); }, 220);
             openSendPulseSheet(selectedScore);
         }
 
-        // ================= VIEW NAVIGATION (BOTTOM BAR + PROFILE) =================
         function switchMainView(viewName) {
             currentMainView = viewName;
-
             const views = {
                 home: document.getElementById('viewHome'),
                 friends: document.getElementById('viewFriends'),
                 search: document.getElementById('viewSearch'),
                 profile: document.getElementById('viewProfile')
             };
-
             const bottomNavButtons = {
                 home: document.getElementById('navHomeBtn'),
                 friends: document.getElementById('navFriendsBtn'),
                 search: document.getElementById('navSearchBtn')
             };
-
-            const activeBottomBtnClass = "relative grid size-10 place-items-center rounded-full bg-[#9f1239] text-white shadow-sm transition-all active:scale-90";
-            const inactiveBottomBtnClass = "relative grid size-10 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] transition-all active:scale-90";
-
-            Object.keys(views).forEach(key => {
-                if (key === viewName) {
-                    views[key].classList.remove('hidden');
-                } else {
-                    views[key].classList.add('hidden');
-                }
-            });
-
+            Object.keys(views).forEach(key => views[key].classList.toggle('hidden', key !== viewName));
             Object.keys(bottomNavButtons).forEach(key => {
-                if (key === viewName) {
-                    bottomNavButtons[key].className = activeBottomBtnClass;
-                } else {
-                    bottomNavButtons[key].className = inactiveBottomBtnClass;
-                }
+                bottomNavButtons[key].className = key === viewName
+                    ? "relative grid size-10 place-items-center rounded-full bg-[#9f1239] text-white shadow-sm transition-all active:scale-90"
+                    : "relative grid size-10 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] transition-all active:scale-90";
             });
-
             const profileBtn = document.getElementById('navProfileBtn');
             if (profileBtn) {
                 profileBtn.className = viewName === 'profile'
                     ? "relative grid size-9 place-items-center rounded-full bg-[#9f1239] text-white shadow-sm transition-all active:scale-90"
                     : "relative grid size-9 place-items-center rounded-full bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] shadow-2xs transition-all active:scale-90";
             }
-
             window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            if (viewName === 'friends') {
-                renderFriendsManagePage();
-            } else if (viewName === 'search') {
-                setTimeout(() => document.getElementById('searchFriendInput').focus(), 150);
-            }
+            if (viewName === 'friends') renderFriendsManagePage();
+            else if (viewName === 'search') setTimeout(() => document.getElementById('searchFriendInput').focus(), 150);
         }
 
-        // ================= LIVE & RECENT SEARCH LOGIC =================
         function handleLiveSearchInput(val) {
             clearTimeout(liveSearchTimer);
             const clean = val.trim().toUpperCase();
@@ -2508,14 +2155,12 @@
         function executeFriendSearch(e) {
             e.preventDefault();
             const rawCode = document.getElementById('searchFriendInput').value.trim().toUpperCase();
-            if (!rawCode) return;
-            performFriendLookup(rawCode, true);
+            if (rawCode) performFriendLookup(rawCode, true);
         }
 
         function performFriendLookup(rawCode, saveToHistory = true) {
             const resultBox = document.getElementById('searchResultBox');
             const errBox = document.getElementById('searchErrorMsg');
-
             errBox.classList.add('hidden');
 
             db.ref('handles/' + rawCode).once('value', snapshot => {
@@ -2525,43 +2170,33 @@
                     errBox.classList.remove('hidden');
                     return;
                 }
-
                 if (saveToHistory) {
                     recentSearches = [rawCode, ...recentSearches.filter(c => c !== rawCode)].slice(0, 5);
                     localStorage.setItem('feely_recent_searches', JSON.stringify(recentSearches));
                     renderRecentSearches();
                 }
-
                 const avatarEl = document.getElementById('searchResultAvatar');
                 document.getElementById('searchResultHandle').textContent = rawCode;
                 const existingAv = getAvatarForHandle(rawCode);
-                avatarEl.innerHTML = existingAv
-                    ? `<img src="${existingAv}" alt="${rawCode}" class="w-full h-full object-cover">`
-                    : rawCode.charAt(0);
+                avatarEl.innerHTML = existingAv ? `<img src="${existingAv}" alt="${rawCode}" class="w-full h-full object-cover">` : rawCode.charAt(0);
                 fetchHandleAvatarFromCloud(rawCode, (avUrl) => {
-                    if (document.getElementById('searchResultHandle')?.textContent === rawCode) {
-                        avatarEl.innerHTML = `<img src="${avUrl}" alt="${rawCode}" class="w-full h-full object-cover">`;
-                    }
+                    if (document.getElementById('searchResultHandle')?.textContent === rawCode) avatarEl.innerHTML = `<img src="${avUrl}" alt="${rawCode}" class="w-full h-full object-cover">`;
                 });
-
                 resultBox.classList.remove('hidden');
 
                 db.ref('settings/' + rawCode).once('value', settingSnap => {
                     const settings = settingSnap.val() || {};
                     const showCnt = settings.showCounter !== false;
                     const showLink = settings.showLinkBadge !== false;
-
                     const heartsBadge = document.getElementById('searchResultHearts');
                     if (!showCnt) {
                         heartsBadge.classList.add('hidden');
                     } else {
                         heartsBadge.classList.remove('hidden');
                         db.ref('stats/' + rawCode + '/receivedCount').once('value', countSnap => {
-                            const count = countSnap.val() || 0;
-                            heartsBadge.innerHTML = `${ICONS.heartFill} <span>${count}</span>`;
+                            heartsBadge.innerHTML = `${ICONS.heartFill} <span>${countSnap.val() || 0}</span>`;
                         });
                     }
-
                     const linkBadgeEl = document.getElementById('searchResultLinkBadge');
                     const streakEl = document.getElementById('searchResultStreak');
                     db.ref('links/' + rawCode).once('value', linkSnap => {
@@ -2572,7 +2207,6 @@
                         } else {
                             linkBadgeEl.classList.add('hidden');
                         }
-
                         if (partner && userHandle && String(partner).toUpperCase() === userHandle) {
                             checkTargetStreak(rawCode, (streakVal) => {
                                 streakEl.innerHTML = `∞ ${ICONS.heartSmall} <span>${streakVal}</span>`;
@@ -2584,14 +2218,9 @@
                     });
                 });
 
-                document.getElementById('searchSendPulseBtn').onclick = () => {
-                    setDefaultRecipient(rawCode);
-                    switchMainView('home');
-                };
-
+                document.getElementById('searchSendPulseBtn').onclick = () => { setDefaultRecipient(rawCode); switchMainView('home'); };
                 document.getElementById('searchCopyLinkBtn').onclick = () => {
-                    const link = window.location.origin + window.location.pathname + '?u=' + rawCode;
-                    navigator.clipboard.writeText(link);
+                    navigator.clipboard.writeText(window.location.origin + window.location.pathname + '?u=' + rawCode);
                     showToast(`تم النسخ (${rawCode})`);
                 };
             });
@@ -2601,21 +2230,13 @@
             const section = document.getElementById('recentSearchesSection');
             const list = document.getElementById('recentSearchesList');
             if (!section || !list) return;
-
-            if (recentSearches.length === 0) {
-                section.classList.add('hidden');
-                return;
-            }
-
+            if (recentSearches.length === 0) { section.classList.add('hidden'); return; }
             section.classList.remove('hidden');
             list.innerHTML = '';
             recentSearches.forEach(code => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.onclick = () => {
-                    document.getElementById('searchFriendInput').value = code;
-                    performFriendLookup(code, false);
-                };
+                btn.onclick = () => { document.getElementById('searchFriendInput').value = code; performFriendLookup(code, false); };
                 btn.className = "font-mono text-xs font-bold text-slate-700 bg-[#fbf8f5] hover:bg-[#e5dacb] border border-[#dfd3c3] px-3 py-1 rounded-full transition active:scale-95";
                 btn.textContent = code;
                 list.appendChild(btn);
@@ -2628,36 +2249,23 @@
             renderRecentSearches();
         }
 
-        // ================= FRIEND PROFILE PAGE LOGIC =================
         function openFriendProfile(handle) {
             const cleanHandle = handle.trim().toUpperCase();
             if (!cleanHandle) return;
-
             db.ref('handles/' + cleanHandle).once('value', snapshot => {
-                if (!snapshot.exists()) {
-                    return showToast(`(${cleanHandle}) غير موجود`, 'error');
-                }
-
-                if (friendStatsListenerRef) {
-                    friendStatsListenerRef.off();
-                }
-
+                if (!snapshot.exists()) return showToast(`(${cleanHandle}) غير موجود`, 'error');
+                if (friendStatsListenerRef) friendStatsListenerRef.off();
                 activeFriendHandle = cleanHandle;
                 document.getElementById('friendProfileHandle').textContent = cleanHandle;
                 const fAvatarEl = document.getElementById('friendProfileAvatar');
                 if (fAvatarEl) {
                     const cachedAv = getAvatarForHandle(cleanHandle);
-                    fAvatarEl.innerHTML = cachedAv
-                        ? `<img src="${cachedAv}" alt="${cleanHandle}" class="w-full h-full object-cover">`
-                        : cleanHandle.charAt(0);
+                    fAvatarEl.innerHTML = cachedAv ? `<img src="${cachedAv}" alt="${cleanHandle}" class="w-full h-full object-cover">` : cleanHandle.charAt(0);
                     fetchHandleAvatarFromCloud(cleanHandle, (avUrl) => {
-                        if (activeFriendHandle === cleanHandle) {
-                            fAvatarEl.innerHTML = `<img src="${avUrl}" alt="${cleanHandle}" class="w-full h-full object-cover">`;
-                        }
+                        if (activeFriendHandle === cleanHandle) fAvatarEl.innerHTML = `<img src="${avUrl}" alt="${cleanHandle}" class="w-full h-full object-cover">`;
                     });
                 }
                 document.getElementById('friendProfileCard').classList.remove('hidden');
-
                 const targetInput = document.getElementById('targetIdInput');
                 if (targetInput) targetInput.value = cleanHandle;
 
@@ -2667,10 +2275,8 @@
 
                 db.ref('settings/' + cleanHandle).once('value', settingSnap => {
                     const settings = settingSnap.val() || {};
-                    const isVisible = settings.showCounter !== false;
+                    friendBadge.classList.toggle('hidden', settings.showCounter === false);
                     const showLink = settings.showLinkBadge !== false;
-                    friendBadge.classList.toggle('hidden', !isVisible);
-
                     db.ref('links/' + cleanHandle).once('value', linkSnap => {
                         const partner = linkSnap.val();
                         if (partner && showLink) {
@@ -2679,7 +2285,6 @@
                         } else {
                             friendLinkBadge.classList.add('hidden');
                         }
-
                         if (partner && userHandle && String(partner).toUpperCase() === userHandle) {
                             checkTargetStreak(cleanHandle, (streakVal) => {
                                 friendStreakEl.innerHTML = `∞ ${ICONS.heartFill} <span>${streakVal}</span>`;
@@ -2693,42 +2298,31 @@
 
                 friendStatsListenerRef = db.ref('stats/' + cleanHandle + '/receivedCount');
                 friendStatsListenerRef.on('value', countSnap => {
-                    const totalHearts = countSnap.val() || 0;
-                    friendBadge.innerHTML = `${ICONS.heartFill} <span>${totalHearts}</span>`;
+                    friendBadge.innerHTML = `${ICONS.heartFill} <span>${countSnap.val() || 0}</span>`;
                 });
-
                 switchMainView('home');
             });
         }
 
         function closeFriendProfile() {
-            if (friendStatsListenerRef) {
-                friendStatsListenerRef.off();
-                friendStatsListenerRef = null;
-            }
+            if (friendStatsListenerRef) { friendStatsListenerRef.off(); friendStatsListenerRef = null; }
             activeFriendHandle = null;
             document.getElementById('friendProfileCard').classList.add('hidden');
         }
 
         function copyFriendLink() {
             if (!activeFriendHandle) return;
-            const link = window.location.origin + window.location.pathname + '?u=' + activeFriendHandle;
-            navigator.clipboard.writeText(link);
+            navigator.clipboard.writeText(window.location.origin + window.location.pathname + '?u=' + activeFriendHandle);
             showToast(`تم النسخ (${activeFriendHandle})`);
         }
 
         function onTargetInputChange(val) {
             const clean = val.trim().toUpperCase();
-            if (isLinkedWith(clean)) {
-                checkTargetStreak(clean);
-            } else {
-                const badge = document.getElementById('targetStreakIndicator');
-                if (badge) badge.classList.add('hidden');
-            }
+            if (isLinkedWith(clean)) checkTargetStreak(clean);
+            else document.getElementById('targetStreakIndicator')?.classList.add('hidden');
             renderFriendsManagePage();
         }
 
-        // ================= INTERACTIVE EFFECTS =================
         function updateSoundUI() {
             const icon = document.getElementById('soundIcon');
             const label = document.getElementById('soundLabelText');
@@ -2748,20 +2342,12 @@
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 const ctx = new AudioCtx();
-
                 if (ctx.state === 'suspended') {
-                    ctx.resume().then(() => {
-                        runHeartbeatBeats(ctx);
-                    }).catch(() => {
-                        pendingSoundOnFirstGesture = true;
-                    });
+                    ctx.resume().then(() => runHeartbeatBeats(ctx)).catch(() => { pendingSoundOnFirstGesture = true; });
                     return;
                 }
-
                 runHeartbeatBeats(ctx);
-            } catch (e) {
-                pendingSoundOnFirstGesture = true;
-            }
+            } catch (e) { pendingSoundOnFirstGesture = true; }
         }
 
         function runHeartbeatBeats(ctx) {
@@ -2771,17 +2357,13 @@
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
                 osc.frequency.exponentialRampToValueAtTime(35, ctx.currentTime + delay + duration);
-
                 gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
                 gain.gain.exponentialRampToValueAtTime(0.32, ctx.currentTime + delay + 0.03);
                 gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
-
-                osc.connect(gain);
-                gain.connect(ctx.destination);
+                osc.connect(gain); gain.connect(ctx.destination);
                 osc.start(ctx.currentTime + delay);
                 osc.stop(ctx.currentTime + delay + duration + 0.02);
             };
-
             beat(0, 125, 0.16);
             beat(0.20, 105, 0.22);
         }
@@ -2795,26 +2377,19 @@
                     const color = colors[Math.floor(Math.random() * colors.length)];
                     const size = Math.random() * 16 + 16;
                     heart.innerHTML = `<svg style="width:${size}px;height:${size}px;fill:${color};" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
-                    
-                    const leftPos = Math.random() * 86 + 7;
                     const duration = Math.random() * 1.4 + 1.8;
-                    const rotation = (Math.random() * 50 - 25) + 'deg';
-
-                    heart.style.left = leftPos + 'vw';
+                    heart.style.left = (Math.random() * 86 + 7) + 'vw';
                     heart.style.setProperty('--dur', duration + 's');
-                    heart.style.setProperty('--rot', rotation);
-
+                    heart.style.setProperty('--rot', (Math.random() * 50 - 25) + 'deg');
                     document.body.appendChild(heart);
                     setTimeout(() => heart.remove(), duration * 1000 + 100);
                 }, i * 50);
             }
         }
 
-        // ================= ANONYMOUS & FULL AUTH LOGIC =================
         auth.onAuthStateChanged((user) => {
             if (user) {
                 currentUser = user;
-
                 if (!user.isAnonymous) {
                     document.getElementById('openAuthModalBtn').classList.add('hidden');
                     document.getElementById('logoutBtn').classList.remove('hidden');
@@ -2830,9 +2405,8 @@
                         myAvatarData = userData.avatar;
                         localStorage.setItem('feely_user_avatar', myAvatarData);
                     }
-                    if (userData.handle) {
-                        const savedHandle = String(userData.handle).trim().toUpperCase();
-                        userHandle = savedHandle;
+                    const activateHandle = (h) => {
+                        userHandle = String(h).trim().toUpperCase();
                         localStorage.setItem('feely_user_handle', userHandle);
                         if (myAvatarData) {
                             cacheAvatarForHandle(userHandle, myAvatarData);
@@ -2847,26 +2421,16 @@
                         listenForSentPulseAcks(userHandle);
                         initPushNotifications(userHandle);
                         renderFriendsManagePage();
+                    };
+
+                    if (userData.handle) {
+                        activateHandle(userData.handle);
                     } else if (userHandle) {
                         const cleanStoredHandle = userHandle.trim().toUpperCase();
                         db.ref('handles/' + cleanStoredHandle).once('value', hSnap => {
                             if (hSnap.exists() && hSnap.val() === user.uid) {
-                                userHandle = cleanStoredHandle;
-                                localStorage.setItem('feely_user_handle', userHandle);
-                                db.ref('users/' + user.uid + '/handle').set(userHandle);
-                                if (myAvatarData) {
-                                    cacheAvatarForHandle(userHandle, myAvatarData);
-                                    db.ref('avatars/' + userHandle).set(myAvatarData).catch(() => {});
-                                }
-                                syncMiniIdentityCard();
-                                syncUserSettingsToCloud();
-                                listenForSoulmateState(userHandle);
-                                refreshAllAvatarsUI();
-                                setHandleLockedState(userHandle);
-                                listenForIncomingPulses(userHandle);
-                                listenForSentPulseAcks(userHandle);
-                                initPushNotifications(userHandle);
-                                renderFriendsManagePage();
+                                db.ref('users/' + user.uid + '/handle').set(cleanStoredHandle);
+                                activateHandle(cleanStoredHandle);
                             } else {
                                 localStorage.removeItem('feely_user_handle');
                                 userHandle = null;
@@ -2890,20 +2454,13 @@
         function loginWithGoogle() {
             const provider = new firebase.auth.GoogleAuthProvider();
             if (currentUser && currentUser.isAnonymous) {
-                currentUser.linkWithPopup(provider)
-                    .then((result) => {
-                        if (userHandle) {
-                            db.ref('users/' + result.user.uid).update({ handle: userHandle, email: result.user.email });
-                        }
-                        showToast('تم ربط الحساب');
-                    })
-                    .catch(err => {
-                        if (err.code === 'auth/credential-already-in-use') {
-                            auth.signInWithCredential(err.credential).catch(e => showAuthError(e.message));
-                        } else {
-                            showAuthError(err.message);
-                        }
-                    });
+                currentUser.linkWithPopup(provider).then((result) => {
+                    if (userHandle) db.ref('users/' + result.user.uid).update({ handle: userHandle, email: result.user.email });
+                    showToast('تم ربط الحساب');
+                }).catch(err => {
+                    if (err.code === 'auth/credential-already-in-use') auth.signInWithCredential(err.credential).catch(e => showAuthError(e.message));
+                    else showAuthError(err.message);
+                });
             } else {
                 auth.signInWithPopup(provider).catch(err => showAuthError(err.message));
             }
@@ -2915,52 +2472,27 @@
             const password = document.getElementById('authPassword').value;
             const btn = document.getElementById('smartAuthBtn');
             const errBox = document.getElementById('authErrorMsg');
-            
             errBox.classList.add('hidden');
-            btn.disabled = true;
-            btn.textContent = "...";
-
+            btn.disabled = true; btn.textContent = "...";
             const credential = firebase.auth.EmailAuthProvider.credential(email, password);
 
+            const done = (err) => {
+                btn.disabled = false; btn.textContent = "دخول";
+                if (err) showAuthError(err.message);
+            };
+
             if (currentUser && currentUser.isAnonymous) {
-                currentUser.linkWithCredential(credential)
-                    .then((result) => {
-                        if (userHandle) {
-                            db.ref('users/' + result.user.uid).update({ handle: userHandle, email: email });
-                        }
-                        btn.disabled = false;
-                        btn.textContent = "دخول";
-                        showToast('تم حفظ الحساب');
-                    })
-                    .catch(err => {
-                        if (err.code === 'auth/email-already-in-use' || err.code === 'auth/credential-already-in-use') {
-                            auth.signInWithEmailAndPassword(email, password)
-                                .then(() => {
-                                    btn.disabled = false;
-                                    btn.textContent = "دخول";
-                                })
-                                .catch(signInErr => {
-                                    btn.disabled = false;
-                                    btn.textContent = "دخول";
-                                    showAuthError(signInErr.message);
-                                });
-                        } else {
-                            btn.disabled = false;
-                            btn.textContent = "دخول";
-                            showAuthError(err.message);
-                        }
-                    });
+                currentUser.linkWithCredential(credential).then((result) => {
+                    if (userHandle) db.ref('users/' + result.user.uid).update({ handle: userHandle, email });
+                    done();
+                    showToast('تم حفظ الحساب');
+                }).catch(err => {
+                    if (err.code === 'auth/email-already-in-use' || err.code === 'auth/credential-already-in-use') {
+                        auth.signInWithEmailAndPassword(email, password).then(() => done()).catch(done);
+                    } else done(err);
+                });
             } else {
-                auth.signInWithEmailAndPassword(email, password)
-                    .then(() => {
-                        btn.disabled = false;
-                        btn.textContent = "دخول";
-                    })
-                    .catch(err => {
-                        btn.disabled = false;
-                        btn.textContent = "دخول";
-                        showAuthError(err.message);
-                    });
+                auth.signInWithEmailAndPassword(email, password).then(() => done()).catch(done);
             }
         }
 
@@ -2978,42 +2510,30 @@
             }); 
         }
 
-        // ================= FIREBASE CLOUD SMART STREAK LOGIC (LINKED PARTNERS ONLY) =================
         function getFirebasePairKey(handle1, handle2) {
             if (!handle1 || !handle2) return null;
-            const h1 = handle1.trim().toUpperCase();
-            const h2 = handle2.trim().toUpperCase();
-            return [h1, h2].sort().join('_');
+            return [handle1.trim().toUpperCase(), handle2.trim().toUpperCase()].sort().join('_');
         }
 
         function checkTargetStreak(target, callback) {
             const trimmedTarget = target.trim().toUpperCase();
             const badge = document.getElementById('targetStreakIndicator');
-
             if (!isLinkedWith(trimmedTarget) || trimmedTarget.length < 1 || !userHandle || !currentUser) {
-                if (badge && document.getElementById('targetIdInput')?.value.trim().toUpperCase() === trimmedTarget) {
-                    badge.classList.add('hidden');
-                }
+                if (badge && document.getElementById('targetIdInput')?.value.trim().toUpperCase() === trimmedTarget) badge.classList.add('hidden');
                 if (callback) callback(0);
                 return;
             }
-
             const pairKey = getFirebasePairKey(userHandle, trimmedTarget);
             if (!pairKey) return;
-
             db.ref('streaks/' + pairKey).once('value', snapshot => {
                 const data = snapshot.val() || { streak: 0, lastDate: "", graceUsed: false };
                 const twoDaysAgo = new Date(Date.now() - 172800000).toDateString();
                 const yesterday = new Date(Date.now() - 86400000).toDateString();
                 const today = new Date().toDateString();
-
                 let currentStreak = data.streak || 0;
                 if (data.lastDate && data.lastDate !== today && data.lastDate !== yesterday) {
-                    if (!(data.lastDate === twoDaysAgo && !data.graceUsed)) {
-                        currentStreak = 0;
-                    }
+                    if (!(data.lastDate === twoDaysAgo && !data.graceUsed)) currentStreak = 0;
                 }
-
                 activeStreaksCache[trimmedTarget] = currentStreak;
                 streakDatesCache[trimmedTarget] = data.lastDate || "";
                 if (badge && isLinkedWith(trimmedTarget) && document.getElementById('targetIdInput')?.value.trim().toUpperCase() === trimmedTarget) {
@@ -3028,34 +2548,20 @@
             if (!isLinkedWith(targetHandle) || Number(score) < 50) return;
             const pairKey = getFirebasePairKey(senderHandle, targetHandle);
             if (!pairKey) return;
-
             db.ref('streaks/' + pairKey).once('value', snapshot => {
                 const data = snapshot.val() || { streak: 0, lastDate: "", graceUsed: false };
                 const today = new Date().toDateString();
                 const yesterday = new Date(Date.now() - 86400000).toDateString();
                 const twoDaysAgo = new Date(Date.now() - 172800000).toDateString();
-
                 let newStreak = data.streak || 0;
                 let graceUsed = Boolean(data.graceUsed);
-
-                if (data.lastDate === yesterday) {
-                    newStreak += 1;
-                } else if (data.lastDate === twoDaysAgo && !graceUsed && newStreak > 0) {
-                    newStreak += 1;
-                    graceUsed = true;
-                } else if (data.lastDate === today) {
-                    newStreak = newStreak === 0 ? 1 : newStreak;
-                } else {
-                    newStreak = 1;
-                    graceUsed = false;
-                }
+                if (data.lastDate === yesterday) newStreak += 1;
+                else if (data.lastDate === twoDaysAgo && !graceUsed && newStreak > 0) { newStreak += 1; graceUsed = true; }
+                else if (data.lastDate === today) newStreak = newStreak === 0 ? 1 : newStreak;
+                else { newStreak = 1; graceUsed = false; }
 
                 db.ref('streaks/' + pairKey).set({
-                    streak: newStreak,
-                    lastDate: today,
-                    graceUsed: graceUsed,
-                    updatedAt: Date.now(),
-                    pair: [senderHandle, targetHandle]
+                    streak: newStreak, lastDate: today, graceUsed, updatedAt: Date.now(), pair: [senderHandle, targetHandle]
                 }).then(() => {
                     activeStreaksCache[targetHandle] = newStreak;
                     streakDatesCache[targetHandle] = today;
@@ -3069,36 +2575,17 @@
             });
         }
 
-        // Handle Registration
         function registerHandle() {
             const handle = document.getElementById('usernameInput').value.trim().toUpperCase();
             const alertBox = document.getElementById('handleStatusAlert');
-            
-            if (!currentUser) {
-                alertBox.textContent = "جاري الاتصال...";
-                alertBox.classList.remove('hidden');
-                return;
-            }
-
-            const validRegex = /^[a-zA-Z0-9_]+$/;
-            if (!validRegex.test(handle)) {
-                alertBox.textContent = "حروف إنجليزية وأرقام فقط";
-                alertBox.classList.remove('hidden');
-                return;
-            }
-
-            if (handle.length < 1) {
-                alertBox.textContent = "أدخل رمزاً";
-                alertBox.classList.remove('hidden');
-                return;
-            }
-
+            if (!currentUser) { alertBox.textContent = "جاري الاتصال..."; alertBox.classList.remove('hidden'); return; }
+            if (!/^[a-zA-Z0-9_]+$/.test(handle)) { alertBox.textContent = "حروف إنجليزية وأرقام فقط"; alertBox.classList.remove('hidden'); return; }
+            if (handle.length < 1) { alertBox.textContent = "أدخل رمزاً"; alertBox.classList.remove('hidden'); return; }
             alertBox.classList.add('hidden');
-            
+
             db.ref('handles/' + handle).set(currentUser.uid).then(() => {
                 userHandle = handle;
                 localStorage.setItem('feely_user_handle', handle);
-
                 db.ref('users/' + currentUser.uid + '/handle').set(handle);
                 db.ref('stats/' + handle + '/receivedCount').transaction(curr => curr || 0);
                 syncMiniIdentityCard();
@@ -3108,7 +2595,6 @@
                     cacheAvatarForHandle(handle, myAvatarData);
                     db.ref('avatars/' + handle).set(myAvatarData).catch(() => {});
                 }
-
                 refreshAllAvatarsUI();
                 setHandleLockedState(userHandle);
                 listenForIncomingPulses(userHandle);
@@ -3118,11 +2604,7 @@
                 triggerFloatingHearts(14);
                 showToast(`تم تفعيل (${handle})`);
             }).catch(err => {
-                if (err.code === 'PERMISSION_DENIED') {
-                    alertBox.textContent = "الرمز محجوز";
-                } else {
-                    alertBox.textContent = err.message;
-                }
+                alertBox.textContent = err.code === 'PERMISSION_DENIED' ? "الرمز محجوز" : err.message;
                 alertBox.classList.remove('hidden');
             });
         }
@@ -3131,42 +2613,26 @@
             const input = document.getElementById('usernameInput');
             const btn = document.getElementById('handleActionBtn');
             const alertDot = document.getElementById('profileAlertDot');
-            
-            input.value = handle;
-            input.disabled = true;
+            input.value = handle; input.disabled = true;
             syncMiniIdentityCard();
             if (alertDot) alertDot.classList.add('hidden');
-            
             btn.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`;
             btn.onclick = shareMyLink;
             btn.className = "w-full bg-gradient-to-l from-[#881337] to-[#be123c] hover:brightness-105 text-white font-bold py-3.5 rounded-2xl text-xs shadow-lg shadow-rose-900/20 transition active:scale-[0.98] inline-flex items-center justify-center gap-1.5";
         }
 
         function getMyShareableLink() { return window.location.origin + window.location.pathname + '?u=' + userHandle; }
-
-        function getMyShareMessage() {
-            const link = getMyShareableLink();
-            return `افتح رابطي على Feely وأرسل لي نبضتك اليوم (∞): ${link}`;
-        }
-
+        function getMyShareMessage() { return `افتح رابطي على Feely وأرسل لي نبضتك اليوم (∞): ${getMyShareableLink()}`; }
         function copyMyLink() {
-            if (!userHandle) {
-                return showToast("فعّل رمزك أولاً", 'error');
-            }
-            const msg = getMyShareMessage();
-            navigator.clipboard.writeText(msg);
+            if (!userHandle) return showToast("فعّل رمزك أولاً", 'error');
+            navigator.clipboard.writeText(getMyShareMessage());
             showToast("تم نسخ رابط الدعوة");
         }
-
         function shareMyLink() {
-            if (!userHandle) {
-                return showToast("فعّل رمزك أولاً", 'error');
-            }
+            if (!userHandle) return showToast("فعّل رمزك أولاً", 'error');
             const link = getMyShareableLink();
-            const text = `افتح رابطي على Feely وأرسل لي نبضتك اليوم (∞):`;
-            if (navigator.share) {
-                navigator.share({ title: 'Feely', text, url: link }).catch(() => {});
-            } else { copyMyLink(); }
+            if (navigator.share) navigator.share({ title: 'Feely', text: `افتح رابطي على Feely وأرسل لي نبضتك اليوم (∞):`, url: link }).catch(() => {});
+            else copyMyLink();
         }
 
         function switchPulseTab(tab) {
@@ -3174,14 +2640,10 @@
             openActionMenuKey = null;
             const incomingBtn = document.getElementById('tabIncomingBtn');
             const sentBtn = document.getElementById('tabSentBtn');
-
             if (tab === 'incoming') {
                 incomingBtn.className = "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-[#f5efe6] text-stone-700 border border-[#dfd3c3] shadow-2xs inline-flex items-center justify-center gap-1.5";
                 sentBtn.className = "flex-1 py-2 rounded-xl text-xs font-bold transition text-stone-500 hover:text-stone-700 inline-flex items-center justify-center gap-1.5";
-                if (unreadPulsesCount > 0) {
-                    unreadPulsesCount = 0;
-                    updateBellBadgeState();
-                }
+                if (unreadPulsesCount > 0) { unreadPulsesCount = 0; updateBellBadgeState(); }
             } else {
                 sentBtn.className = "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-[#f5efe6] text-stone-700 border border-[#dfd3c3] shadow-2xs inline-flex items-center justify-center gap-1.5";
                 incomingBtn.className = "flex-1 py-2 rounded-xl text-xs font-bold transition text-stone-500 hover:text-stone-700 inline-flex items-center justify-center gap-1.5";
@@ -3190,24 +2652,14 @@
         }
 
         function getEffectiveSenderIdentity() {
-            if (isAnonymousMode || !userHandle) {
-                return { name: 'مجهول', handle: 'مجهول' };
-            }
-            return { name: userHandle, handle: userHandle };
+            return (isAnonymousMode || !userHandle) ? { name: 'مجهول', handle: 'مجهول' } : { name: userHandle, handle: userHandle };
         }
 
         function sendPulseToMultipleTargets(targetHandles, score, note, options = {}) {
             if (isSendingPulse) return;
-            if (!currentUser) {
-                if (options.fromSheet) setSheetDeliveryStatus('جاري الاتصال...', true);
-                return;
-            }
-
+            if (!currentUser) { if (options.fromSheet) setSheetDeliveryStatus('جاري الاتصال...', true); return; }
             const cleanTargets = [...new Set(targetHandles.map(h => h.trim().toUpperCase()).filter(Boolean))];
-            if (cleanTargets.length === 0) {
-                if (options.fromSheet) setSheetDeliveryStatus('اختر صديقاً', true);
-                return;
-            }
+            if (cleanTargets.length === 0) { if (options.fromSheet) setSheetDeliveryStatus('اختر صديقاً', true); return; }
 
             const senderIdentity = getEffectiveSenderIdentity();
             const isAnonSend = senderIdentity.handle === 'مجهول';
@@ -3217,85 +2669,56 @@
             isSendingPulse = true;
             if (options.fromSheet) setSheetDeliveryStatus('جاري الإرسال...', false, 0);
 
-            let sentCount = 0;
-            let failedTargets = [];
-
+            let sentCount = 0, failedTargets = [];
             const processNext = (index) => {
                 if (index >= cleanTargets.length) {
                     isSendingPulse = false;
                     localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
                     renderFriendsManagePage();
                     if (activeTab === 'sent') renderPulsesList();
-
                     if (sentCount > 0) {
-                        const heartsCount = Math.max(4, Math.round(Number(enforcedScore) / 5));
-                        triggerFloatingHearts(heartsCount);
+                        triggerFloatingHearts(Math.max(4, Math.round(Number(enforcedScore) / 5)));
                         if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
                     }
-                    if (typeof options.onComplete === 'function') {
-                        options.onComplete(sentCount, failedTargets);
-                    }
+                    if (typeof options.onComplete === 'function') options.onComplete(sentCount, failedTargets);
                     return;
                 }
 
                 const target = cleanTargets[index];
                 db.ref('handles/' + target).once('value', snapshot => {
-                    if (!snapshot.exists()) {
-                        failedTargets.push(target);
-                        processNext(index + 1);
-                        return;
-                    }
-
+                    if (!snapshot.exists()) { failedTargets.push(target); return processNext(index + 1); }
                     db.ref('settings/' + target + '/allowAnonymous').once('value', anonSettingSnap => {
-                        const targetAllowsAnon = anonSettingSnap.val() !== false;
-                        if (isAnonSend && !targetAllowsAnon) {
-                            failedTargets.push(target);
-                            processNext(index + 1);
-                            return;
-                        }
+                        if (isAnonSend && anonSettingSnap.val() === false) { failedTargets.push(target); return processNext(index + 1); }
 
                         const pulseId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
                         const pulseData = {
-                            pulseId: pulseId,
-                            target: target,
-                            sender: senderIdentity.name,
-                            senderHandle: senderIdentity.handle,
-                            score: enforcedScore,
-                            mood: moodTag,
-                            note: note,
-                            isOpened: false,
-                            openedAt: null,
-                            timestamp: Date.now()
+                            pulseId, target, sender: senderIdentity.name, senderHandle: senderIdentity.handle,
+                            score: enforcedScore, mood: moodTag, note, isOpened: false, openedAt: null, timestamp: Date.now()
                         };
 
                         db.ref('pulses/' + target).push(pulseData).then(() => {
                             sentCount += 1;
                             db.ref('stats/' + target + '/receivedCount').transaction(curr => (curr || 0) + 1);
-
+                            if (userHandle && !isAnonSend) {
+                                db.ref(`sentPulses/${userHandle}/${pulseId}`).set({
+                                    pulseId, target, sender: senderIdentity.name, senderHandle: senderIdentity.handle,
+                                    score: enforcedScore, mood: moodTag, note, isOpened: false, openedAt: null, timestamp: pulseData.timestamp
+                                }).catch(() => {});
+                            }
                             if (hiddenFriends.includes(target)) {
                                 hiddenFriends = hiddenFriends.filter(f => f !== target);
                                 localStorage.setItem('feely_hidden_friends', JSON.stringify(hiddenFriends));
                             }
-
                             sentPulses.unshift(pulseData);
-
-                            if (userHandle && !isAnonSend && isLinkedWith(target)) {
-                                recordTargetStreakInCloud(userHandle, target, enforcedScore);
-                            }
-
+                            if (userHandle && !isAnonSend && isLinkedWith(target)) recordTargetStreakInCloud(userHandle, target, enforcedScore);
                             processNext(index + 1);
-                        }).catch(() => {
-                            failedTargets.push(target);
-                            processNext(index + 1);
-                        });
+                        }).catch(() => { failedTargets.push(target); processNext(index + 1); });
                     });
                 });
             };
-
             processNext(0);
         }
 
-        // ================= EDIT 1: LOCKED INCOMING & SENT ACK SYNC (INCLUDING SELF-SEND) =================
         function acceptIncomingPulse(e, index, firebaseKey) {
             if (e) e.stopPropagation();
             const item = incomingPulses[index];
@@ -3306,58 +2729,76 @@
             item.openedAt = openedAt;
 
             const key = firebaseKey || item._fbKey;
-            if (userHandle && key) {
-                db.ref(`pulses/${userHandle}/${key}`).update({ isOpened: true, openedAt }).catch(() => {});
-            }
+            if (userHandle && key) db.ref(`pulses/${userHandle}/${key}`).update({ isOpened: true, openedAt }).catch(() => {});
 
             if (item.pulseId && item.senderHandle && item.senderHandle !== 'مجهول') {
-                db.ref(`pulseAcks/${item.senderHandle}/${item.pulseId}`).set({
-                    by: userHandle || '',
-                    openedAt
-                }).catch(() => {});
+                db.ref(`pulseAcks/${item.senderHandle}/${item.pulseId}`).set({ by: userHandle || '', openedAt }).catch(() => {});
+                db.ref(`sentPulses/${item.senderHandle}/${item.pulseId}`).update({ isOpened: true, openedAt }).catch(() => {});
             }
 
-            // مزامنة فورية لـ sentPulses (تضمن تحوّل القلب فوراً حتى عند الإرسال للنفس)
             if (item.pulseId) {
                 let sentChanged = false;
                 sentPulses = sentPulses.map(p => {
-                    if (p.pulseId === item.pulseId) {
-                        sentChanged = true;
-                        return { ...p, isOpened: true, openedAt };
-                    }
+                    if (p.pulseId === item.pulseId) { sentChanged = true; return { ...p, isOpened: true, openedAt }; }
                     return p;
                 });
-                if (sentChanged) {
-                    localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
-                }
+                if (sentChanged) localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
             }
 
             if (unreadPulsesCount > 0) {
                 unreadPulsesCount = Math.max(0, unreadPulsesCount - 1);
                 updateBellBadgeState();
             }
-
             triggerFloatingHearts(16);
             playHeartbeatSound();
             renderPulsesList();
         }
 
+        function mergeSentPulsesState() {
+            let changed = false;
+            sentPulses = sentPulses.map(p => {
+                const ack = p.pulseId ? latestPulseAcksMap[p.pulseId] : null;
+                if (ack && !p.isOpened) {
+                    changed = true;
+                    return { ...p, isOpened: true, openedAt: ack.openedAt || Date.now() };
+                }
+                return p;
+            });
+            sentPulses.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
+            if (changed && activeTab === 'sent') renderPulsesList();
+        }
+
         function listenForSentPulseAcks(handle) {
             if (!handle) return;
-            db.ref(`pulseAcks/${handle}`).on('value', snap => {
-                const acks = snap.val() || {};
-                let changed = false;
-                sentPulses = sentPulses.map(p => {
-                    if (p.pulseId && acks[p.pulseId] && !p.isOpened) {
-                        changed = true;
-                        return { ...p, isOpened: true, openedAt: acks[p.pulseId].openedAt || Date.now() };
-                    }
-                    return p;
+            const cleanHandle = handle.trim().toUpperCase();
+
+            db.ref(`sentPulses/${cleanHandle}`).on('value', snap => {
+                const cloudSent = snap.val() || {};
+                const byId = new Map();
+                sentPulses.forEach(p => { if (p.pulseId) byId.set(p.pulseId, p); });
+
+                Object.keys(cloudSent).forEach(pid => {
+                    const cItem = cloudSent[pid];
+                    if (!cItem) return;
+                    const localItem = byId.get(pid);
+                    byId.set(pid, {
+                        ...(localItem || {}),
+                        ...cItem,
+                        pulseId: cItem.pulseId || pid,
+                        isOpened: Boolean(localItem?.isOpened || cItem.isOpened || latestPulseAcksMap[pid])
+                    });
                 });
-                if (changed) {
-                    localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
-                    if (activeTab === 'sent') renderPulsesList();
-                }
+
+                const withoutId = sentPulses.filter(p => !p.pulseId);
+                sentPulses = [...byId.values(), ...withoutId];
+                mergeSentPulsesState();
+                if (activeTab === 'sent') renderPulsesList();
+            });
+
+            db.ref(`pulseAcks/${cleanHandle}`).on('value', snap => {
+                latestPulseAcksMap = snap.val() || {};
+                mergeSentPulsesState();
             });
         }
 
@@ -3370,41 +2811,31 @@
                     Object.keys(data).forEach(key => {
                         if (!dismissedIncomingKeys.includes(key)) {
                             const item = data[key];
-                            if (!allowAnonymousSetting && (item.senderHandle === 'مجهول' || item.sender === 'مجهول')) {
-                                return;
-                            }
+                            if (!allowAnonymousSetting && (item.senderHandle === 'مجهول' || item.sender === 'مجهول')) return;
                             incomingPulses.unshift({ ...item, _fbKey: key });
                         }
                     });
                     if (!isFirstPulseLoad && incomingPulses.length > previousCount) {
                         const newAdditions = incomingPulses.length - previousCount;
-                        const newestItem = incomingPulses[0];
-                        highlightedIncomingKey = newestItem?._fbKey || null;
-
-                        if (document.visibilityState === 'visible') {
-                            triggerFloatingHearts(10);
-                        } else {
+                        highlightedIncomingKey = incomingPulses[0]?._fbKey || null;
+                        if (document.visibilityState === 'visible') triggerFloatingHearts(10);
+                        else {
                             unreadPulsesCount += newAdditions;
                             updateBellBadgeState();
-                            showLocalNotification(newestItem);
+                            showLocalNotification(incomingPulses[0]);
                         }
                     }
                 }
                 isFirstPulseLoad = false;
-                
                 const totalCount = incomingPulses.length;
                 const countBadge = document.getElementById('totalHeartsReceivedBadge');
                 const miniBadge = document.getElementById('miniHeartsBadge');
                 const tabBadge = document.getElementById('incomingTabCountBadge');
-
                 if (countBadge) countBadge.innerHTML = `${ICONS.heartMed} <span>${totalCount}</span>`;
                 if (miniBadge) miniBadge.innerHTML = `${ICONS.heartFill} <span>${totalCount}</span>`;
                 if (tabBadge) tabBadge.textContent = totalCount;
-
                 db.ref('stats/' + handle + '/receivedCount').set(totalCount);
-
-                if (activeTab === 'incoming') renderPulsesList();
-                else renderPulsesList();
+                renderPulsesList();
             });
         }
 
@@ -3414,33 +2845,25 @@
                     return messaging.getToken({ serviceWorkerRegistration: registration, vapidKey: 'BD8T3W-78T3W-EXAMPLE-VAPID-KEY' });
                 }).then((currentToken) => {
                     if (currentToken) db.ref('fcmTokens/' + handle).set(currentToken);
-                }).catch(err => console.log('ملاحظة: يتطلب HTTPS والمفتاح الصحيح.', err));
+                }).catch(() => {});
             }
         }
 
         function showLocalNotification(pulse) {
             if ("Notification" in window && Notification.permission === "granted") {
-                const moodPart = pulse.mood ? ` · ${pulse.mood}` : '';
                 new Notification("Feely", {
-                    body: `نبضة جديدة من ${pulse.sender}${moodPart}`,
+                    body: `نبضة جديدة من ${pulse.sender}${pulse.mood ? ` · ${pulse.mood}` : ''}`,
                     icon: "https://cdn-icons-png.flaticon.com/512/2589/2589175.png"
                 });
             }
         }
 
-        // ================= RTL SOCIAL PULSES LIST (EDITS 1 & 4) =================
         function renderPulsesList() {
             const list = document.getElementById('pulsesList');
             list.innerHTML = '';
-
             const currentData = activeTab === 'incoming' ? incomingPulses : sentPulses;
-
             if (currentData.length === 0) {
-                list.innerHTML = `
-                    <div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-6 px-4 text-center">
-                        <p id="authNotice" class="text-[10px] text-stone-500 font-medium">لا توجد نبضات</p>
-                    </div>
-                `;
+                list.innerHTML = `<div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-6 px-4 text-center"><p id="authNotice" class="text-[10px] text-stone-500 font-medium">لا توجد نبضات</p></div>`;
                 return;
             }
 
@@ -3454,82 +2877,35 @@
                 const cardKey = `${activeTab}_${idx}_${item.timestamp || 0}`;
                 const isFresh = isIncoming && highlightedIncomingKey && item._fbKey === highlightedIncomingKey;
                 const isMenuOpen = openActionMenuKey === cardKey;
-
-                if (linked) {
-                    checkTargetStreak(targetOrSender);
-                }
+                if (linked) checkTargetStreak(targetOrSender);
 
                 const currentStreakVal = linked ? (activeStreaksCache[targetOrSender] || 0) : 0;
-                const streakBadge = linked && currentStreakVal > 0
-                    ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] bg-[#f5efe6] border border-[#dfd3c3] text-[#9f1239] font-black px-1.5 py-0.5 rounded-full tabular-nums">∞ ${ICONS.heartSmall} <span>${currentStreakVal}</span></span>` 
-                    : '';
-
-                // تعديل رقم ٤: شارة حالة خفيفة بدون إطار سميك + نقطة جديدة لغير المفتوحة
-                const moodBadge = (!isLockedIncoming && item.mood)
-                    ? `<span class="text-[9.5px] bg-[#9f1239]/10 text-[#9f1239] font-bold px-1.5 py-0.5 rounded-full">${item.mood}</span>`
-                    : '';
-
-                const unreadDotHTML = isLockedIncoming
-                    ? `<span class="inline-block size-1.5 rounded-full bg-[#9f1239] shrink-0"></span>`
-                    : '';
-
-                const linkTag = linked
-                    ? `<span class="text-[10px] font-black text-[#9f1239]">∞</span>`
-                    : '';
-
+                const streakBadge = linked && currentStreakVal > 0 ? `<span class="inline-flex items-center gap-0.5 text-[9.5px] bg-[#f5efe6] border border-[#dfd3c3] text-[#9f1239] font-black px-1.5 py-0.5 rounded-full tabular-nums">∞ ${ICONS.heartSmall} <span>${currentStreakVal}</span></span>` : '';
+                const moodBadge = (!isLockedIncoming && item.mood) ? `<span class="text-[9.5px] bg-[#9f1239]/10 text-[#9f1239] font-bold px-1.5 py-0.5 rounded-full">${item.mood}</span>` : '';
+                const unreadDotHTML = isLockedIncoming ? `<span class="inline-block size-1.5 rounded-full bg-[#9f1239] shrink-0"></span>` : '';
+                const linkTag = linked ? `<span class="text-[10px] font-black text-[#9f1239]">∞</span>` : '';
                 const directionLabel = isIncoming ? 'من' : 'إلى';
                 const avatarUrl = !isAnonSender ? getAvatarForHandle(targetOrSender) : null;
-                if (!isAnonSender && !avatarUrl && targetOrSender) {
-                    fetchHandleAvatarFromCloud(targetOrSender, () => renderPulsesList());
-                }
+                if (!isAnonSender && !avatarUrl && targetOrSender) fetchHandleAvatarFromCloud(targetOrSender, () => renderPulsesList());
 
                 const avatarHTML = isAnonSender
                     ? `<div class="pulse-avatar-circle">${ICONS.incognitoIcon}</div>`
-                    : `<div class="pulse-avatar-circle font-mono text-[10px] font-black text-stone-700">
-                           ${avatarUrl ? `<img src="${avatarUrl}" alt="${targetOrSender}" class="w-full h-full object-cover">` : targetOrSender.charAt(0)}
-                       </div>`;
+                    : `<div class="pulse-avatar-circle font-mono text-[10px] font-black text-stone-700">${avatarUrl ? `<img src="${avatarUrl}" alt="${targetOrSender}" class="w-full h-full object-cover">` : targetOrSender.charAt(0)}</div>`;
 
                 const fbKeySafe = (item._fbKey || '').replace(/'/g, '');
-                const deleteBtnInBar = `
-                    <button type="button"
-                            onclick="deletePulseFromHistory(event, ${isIncoming}, ${idx}, '${fbKeySafe}')"
-                            title="حذف"
-                            class="pulse-action-circle hover:bg-[#9f1239] text-stone-500 hover:text-white">
-                        ${ICONS.trashMini}
-                    </button>
-                `;
-
                 const besideDotsBarHTML = isMenuOpen
-                    ? `<div onclick="event.stopPropagation()" class="pulse-beside-dots-bar status-pill-fade">
-                           ${deleteBtnInBar}
-                       </div>`
+                    ? `<div onclick="event.stopPropagation()" class="pulse-beside-dots-bar status-pill-fade"><button type="button" onclick="deletePulseFromHistory(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="حذف" class="pulse-action-circle hover:bg-[#9f1239] text-stone-500 hover:text-white">${ICONS.trashMini}</button></div>`
                     : '';
-
                 const noteBlockHTML = (!isLockedIncoming && item.note)
-                    ? `<div class="mt-1 rounded-xl bg-[#ffffff] border border-[#e7ddd0] px-2 py-0.5 text-[10px] text-stone-600 leading-snug break-words">
-                           ${item.note}
-                       </div>`
+                    ? `<div class="mt-1 rounded-xl bg-[#ffffff] border border-[#e7ddd0] px-2 py-0.5 text-[10px] text-stone-600 leading-snug break-words">${item.note}</div>`
                     : '';
 
-                const matchedIncoming = (!isIncoming && item.pulseId)
-                    ? incomingPulses.find(inc => inc.pulseId === item.pulseId)
-                    : null;
+                const matchedIncoming = (!isIncoming && item.pulseId) ? incomingPulses.find(inc => inc.pulseId === item.pulseId) : null;
                 const isSentOpened = Boolean(item.isOpened || (matchedIncoming && matchedIncoming.isOpened));
 
                 const rightVisualHTML = isLockedIncoming
-                    ? `<button type="button"
-                               onclick="acceptIncomingPulse(event, ${idx}, '${fbKeySafe}')"
-                               title="فتح النبضة"
-                               aria-label="فتح النبضة"
-                               class="grid size-7 place-items-center rounded-full bg-[#fbf8f5] hover:bg-[#f5efe6] text-[#9f1239] border border-[#dfd3c3] transition active:scale-90 shrink-0">
-                           ${ICONS.lockOpen}
-                       </button>`
-                    : buildAccurateHeartFill(
-                        item.score,
-                        cardKey,
-                        'w-6 h-6',
-                        isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3')
-                    );
+                    ? `<button type="button" onclick="acceptIncomingPulse(event, ${idx}, '${fbKeySafe}')" title="فتح النبضة" aria-label="فتح النبضة" class="grid size-7 place-items-center rounded-full bg-[#fbf8f5] hover:bg-[#f5efe6] text-[#9f1239] border border-[#dfd3c3] transition active:scale-90 shrink-0">${ICONS.lockOpen}</button>`
+                    : buildAccurateHeartFill(item.score, cardKey, 'w-6 h-6', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'));
 
                 const wrapper = document.createElement('div');
                 wrapper.className = "space-y-0.5";
@@ -3537,22 +2913,10 @@
                 const pulseCard = document.createElement('div');
                 pulseCard.className = `pulse-item-card px-2.5 py-2 text-right cursor-pointer active:scale-[0.99] ${isFresh ? 'pulse-fresh-arrive' : ''}`;
                 pulseCard.onclick = () => {
-                    if (openActionMenuKey) {
-                        openActionMenuKey = null;
-                        renderPulsesList();
-                        return;
-                    }
-                    if (isLockedIncoming) {
-                        acceptIncomingPulse(null, idx, fbKeySafe);
-                        return;
-                    }
-                    if (!isAnonSender) {
-                        setDefaultRecipient(targetOrSender);
-                    }
-                    if (isIncoming && unreadPulsesCount > 0) {
-                        unreadPulsesCount = 0;
-                        updateBellBadgeState();
-                    }
+                    if (openActionMenuKey) { openActionMenuKey = null; renderPulsesList(); return; }
+                    if (isLockedIncoming) { acceptIncomingPulse(null, idx, fbKeySafe); return; }
+                    if (!isAnonSender) setDefaultRecipient(targetOrSender);
+                    if (isIncoming && unreadPulsesCount > 0) { unreadPulsesCount = 0; updateBellBadgeState(); }
                 };
                 pulseCard.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
@@ -3562,9 +2926,7 @@
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-[10px] font-bold text-stone-500">${directionLabel}</span>
                                     <span class="font-mono text-[10px] font-black text-stone-700 uppercase truncate">${isIncoming ? item.sender : item.target}</span>
-                                    ${linkTag}
-                                    ${streakBadge}
-                                    ${moodBadge}
+                                    ${linkTag}${streakBadge}${moodBadge}
                                 </div>
                                 <div class="flex items-center gap-1.5">
                                     ${unreadDotHTML}
@@ -3572,27 +2934,14 @@
                                 </div>
                             </div>
                         </div>
-
-                        <div class="self-center shrink-0">
-                            ${rightVisualHTML}
-                        </div>
+                        <div class="self-center shrink-0">${rightVisualHTML}</div>
                     </div>
                     ${noteBlockHTML}
                 `;
 
                 const belowCardRow = document.createElement('div');
                 belowCardRow.className = "px-2 flex items-center justify-between gap-2 min-h-[24px]";
-                belowCardRow.innerHTML = `
-                    <div class="flex items-center gap-1.5">
-                        <button type="button"
-                                onclick="togglePulseActionMenu(event, '${cardKey}')"
-                                title="خيارات"
-                                class="pulse-bare-dots">
-                            ${ICONS.dotsMenu}
-                        </button>
-                        ${besideDotsBarHTML}
-                    </div>
-                `;
+                belowCardRow.innerHTML = `<div class="flex items-center gap-1.5"><button type="button" onclick="togglePulseActionMenu(event, '${cardKey}')" title="خيارات" class="pulse-bare-dots">${ICONS.dotsMenu}</button>${besideDotsBarHTML}</div>`;
 
                 wrapper.appendChild(pulseCard);
                 wrapper.appendChild(belowCardRow);
