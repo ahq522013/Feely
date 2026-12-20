@@ -1960,7 +1960,9 @@
                     ? `<div class="pulse-veil-overlay pointer-events-none ${item._unlocking ? 'is-fading' : ''}" aria-hidden="true"><span class="size-2 rounded-full bg-[#9f1239]"></span></div>`
                     : '';
 
-                const rightVisualHTML = isLockedIncoming ? '' : buildAccurateHeartFill(item.score, cardKey, 'w-6 h-6', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'));
+                const rightVisualHTML = isLockedIncoming
+                    ? buildAccurateHeartFill(0, `${cardKey}_locked`, 'w-6 h-6', '#dfd3c3')
+                    : buildAccurateHeartFill(item.score, cardKey, 'w-6 h-6', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'));
 
                 const wrapper = document.createElement('div'); wrapper.className = "space-y-0.5";
                 const pulseCard = document.createElement('div');
