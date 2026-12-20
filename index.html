@@ -32,14 +32,17 @@
             padding-bottom: calc(var(--bottom-bar-height) + var(--safe-bottom) + 1rem);
         }
 
+        /* Soft Translucent Bottom Navigation Bar */
         .fixed-bottom-nav {
             position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
             width: 100%;
-            background: #f5efe6;
-            border-top: 1.5px solid #dfd3c3;
+            background: rgba(245, 239, 230, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid #e4d8c8;
             padding-bottom: var(--safe-bottom);
             z-index: 35;
         }
@@ -169,7 +172,6 @@
             border: 1px solid #e6dccd;
         }
 
-        /* Sliding Segmented Tabs */
         .pulse-tabs-shell {
             position: relative;
             background: #f3ece2;
@@ -729,19 +731,19 @@
 
     <nav class="fixed-bottom-nav" aria-label="التنقل السفلي">
         <div class="w-full max-w-md mx-auto h-[62px] px-4 flex items-center justify-around">
-            <button type="button" id="navHomeBtn" onclick="switchMainView('home')" title="النبض" class="grid size-10 place-items-center rounded-full bg-[#9f1239] text-white shadow-sm transition-all active:scale-90">
+            <button type="button" id="navHomeBtn" onclick="switchMainView('home')" title="النبض" class="relative grid size-10 place-items-center rounded-2xl bg-[#9f1239]/12 text-[#9f1239] transition-all active:scale-90">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
             </button>
-            <button type="button" id="navFriendsBtn" onclick="switchMainView('friends')" title="المقربون" class="relative grid size-10 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] transition-all active:scale-90">
+            <button type="button" id="navFriendsBtn" onclick="switchMainView('friends')" title="المقربون" class="relative grid size-10 place-items-center rounded-2xl text-stone-500 hover:text-[#9f1239] hover:bg-[#9f1239]/6 transition-all active:scale-90">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span id="friendsReqDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#fbf8f5]"></span>
+                <span id="friendsReqDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6]"></span>
             </button>
-            <button type="button" id="navSearchBtn" onclick="switchMainView('search')" title="البحث" class="grid size-10 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] transition-all active:scale-90">
+            <button type="button" id="navSearchBtn" onclick="switchMainView('search')" title="البحث" class="relative grid size-10 place-items-center rounded-2xl text-stone-500 hover:text-[#9f1239] hover:bg-[#9f1239]/6 transition-all active:scale-90">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </button>
-            <button id="notificationBellBtn" onclick="handleBellClick()" title="الجرس" class="relative grid size-10 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] transition-all active:scale-90">
+            <button id="notificationBellBtn" onclick="handleBellClick()" title="الجرس" class="relative grid size-10 place-items-center rounded-2xl text-stone-500 hover:text-[#9f1239] hover:bg-[#9f1239]/6 transition-all active:scale-90">
                 <svg id="bellSvgIcon" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                <span id="bellBadge" class="hidden absolute right-1.5 top-1.5 flex size-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span><span class="relative inline-flex rounded-full size-2.5 bg-[#9f1239] ring-2 ring-[#fbf8f5]"></span></span>
+                <span id="bellBadge" class="hidden absolute right-1.5 top-1.5 flex size-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span><span class="relative inline-flex rounded-full size-2.5 bg-[#9f1239] ring-2 ring-[#f5efe6]"></span></span>
             </button>
         </div>
     </nav>
@@ -1022,7 +1024,7 @@
         function togglePinFriend(e, handle) { if (e) e.stopPropagation(); const clean = handle.trim().toUpperCase(); favoriteFriends = favoriteFriends.includes(clean) ? favoriteFriends.filter(f => f !== clean) : [clean, ...favoriteFriends]; localStorage.setItem('feely_favorite_friends', JSON.stringify(favoriteFriends)); renderFriendsManagePage(); renderSheetFriendsList(); }
         function updateStreakReminderBanner(friends) { const banner = document.getElementById('streakReminderBanner'), textEl = document.getElementById('streakReminderText'); if (!banner || !textEl) return; const todayStr = new Date().toDateString(), pending = friends.filter(h => isLinkedWith(h) && (activeStreaksCache[h] || 0) > 0 && (streakDatesCache[h] || '') !== todayStr); if (pending.length > 0) { textEl.textContent = `ستريك الارتباط (∞) بانتظار نبضة اليوم (${pending[0]})`; banner.classList.remove('hidden'); } else banner.classList.add('hidden'); }
         function formatExactDateTime(ts) { if (!ts) return ''; const d = new Date(ts), t = d.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', hour12: true }); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} · ${t}`; }
-        function updateBellBadgeState() { const badge = document.getElementById('bellBadge'), btn = document.getElementById('notificationBellBtn'); if (!badge || !btn) return; const hasAlert = unreadPulsesCount > 0 || incomingLinkRequests.length > 0; badge.classList.toggle('hidden', !hasAlert); btn.classList.toggle('text-[#9f1239]', hasAlert); btn.classList.toggle('border-[#b91c3c]', hasAlert); }
+        function updateBellBadgeState() { const badge = document.getElementById('bellBadge'), btn = document.getElementById('notificationBellBtn'); if (!badge || !btn) return; const hasAlert = unreadPulsesCount > 0 || incomingLinkRequests.length > 0; badge.classList.toggle('hidden', !hasAlert); btn.classList.toggle('text-[#9f1239]', hasAlert); }
         function handleBellClick() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().then(p => { if (p === "granted" && userHandle) initPushNotifications(userHandle); }); if (incomingLinkRequests.length > 0) { switchMainView('friends'); showToast(`لديك طلب ارتباط (∞) من (${incomingLinkRequests[0]})`); return; } if (unreadPulsesCount > 0) { unreadPulsesCount = 0; updateBellBadgeState(); focusIncomingPulsesWithCue(true); } else showToast('لا توجد إشعارات جديدة'); }
 
         function confirmAddRecipient() {
@@ -1143,7 +1145,22 @@
         function startHeartCharge(e) { e.preventDefault(); if (isSendingPulse || isChargingHeart) return; const now = Date.now(), orb = document.getElementById('mainHeartOrb'), rect = orb?.getBoundingClientRect(); const c = { x: e.clientX || (rect ? rect.left + rect.width / 2 : 0), y: e.clientY || (rect ? rect.top + rect.height / 2 : 0) }; activePointerCoords = c; chargeOriginCoords = c; if (lastHeartTapTimestamp && (now - lastHeartTapTimestamp) <= DOUBLE_TAP_WINDOW_MS) return triggerDoubleTapInstant100(); lastHeartTapTimestamp = now; attachGlobalChargeListeners(); chargeDelayTimer = setTimeout(() => { lastHeartTapTimestamp = 0; isChargingHeart = true; isChargeCancelArmed = false; orb?.classList.add('heart-charging'); let val = 1; updateLoveMeterUI(val, true); const tick = () => { if (!isChargingHeart || val >= 100) return; if (!isChargeCancelArmed) { val++; updateLoveMeterUI(val, true); } chargeStepTimer = setTimeout(tick, Math.max(95, Math.round(150 * Math.pow(1 - val / 100, 0.7)))); }; chargeStepTimer = setTimeout(tick, 120); }, LONG_PRESS_START_DELAY_MS); }
         function finishHeartChargeAndOpenSheet() { if (!isChargingHeart) return; clearTimeout(chargeDelayTimer); clearTimeout(chargeStepTimer); const cancelled = isChargeCancelArmed; isChargingHeart = false; isChargeCancelArmed = false; detachGlobalChargeListeners(); document.getElementById('mainHeartOrb')?.classList.remove('heart-charging', 'heart-cancel-armed'); if (cancelled) { updateLoveMeterUI(0, false); return showToast('تم إلغاء النبضة بهدوء'); } const score = (isAnonymousMode || !userHandle) ? 100 : currentLoveValue; setTimeout(() => updateLoveMeterUI(0, false), 220); openSendPulseSheet(score); }
 
-        function switchMainView(viewName) { currentMainView = viewName; ['home', 'friends', 'search', 'profile'].forEach(k => document.getElementById('view' + k[0].toUpperCase() + k.slice(1))?.classList.toggle('hidden', k !== viewName)); ['home', 'friends', 'search'].forEach(k => { const b = document.getElementById('nav' + k[0].toUpperCase() + k.slice(1) + 'Btn'); if (b) b.className = k === viewName ? "relative grid size-10 place-items-center rounded-full bg-[#9f1239] text-white shadow-sm transition-all active:scale-90" : "relative grid size-10 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] transition-all active:scale-90"; }); window.scrollTo({ top: 0, behavior: 'smooth' }); if (viewName === 'friends') renderFriendsManagePage(); }
+        function switchMainView(viewName) {
+            currentMainView = viewName;
+            ['home', 'friends', 'search', 'profile'].forEach(k => document.getElementById('view' + k[0].toUpperCase() + k.slice(1))?.classList.toggle('hidden', k !== viewName));
+            ['home', 'friends', 'search'].forEach(k => {
+                const b = document.getElementById('nav' + k[0].toUpperCase() + k.slice(1) + 'Btn');
+                if (b) b.className = k === viewName
+                    ? "relative grid size-10 place-items-center rounded-2xl bg-[#9f1239]/12 text-[#9f1239] transition-all active:scale-90"
+                    : "relative grid size-10 place-items-center rounded-2xl text-stone-500 hover:text-[#9f1239] hover:bg-[#9f1239]/6 transition-all active:scale-90";
+            });
+            const profileBtn = document.getElementById('navProfileBtn');
+            if (profileBtn) profileBtn.className = viewName === 'profile'
+                ? "relative grid size-9 place-items-center rounded-full bg-[#9f1239]/12 text-[#9f1239] border border-[#9f1239]/35 shadow-2xs transition-all active:scale-90"
+                : "relative grid size-9 place-items-center rounded-full bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] shadow-2xs transition-all active:scale-90";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (viewName === 'friends') renderFriendsManagePage();
+        }
         function handleLiveSearchInput(val) { clearTimeout(liveSearchTimer); const c = val.trim().toUpperCase(); if (!c) return; liveSearchTimer = setTimeout(() => performFriendLookup(c, false), 420); }
         function executeFriendSearch(e) { e.preventDefault(); const c = document.getElementById('searchFriendInput').value.trim().toUpperCase(); if (c) performFriendLookup(c, true); }
         function performFriendLookup(rawCode, save = true) {
