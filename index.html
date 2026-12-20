@@ -191,7 +191,6 @@
         }
         .pulse-fresh-arrive { animation: freshPulseGlow 1.6s ease-out forwards; }
 
-        /* Modern Unified Pulse Card */
         .pulse-item-card {
             background: #fbf8f5;
             border: 1px solid #e6dccd;
@@ -216,7 +215,6 @@
             pointer-events: none;
         }
 
-        /* تغطية أعمق للملاحظة وإطارها من أول حرفين تقريباً */
         .pulse-note-locked {
             position: relative;
             background: #fbf8f5;
@@ -241,7 +239,6 @@
             user-select: none;
         }
 
-        /* تغطية أعمق لاسم المرسل والتاريخ والوقت مع الحفاظ على نعومة الذوبان */
         .pulse-meta-sharp-fade {
             color: #57534e;
             -webkit-mask-image: linear-gradient(
@@ -489,12 +486,12 @@
             </section>
 
             <section id="pulsesFeedSection" class="glass-card p-4 sm:p-5 space-y-3">
-                <div class="bg-[#fbf8f5] p-1 rounded-2xl flex gap-1 border border-[#dfd3c3]">
-                    <button id="tabIncomingBtn" onclick="switchPulseTab('incoming')" class="flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-[#f5efe6] text-stone-700 border border-[#dfd3c3] shadow-2xs inline-flex items-center justify-center gap-1.5">
+                <div id="pulseTabsTrack" class="bg-[#fbf8f5] p-1 rounded-full flex items-center gap-1 border border-[#e6dccd]">
+                    <button id="tabIncomingBtn" onclick="switchPulseTab('incoming')" class="flex-1 py-2 px-3 rounded-full text-xs font-extrabold transition-all bg-[#9f1239] text-white shadow-sm inline-flex items-center justify-center gap-1.5">
                         <span>الواردة</span>
-                        <span id="incomingTabCountBadge" class="text-[10px] bg-[#e5dacb] text-[#9f1239] px-1.5 py-0.2 rounded-full font-black tabular-nums">0</span>
+                        <span id="incomingTabCountBadge" class="text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-full font-black tabular-nums transition-colors">0</span>
                     </button>
-                    <button id="tabSentBtn" onclick="switchPulseTab('sent')" class="flex-1 py-2 rounded-xl text-xs font-bold transition text-stone-500 hover:text-stone-700 inline-flex items-center justify-center gap-1.5">
+                    <button id="tabSentBtn" onclick="switchPulseTab('sent')" class="flex-1 py-2 px-3 rounded-full text-xs font-bold transition-all text-stone-500 hover:text-slate-800 inline-flex items-center justify-center gap-1.5">
                         <span>المرسلة</span>
                     </button>
                 </div>
@@ -1153,8 +1150,22 @@
 
         function switchPulseTab(tab) {
             activeTab = tab;
-            document.getElementById('tabIncomingBtn').className = tab === 'incoming' ? "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-[#f5efe6] text-stone-700 border border-[#dfd3c3] shadow-2xs inline-flex items-center justify-center gap-1.5" : "flex-1 py-2 rounded-xl text-xs font-bold transition text-stone-500 inline-flex items-center justify-center gap-1.5";
-            document.getElementById('tabSentBtn').className = tab === 'sent' ? "flex-1 py-2 rounded-xl text-xs font-extrabold transition bg-[#f5efe6] text-stone-700 border border-[#dfd3c3] shadow-2xs inline-flex items-center justify-center gap-1.5" : "flex-1 py-2 rounded-xl text-xs font-bold transition text-stone-500 inline-flex items-center justify-center gap-1.5";
+            const incomingBtn = document.getElementById('tabIncomingBtn');
+            const sentBtn = document.getElementById('tabSentBtn');
+            const badge = document.getElementById('incomingTabCountBadge');
+
+            const activeCls = "flex-1 py-2 px-3 rounded-full text-xs font-extrabold transition-all bg-[#9f1239] text-white shadow-sm inline-flex items-center justify-center gap-1.5";
+            const idleCls = "flex-1 py-2 px-3 rounded-full text-xs font-bold transition-all text-stone-500 hover:text-slate-800 inline-flex items-center justify-center gap-1.5";
+
+            incomingBtn.className = tab === 'incoming' ? activeCls : idleCls;
+            sentBtn.className = tab === 'sent' ? activeCls : idleCls;
+
+            if (badge) {
+                badge.className = tab === 'incoming'
+                    ? "text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-full font-black tabular-nums transition-colors"
+                    : "text-[10px] bg-[#f5efe6] text-[#9f1239] border border-[#e6dccd] px-2 py-0.5 rounded-full font-black tabular-nums transition-colors";
+            }
+
             if (tab === 'incoming' && unreadPulsesCount > 0) { unreadPulsesCount = 0; updateBellBadgeState(); }
             renderPulsesList();
         }
