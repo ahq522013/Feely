@@ -1365,22 +1365,17 @@
                     ? `<span class="pulse-read-dot ${isSentOpened ? 'is-opened' : 'is-pending'}" title="${isSentOpened ? 'مقروءة' : 'مرسلة'}"></span>`
                     : '';
 
-                const scoreNumberHTML = !isLockedIncoming
-                    ? `<span class="text-[10px] font-extrabold tabular-nums ${isIncoming || isSentOpened ? 'text-[#9f1239]' : 'text-stone-400'}">${Math.max(0, Math.min(100, Number(item.score) || 0))}%</span>`
-                    : '';
-
                 const rightVisualHTML = isLockedIncoming
-                    ? `<div class="flex items-center gap-1"><div class="pulse-locked-heart-dim">${buildAccurateHeartFill(0, `${cardKey}_locked`, 'w-5 h-5', '#dfd3c3')}</div></div>`
-                    : `<div class="flex items-center gap-1">${scoreNumberHTML}${buildAccurateHeartFill(item.score, cardKey, 'w-5 h-5', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'))}</div>`;
+                    ? `<div class="pulse-locked-heart-dim">${buildAccurateHeartFill(0, `${cardKey}_locked`, 'w-5 h-5', '#dfd3c3')}</div>`
+                    : buildAccurateHeartFill(item.score, cardKey, 'w-5 h-5', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'));
 
                 const deleteBtnHTML = `<button type="button" onclick="deletePulseFromHistory(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="حذف" class="pulse-inline-action shrink-0">${ICONS.trashMini}</button>`;
 
                 const pulseCard = document.createElement('div');
-                pulseCard.className = `pulse-item-card px-3 py-2.5 text-right cursor-pointer active:scale-[0.99] ${isFresh ? 'pulse-fresh-arrive' : ''} ${isLockedIncoming ? 'is-locked-dim' : ''}`;
+                pulseCard.className = `pulse-item-card px-3 py-2.5 text-right ${isLockedIncoming ? 'cursor-pointer active:scale-[0.99]' : ''} ${isFresh ? 'pulse-fresh-arrive' : ''} ${isLockedIncoming ? 'is-locked-dim' : ''}`;
                 if (isIncoming) pulseCard.setAttribute('data-incoming-key', cardSelectorKey);
                 pulseCard.onclick = () => {
                     if (isLockedIncoming) return acceptIncomingPulse(null, idx, fbKeySafe);
-                    if (!isAnonSender) setDefaultRecipient(targetOrSender);
                 };
                 pulseCard.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
