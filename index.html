@@ -232,70 +232,23 @@
             box-shadow: 0 8px 18px -8px rgba(159, 18, 57, 0.12);
         }
 
-        /* Mandatory Gradient Veil Overlay (#FBF8F5 cap 0.80, sharp jump after start in RTL) */
-        .pulse-item-card.is-locked-veil {
-            position: relative;
-            overflow: hidden;
-        }
-        .pulse-veil-overlay {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                to left,
-                rgba(251, 248, 245, 0) 0%,
-                rgba(251, 248, 245, 0) 10%,
-                rgba(251, 248, 245, 0.72) 16%,
-                rgba(251, 248, 245, 0.80) 100%
-            );
-            backdrop-filter: blur(7px);
-            -webkit-backdrop-filter: blur(7px);
+        /* Reliable mask fade for locked incoming pulse (sender, date/time, and note) */
+        .pulse-locked-text-fade {
+            color: #57534e;
             -webkit-mask-image: linear-gradient(
                 to left,
-                transparent 0%,
-                transparent 10%,
-                rgba(0, 0, 0, 0.85) 16%,
-                #000 100%
+                #000 0%,
+                #000 18%,
+                rgba(0, 0, 0, 0.25) 65%,
+                rgba(0, 0, 0, 0.05) 100%
             );
             mask-image: linear-gradient(
                 to left,
-                transparent 0%,
-                transparent 10%,
-                rgba(0, 0, 0, 0.85) 16%,
-                #000 100%
+                #000 0%,
+                #000 18%,
+                rgba(0, 0, 0, 0.25) 65%,
+                rgba(0, 0, 0, 0.05) 100%
             );
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding-left: 14px;
-            z-index: 15;
-            opacity: 1;
-            transition: opacity 0.24s ease;
-        }
-        .pulse-veil-overlay.is-fading {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        /* Empty heart outline sits above veil while keeping card click-through */
-        .pulse-locked-heart-top {
-            position: relative;
-            z-index: 20;
-            pointer-events: none;
-        }
-
-        /* Text gradient fade aligned with #FBF8F5 veil */
-        .note-fade-text {
-            background: linear-gradient(
-                to left,
-                #57534e 0%,
-                #57534e 10%,
-                rgba(251, 248, 245, 0) 16%,
-                rgba(251, 248, 245, 0) 100%
-            );
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            -webkit-text-fill-color: transparent;
             user-select: none;
         }
 
@@ -1354,7 +1307,7 @@
             return [...partnerArr, ...favs, ...sortedRest];
         }
 
-        function toggleFriendsSortMode() { friendsSortMode = friendsSortMode === 'recent' ? 'streak' : 'recent'; localStorage.setItem('feely_friends_sort', friendsSortMode); const btn = document.getElementById('friendsSortToggleBtn'); if (btn) btn.textContent = friendsSortMode === 'streak' ? 'الترتيب: الستريك' : 'الترتيب: الأحدث'; renderFriendsManagePage(); }
+        function toggleFriendsSortMode() { friendsSortMode = friendsSortMode === 'streak' ? 'recent' : 'streak'; localStorage.setItem('feely_friends_sort', friendsSortMode); const btn = document.getElementById('friendsSortToggleBtn'); if (btn) btn.textContent = friendsSortMode === 'streak' ? 'الترتيب: الستريك' : 'الترتيب: الأحدث'; renderFriendsManagePage(); }
         function togglePinFriend(e, handle) { if (e) e.stopPropagation(); const clean = handle.trim().toUpperCase(); favoriteFriends = favoriteFriends.includes(clean) ? favoriteFriends.filter(f => f !== clean) : [clean, ...favoriteFriends]; localStorage.setItem('feely_favorite_friends', JSON.stringify(favoriteFriends)); renderFriendsManagePage(); renderSheetFriendsList(); }
 
         function updateStreakReminderBanner(friends) {
@@ -1864,9 +1817,7 @@
             if (e) e.stopPropagation();
             const item = incomingPulses[index]; if (!item || item.isOpened || item._unlocking) return;
             item._unlocking = true;
-            const key = firebaseKey || item._fbKey, cardSelectorKey = key || `idx_${index}_${item.timestamp || 0}`;
-            const cardEl = document.querySelector(`[data-incoming-key="${cardSelectorKey}"]`), veilEl = cardEl ? cardEl.querySelector('.pulse-veil-overlay') : null;
-            if (veilEl) veilEl.classList.add('is-fading');
+            const key = firebaseKey || item._fbKey;
 
             const finalizeOpen = () => {
                 const openedAt = Date.now(); item._unlocking = false; item.isOpened = true; item.openedAt = openedAt;
@@ -1883,7 +1834,7 @@
                 if (unreadPulsesCount > 0) { unreadPulsesCount = Math.max(0, unreadPulsesCount - 1); updateBellBadgeState(); }
                 triggerFloatingHearts(16); playHeartbeatSound(); renderPulsesList();
             };
-            setTimeout(finalizeOpen, veilEl ? 240 : 0);
+            setTimeout(finalizeOpen, 160);
         }
 
         function mergeSentPulsesState() {
@@ -1956,28 +1907,25 @@
                 const fbKeySafe = (item._fbKey || '').replace(/'/g, ''), cardSelectorKey = fbKeySafe || `idx_${idx}_${item.timestamp || 0}`;
                 const besideDotsBarHTML = isMenuOpen ? `<div onclick="event.stopPropagation()" class="pulse-beside-dots-bar status-pill-fade"><button type="button" onclick="deletePulseFromHistory(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="حذف" class="pulse-action-circle hover:bg-[#9f1239] text-stone-500 hover:text-white">${ICONS.trashMini}</button></div>` : '';
 
+                const senderNameClass = isLockedIncoming ? 'pulse-locked-text-fade' : 'text-stone-700';
+                const dateTimeClass = isLockedIncoming ? 'pulse-locked-text-fade' : 'text-stone-500';
+                const noteTextClass = isLockedIncoming ? 'pulse-locked-text-fade' : 'text-stone-600';
+                const noteBgClass = isLockedIncoming ? 'bg-[#fbf8f5]' : 'bg-[#ffffff]';
+
                 const noteBlockHTML = item.note
-                    ? `<div class="mt-1 rounded-xl bg-[#ffffff] border border-[#e7ddd0] px-2 py-0.5 text-[10px] leading-snug break-words ${isLockedIncoming ? 'note-fade-text' : 'text-stone-600'}">${escapeHtml(item.note)}</div>`
+                    ? `<div class="mt-1 rounded-xl ${noteBgClass} border border-[#e7ddd0] px-2 py-0.5 text-[10px] leading-snug break-words ${noteTextClass}">${escapeHtml(item.note)}</div>`
                     : '';
 
                 const matchedIncoming = (!isIncoming && item.pulseId) ? incomingPulses.find(inc => inc.pulseId === item.pulseId) : null;
                 const isSentOpened = Boolean(item.isOpened || (matchedIncoming && matchedIncoming.isOpened));
 
-                const veilOverlayHTML = (isLockedIncoming || item._unlocking)
-                    ? `<div class="pulse-veil-overlay pointer-events-none ${item._unlocking ? 'is-fading' : ''}" aria-hidden="true"><span class="size-2 rounded-full bg-[#9f1239]"></span></div>`
-                    : '';
-
-                const heartFillHTML = isLockedIncoming
+                const rightVisualHTML = isLockedIncoming
                     ? buildAccurateHeartFill(0, `${cardKey}_locked`, 'w-6 h-6', '#dfd3c3')
                     : buildAccurateHeartFill(item.score, cardKey, 'w-6 h-6', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'));
 
-                const rightVisualHTML = isLockedIncoming
-                    ? `<div class="pulse-locked-heart-top">${heartFillHTML}</div>`
-                    : heartFillHTML;
-
                 const wrapper = document.createElement('div'); wrapper.className = "space-y-0.5";
                 const pulseCard = document.createElement('div');
-                pulseCard.className = `pulse-item-card px-2.5 py-2 text-right cursor-pointer active:scale-[0.99] ${isFresh ? 'pulse-fresh-arrive' : ''} ${isLockedIncoming ? 'is-locked-veil' : ''}`;
+                pulseCard.className = `pulse-item-card px-2.5 py-2 text-right cursor-pointer active:scale-[0.99] ${isFresh ? 'pulse-fresh-arrive' : ''}`;
                 if (isIncoming) pulseCard.setAttribute('data-incoming-key', cardSelectorKey);
                 pulseCard.onclick = () => {
                     if (openActionMenuKey) { openActionMenuKey = null; renderPulsesList(); return; }
@@ -1986,19 +1934,18 @@
                     if (isIncoming && unreadPulsesCount > 0) { unreadPulsesCount = 0; updateBellBadgeState(); }
                 };
                 pulseCard.innerHTML = `
-                    ${veilOverlayHTML}
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             ${avatarHTML}
                             <div class="min-w-0 text-right">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-[10px] font-bold text-stone-500">${directionLabel}</span>
-                                    <span class="font-mono text-[10px] font-black text-stone-700 uppercase truncate">${escapeHtml(isIncoming ? item.sender : item.target)}</span>
+                                    <span class="font-mono text-[10px] font-black uppercase truncate ${senderNameClass}">${escapeHtml(isIncoming ? item.sender : item.target)}</span>
                                     ${linkTag}${streakBadge}${moodBadge}
                                 </div>
                                 <div class="flex items-center gap-1.5">
                                     ${unreadDotHTML}
-                                    <p class="text-[9.5px] text-stone-500 font-medium tabular-nums tracking-tight">${exactDateTime}</p>
+                                    <p class="text-[9.5px] font-medium tabular-nums tracking-tight ${dateTimeClass}">${exactDateTime}</p>
                                 </div>
                             </div>
                         </div>
