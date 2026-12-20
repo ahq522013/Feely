@@ -232,7 +232,7 @@
             box-shadow: 0 8px 18px -8px rgba(159, 18, 57, 0.12);
         }
 
-        /* Mandatory Gradient Veil Overlay for Locked Incoming Pulses */
+        /* Mandatory Gradient Veil Overlay (~80% blurred in RTL) */
         .pulse-item-card.is-locked-veil {
             position: relative;
             overflow: hidden;
@@ -242,14 +242,27 @@
             inset: 0;
             background: linear-gradient(
                 to left,
-                rgba(245, 239, 230, 0.04) 0%,
-                rgba(245, 239, 230, 0.42) 48%,
-                rgba(245, 239, 230, 0.92) 100%
+                rgba(245, 239, 230, 0) 0%,
+                rgba(245, 239, 230, 0.08) 18%,
+                rgba(245, 239, 230, 0.72) 34%,
+                rgba(245, 239, 230, 0.94) 100%
             );
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.6) 46%, #000 100%);
-            mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.6) 46%, #000 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            -webkit-mask-image: linear-gradient(
+                to left,
+                transparent 0%,
+                transparent 16%,
+                rgba(0, 0, 0, 0.75) 30%,
+                #000 100%
+            );
+            mask-image: linear-gradient(
+                to left,
+                transparent 0%,
+                transparent 16%,
+                rgba(0, 0, 0, 0.75) 30%,
+                #000 100%
+            );
             display: flex;
             align-items: center;
             justify-content: flex-end;
@@ -1920,11 +1933,9 @@
                 const fbKeySafe = (item._fbKey || '').replace(/'/g, ''), cardSelectorKey = fbKeySafe || `idx_${idx}_${item.timestamp || 0}`;
                 const besideDotsBarHTML = isMenuOpen ? `<div onclick="event.stopPropagation()" class="pulse-beside-dots-bar status-pill-fade"><button type="button" onclick="deletePulseFromHistory(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="حذف" class="pulse-action-circle hover:bg-[#9f1239] text-stone-500 hover:text-white">${ICONS.trashMini}</button></div>` : '';
 
-                const previewTwoChars = escapeHtml((item.note || '').trim().slice(0, 2));
-                const lockedNoteHTML = (isLockedIncoming && previewTwoChars)
-                    ? `<div class="mt-1 rounded-xl bg-[#ffffff] border border-[#e7ddd0] px-2 py-0.5 text-[10px] text-stone-600 leading-snug select-none"><span>${previewTwoChars}</span><span class="opacity-30 blur-[3px]">••••••</span></div>`
+                const noteBlockHTML = item.note
+                    ? `<div class="mt-1 rounded-xl bg-[#ffffff] border border-[#e7ddd0] px-2 py-0.5 text-[10px] text-stone-600 leading-snug break-words">${escapeHtml(item.note)}</div>`
                     : '';
-                const noteBlockHTML = isLockedIncoming ? lockedNoteHTML : (item.note ? `<div class="mt-1 rounded-xl bg-[#ffffff] border border-[#e7ddd0] px-2 py-0.5 text-[10px] text-stone-600 leading-snug break-words">${escapeHtml(item.note)}</div>` : '');
 
                 const matchedIncoming = (!isIncoming && item.pulseId) ? incomingPulses.find(inc => inc.pulseId === item.pulseId) : null;
                 const isSentOpened = Boolean(item.isOpened || (matchedIncoming && matchedIncoming.isOpened));
