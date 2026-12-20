@@ -222,34 +222,51 @@
             pointer-events: none;
         }
 
-        .pulse-fade-text {
-            background: linear-gradient(
+        /* الملاحظة وإطارها: تذوب من نفس النقطة بعد أول حرفين تقريباً */
+        .pulse-note-locked {
+            position: relative;
+            background: #fbf8f5;
+            border: 1.5px solid #e7ddd0;
+            color: #57534e;
+            -webkit-mask-image: linear-gradient(
                 to left,
-                #57534e 0%,
-                #57534e 6%,
-                rgba(251, 248, 245, 0.45) 14%,
-                rgba(251, 248, 245, 0.08) 26%,
-                rgba(251, 248, 245, 0) 42%,
-                rgba(251, 248, 245, 0) 100%
+                #000 0%,
+                #000 10%,
+                rgba(0, 0, 0, 0.28) 18%,
+                rgba(0, 0, 0, 0.05) 32%,
+                rgba(0, 0, 0, 0) 55%
             );
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            -webkit-text-fill-color: transparent;
+            mask-image: linear-gradient(
+                to left,
+                #000 0%,
+                #000 10%,
+                rgba(0, 0, 0, 0.28) 18%,
+                rgba(0, 0, 0, 0.05) 32%,
+                rgba(0, 0, 0, 0) 55%
+            );
             user-select: none;
         }
 
-        .pulse-note-fade-box {
-            background: linear-gradient(
+        /* تدرج ناعم وممتد لاسم المرسل والوقت والتاريخ بدون حافة حادة */
+        .pulse-meta-sharp-fade {
+            color: #57534e;
+            -webkit-mask-image: linear-gradient(
                 to left,
-                #ffffff 0%,
-                #ffffff 6%,
-                rgba(251, 248, 245, 0.72) 14%,
-                rgba(251, 248, 245, 0.25) 26%,
-                rgba(251, 248, 245, 0) 42%,
-                rgba(251, 248, 245, 0) 100%
+                #000 0%,
+                #000 18%,
+                rgba(0, 0, 0, 0.55) 45%,
+                rgba(0, 0, 0, 0.18) 75%,
+                rgba(0, 0, 0, 0.04) 100%
             );
-            border: 1px solid rgba(231, 221, 208, 0.50);
+            mask-image: linear-gradient(
+                to left,
+                #000 0%,
+                #000 18%,
+                rgba(0, 0, 0, 0.55) 45%,
+                rgba(0, 0, 0, 0.18) 75%,
+                rgba(0, 0, 0, 0.04) 100%
+            );
+            user-select: none;
         }
 
         @keyframes heartHalo {
@@ -1246,12 +1263,11 @@
                 const fbKeySafe = (item._fbKey || '').replace(/'/g, ''), cardSelectorKey = fbKeySafe || `idx_${idx}_${item.timestamp || 0}`;
                 const besideDotsBarHTML = isMenuOpen ? `<div onclick="event.stopPropagation()" class="pulse-beside-dots-bar status-pill-fade"><button type="button" onclick="deletePulseFromHistory(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="حذف" class="pulse-action-circle hover:bg-[#9f1239] text-stone-500 hover:text-white">${ICONS.trashMini}</button></div>` : '';
 
-                const senderNameClass = isLockedIncoming ? 'pulse-fade-text' : 'text-stone-700';
-                const dateTimeClass = isLockedIncoming ? 'pulse-fade-text' : 'text-stone-500';
-                const noteTextClass = isLockedIncoming ? 'pulse-fade-text' : 'text-stone-600';
-                const noteBoxClass = isLockedIncoming ? 'pulse-note-fade-box' : 'bg-[#ffffff] border border-[#e7ddd0]';
+                const senderNameClass = isLockedIncoming ? 'pulse-meta-sharp-fade' : 'text-stone-700';
+                const dateTimeClass = isLockedIncoming ? 'pulse-meta-sharp-fade' : 'text-stone-500';
+                const noteBoxClass = isLockedIncoming ? 'pulse-note-locked' : 'bg-[#ffffff] border border-[#e7ddd0] text-stone-600';
 
-                const noteBlockHTML = item.note ? `<div class="mt-1 rounded-xl px-2 py-0.5 text-[10px] leading-snug break-words ${noteBoxClass} ${noteTextClass}">${escapeHtml(item.note)}</div>` : '';
+                const noteBlockHTML = item.note ? `<div class="mt-1 rounded-xl px-2 py-0.5 text-[10px] leading-snug break-words ${noteBoxClass}">${escapeHtml(item.note)}</div>` : '';
                 const matchedIncoming = (!isIncoming && item.pulseId) ? incomingPulses.find(inc => inc.pulseId === item.pulseId) : null;
                 const isSentOpened = Boolean(item.isOpened || matchedIncoming?.isOpened);
 
