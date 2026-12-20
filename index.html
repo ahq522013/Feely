@@ -32,6 +32,7 @@
             padding-bottom: calc(var(--bottom-bar-height) + var(--safe-bottom) + 1rem);
         }
 
+        /* Soft Translucent Bottom Navigation Bar */
         .fixed-bottom-nav {
             position: fixed;
             bottom: 0;
@@ -44,6 +45,20 @@
             border-top: 1px solid #e4d8c8;
             padding-bottom: var(--safe-bottom);
             z-index: 35;
+        }
+
+        /* Editorial Brand Mark */
+        .feely-brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            background: #f5efe6;
+            border: 1px solid #e4d8c8;
+            box-shadow: 0 6px 16px -8px rgba(159, 18, 57, 0.25);
+            display: grid;
+            place-items: center;
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .glass-card {
@@ -421,20 +436,24 @@
     <header class="w-full max-w-md mx-auto px-3.5 sm:px-5 pt-4 sm:pt-5 flex justify-between items-center gap-2">
         <div class="flex items-center gap-2">
             <button type="button" id="navProfileBtn" onclick="switchMainView('profile')" title="ملفي"
-                    class="relative grid size-9 place-items-center rounded-full bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] shadow-2xs transition-all active:scale-90">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                </svg>
-                <span id="profileAlertDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6]"></span>
+                    class="relative grid size-9 place-items-center rounded-full overflow-hidden bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#e4d8c8] shadow-2xs transition-all active:scale-90">
+                <span id="navProfileAvatarContent" class="w-full h-full flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </span>
+                <span id="profileAlertDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6] z-10"></span>
             </button>
         </div>
 
         <div onclick="switchMainView('home')" class="flex items-center gap-2 cursor-pointer select-none group shrink-0">
             <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-none">Feely</h1>
-            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl bg-gradient-to-tr from-[#881337] via-[#9f1239] to-[#be123c] flex items-center justify-center text-white shadow-md shadow-rose-900/20 group-active:scale-95 transition">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-white" viewBox="0 0 24 24">
-                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            <div class="feely-brand-mark group-active:scale-95">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 20.4l-1.35-1.22C5.6 14.6 2.3 11.65 2.3 8.15 2.3 5.35 4.45 3.2 7.25 3.2c1.6 0 3.15.74 4.15 1.92 1-1.18 2.55-1.92 4.15-1.92 2.8 0 4.95 2.15 4.95 4.95 0 3.5-3.3 6.45-8.35 11.03L12 20.4z" fill="#9f1239" fill-opacity="0.14" stroke="#9f1239" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M6.2 12.2h2.4l1.3-2.6 2.1 5.1 1.6-3.2h3.8" stroke="#9f1239" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
+                <span class="absolute -bottom-0.5 -left-0.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#FBF8F5]"></span>
             </div>
         </div>
     </header>
@@ -816,7 +835,7 @@
         function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
 
         function initPwaManifest() {
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="120" fill="#FBF8F5"/><rect x="28" y="28" width="456" height="456" rx="100" fill="#f5efe6" stroke="#dfd3c3" stroke-width="8"/><path d="M256 410l-34-31C118 286 58 232 58 164c0-56 44-100 100-100 32 0 63 15 84 40 21-25 52-40 84-40 56 0 100 44 100 100 0 68-60 122-164 215l-22 31z" fill="#9f1239"/></svg>`;
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="256" fill="#f5efe6"/><circle cx="256" cy="256" r="224" fill="#fbf8f5" stroke="#e4d8c8" stroke-width="12"/><path d="M256 382l-30-27C126 264 68 214 68 152c0-50 39-89 89-89 30 0 58 14 78 37 20-23 48-37 78-37 50 0 89 39 89 89 0 62-58 112-158 203l-26 27z" fill="#9f1239" fill-opacity="0.16" stroke="#9f1239" stroke-width="24" stroke-linejoin="round"/><path d="M138 258h54l26-54 44 108 34-68h84" fill="none" stroke="#9f1239" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
             const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
             let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
             if (!appleIcon) { appleIcon = document.createElement('link'); appleIcon.rel = 'apple-touch-icon'; document.head.appendChild(appleIcon); }
@@ -954,6 +973,10 @@
         function refreshAllAvatarsUI() {
             const p = document.getElementById('profileAvatarPreview'); if (p) p.innerHTML = myAvatarData ? `<img src="${myAvatarData}" alt="Avatar" class="w-full h-full object-cover">` : ICONS.defaultHeartSvg;
             const m = document.getElementById('miniUserAvatar'); if (m) m.innerHTML = myAvatarData ? `<img src="${myAvatarData}" alt="Avatar" class="w-full h-full object-cover">` : ICONS.defaultUserSvg;
+            const navAv = document.getElementById('navProfileAvatarContent');
+            if (navAv) navAv.innerHTML = myAvatarData
+                ? `<img src="${myAvatarData}" alt="Profile" class="w-full h-full object-cover">`
+                : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
             renderFriendsManagePage(); renderSheetFriendsList(); renderPulsesList();
         }
 
@@ -1155,8 +1178,8 @@
             });
             const profileBtn = document.getElementById('navProfileBtn');
             if (profileBtn) profileBtn.className = viewName === 'profile'
-                ? "relative grid size-9 place-items-center rounded-full bg-[#9f1239]/12 text-[#9f1239] border border-[#9f1239]/35 shadow-2xs transition-all active:scale-90"
-                : "relative grid size-9 place-items-center rounded-full bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#dfd3c3] shadow-2xs transition-all active:scale-90";
+                ? "relative grid size-9 place-items-center rounded-full overflow-hidden bg-[#9f1239]/12 text-[#9f1239] border-2 border-[#9f1239] shadow-2xs transition-all active:scale-90"
+                : "relative grid size-9 place-items-center rounded-full overflow-hidden bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#e4d8c8] shadow-2xs transition-all active:scale-90";
             window.scrollTo({ top: 0, behavior: 'smooth' });
             if (viewName === 'friends') renderFriendsManagePage();
         }
