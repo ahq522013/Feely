@@ -61,6 +61,54 @@
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        /* Horizontal Duo Bond Bridge */
+        .duo-bond-bridge {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 56px;
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 9999px;
+            background: #fbf8f5;
+            border: 1px solid #e4d8c8;
+            color: #a8a29e;
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1;
+            flex-shrink: 0;
+            transition: all 0.22s ease;
+        }
+        .duo-bond-bridge::before,
+        .duo-bond-bridge::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 12px;
+            height: 1px;
+            background: #dfd3c3;
+            transform: translateY(-50%);
+        }
+        .duo-bond-bridge::before { right: -12px; }
+        .duo-bond-bridge::after { left: -12px; }
+
+        .duo-bond-bridge.is-half {
+            color: #9f1239;
+            border-color: rgba(159, 18, 57, 0.35);
+            background: rgba(159, 18, 57, 0.06);
+        }
+        .duo-bond-bridge.is-complete {
+            color: #ffffff;
+            background: #9f1239;
+            border-color: #9f1239;
+            box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.14);
+        }
+        .duo-bond-bridge.is-complete::before,
+        .duo-bond-bridge.is-complete::after {
+            background: rgba(159, 18, 57, 0.45);
+        }
+
         .glass-card {
             background: #f5efe6;
             border-radius: 28px;
@@ -484,19 +532,41 @@
     <main class="w-full max-w-md mx-auto px-3.5 sm:px-4 py-3.5 flex-grow">
 
         <div id="viewHome" class="space-y-3.5">
+            <!-- Single Identity Card (Unlinked) -->
             <div id="miniIdentityCard" onclick="switchMainView('profile')" class="glass-card px-4 py-3 flex items-center justify-between cursor-pointer hover:border-[#d6c8b6] transition active:scale-[0.99]">
                 <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#fbf8f5] border border-[#e6dccd] px-3 py-1 rounded-full tabular-nums" id="miniHeartsBadge">
                     <svg class="w-3.5 h-3.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                     <span>0</span>
                 </span>
                 <div class="flex items-center gap-2 min-w-0">
-                    <span id="homeSoulmateChip" class="hidden inline-flex items-center gap-1 text-[10px] font-black text-[#9f1239] bg-[#fbf8f5] border border-[#e6dccd] px-2 py-0.5 rounded-full shrink-0"></span>
                     <span id="miniHandleDisplay" class="unified-field-text uppercase truncate">فعّل رمزك</span>
                     <span id="miniActivatePill" class="hidden text-[10px] font-extrabold text-white bg-[#9f1239] px-2.5 py-0.5 rounded-full shrink-0">للبدء</span>
                     <div id="miniUserAvatar" class="pulse-avatar-circle text-[#9f1239]">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                         </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Horizontal Duo Bond Card (Linked ∞) -->
+            <div id="duoBondCard" onclick="switchMainView('friends')" class="hidden glass-card px-3.5 py-3 cursor-pointer hover:border-[#d6c8b6] transition active:scale-[0.99]">
+                <div class="flex items-center justify-between gap-2">
+                    <!-- User Side -->
+                    <div class="flex items-center gap-2 min-w-0 flex-1 justify-end">
+                        <span id="duoMyHandle" class="font-mono text-[11px] font-black text-slate-900 uppercase truncate">---</span>
+                        <div id="duoMyAvatar" class="pulse-avatar-circle text-[#9f1239]"></div>
+                    </div>
+
+                    <!-- Interactive ∞ Bridge -->
+                    <div id="duoBondBridge" class="duo-bond-bridge" title="حالة ارتباط اليوم">
+                        <span>∞</span>
+                    </div>
+
+                    <!-- Partner Side -->
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <div id="duoPartnerAvatar" class="pulse-avatar-circle text-[#9f1239] font-mono text-[10px] font-black">?</div>
+                        <span id="duoPartnerHandle" class="font-mono text-[11px] font-black text-slate-900 uppercase truncate">---</span>
                     </div>
                 </div>
             </div>
@@ -912,29 +982,78 @@
             badge.textContent = String(unopenedCount);
         }
 
+        function syncDuoBondCard() {
+            const singleCard = document.getElementById('miniIdentityCard');
+            const duoCard = document.getElementById('duoBondCard');
+            if (!singleCard || !duoCard) return;
+
+            if (!linkedPartnerHandle) {
+                duoCard.classList.add('hidden');
+                singleCard.classList.remove('hidden');
+                return;
+            }
+
+            singleCard.classList.add('hidden');
+            duoCard.classList.remove('hidden');
+
+            const myHandleEl = document.getElementById('duoMyHandle');
+            const partnerHandleEl = document.getElementById('duoPartnerHandle');
+            const myAvEl = document.getElementById('duoMyAvatar');
+            const partnerAvEl = document.getElementById('duoPartnerAvatar');
+            const bridgeEl = document.getElementById('duoBondBridge');
+
+            if (myHandleEl) myHandleEl.textContent = userHandle || '---';
+            if (partnerHandleEl) partnerHandleEl.textContent = linkedPartnerHandle;
+
+            const myAv = getAvatarForHandle(userHandle);
+            if (myAvEl) myAvEl.innerHTML = myAv ? `<img src="${myAv}" alt="${escapeHtml(userHandle || '')}" class="w-full h-full object-cover">` : ICONS.defaultUserSvg;
+
+            const partnerAv = getAvatarForHandle(linkedPartnerHandle);
+            if (!partnerAv && linkedPartnerHandle) fetchHandleAvatarFromCloud(linkedPartnerHandle, () => syncDuoBondCard());
+            if (partnerAvEl) partnerAvEl.innerHTML = partnerAv ? `<img src="${partnerAv}" alt="${escapeHtml(linkedPartnerHandle)}" class="w-full h-full object-cover">` : escapeHtml(linkedPartnerHandle.charAt(0));
+
+            const todayStr = new Date().toDateString();
+            const sentTodayToPartner = sentPulses.some(p => (p.target || '').toUpperCase() === linkedPartnerHandle && p.senderHandle !== 'مجهول' && new Date(p.timestamp || 0).toDateString() === todayStr);
+            const receivedTodayFromPartner = incomingPulses.some(p => (p.senderHandle || p.sender || '').toUpperCase() === linkedPartnerHandle && new Date(p.timestamp || 0).toDateString() === todayStr);
+
+            if (bridgeEl) {
+                bridgeEl.classList.remove('is-half', 'is-complete');
+                if (sentTodayToPartner && receivedTodayFromPartner) {
+                    bridgeEl.classList.add('is-complete');
+                    bridgeEl.title = 'أرسلتما نبضة اليوم';
+                } else if (sentTodayToPartner) {
+                    bridgeEl.classList.add('is-half');
+                    bridgeEl.title = 'أرسلت اليوم · بانتظار الشريك';
+                } else {
+                    bridgeEl.title = 'بانتظار نبضة اليوم';
+                }
+            }
+        }
+
         function syncMiniIdentityCard() {
             const card = document.getElementById('miniIdentityCard'), display = document.getElementById('miniHandleDisplay'), pill = document.getElementById('miniActivatePill');
             if (!card || !display || !pill) return;
             if (userHandle) { display.textContent = userHandle; pill.classList.add('hidden'); card.classList.remove('border-[#9f1239]'); }
             else { display.textContent = 'فعّل رمزك'; pill.classList.remove('hidden'); card.classList.add('border-[#9f1239]'); }
+            syncDuoBondCard();
         }
         function isLinkedWith(handle) { const clean = (handle || '').trim().toUpperCase(); return Boolean(linkedPartnerHandle && clean && clean === linkedPartnerHandle); }
 
         function applySoulmateUI() {
-            const homeChip = document.getElementById('homeSoulmateChip'), profileBadge = document.getElementById('profileSoulmateBadge'), activeBanner = document.getElementById('activeSoulmateBanner'), activeText = document.getElementById('activeSoulmateText');
+            const profileBadge = document.getElementById('profileSoulmateBadge'), activeBanner = document.getElementById('activeSoulmateBanner'), activeText = document.getElementById('activeSoulmateText');
             const reqRow = document.getElementById('requestSoulmateRow'), outPending = document.getElementById('outgoingSoulmatePending'), reqList = document.getElementById('incomingSoulmateRequestsList'), reqDot = document.getElementById('friendsReqDot');
             if (reqDot) reqDot.classList.toggle('hidden', incomingLinkRequests.length === 0);
             updateBellBadgeState();
             if (linkedPartnerHandle) {
-                if (homeChip) { homeChip.textContent = `∞ ${linkedPartnerHandle}`; homeChip.classList.remove('hidden'); }
                 if (profileBadge) { if (showLinkBadgeSetting) { profileBadge.textContent = `∞ مرتبط بـ ${linkedPartnerHandle}`; profileBadge.classList.remove('hidden'); } else profileBadge.classList.add('hidden'); }
                 if (activeBanner && activeText) { activeText.textContent = `مرتبط بـ ${linkedPartnerHandle}`; activeBanner.classList.remove('hidden'); }
                 if (reqRow) reqRow.classList.add('hidden'); if (outPending) outPending.classList.add('hidden');
             } else {
-                if (homeChip) homeChip.classList.add('hidden'); if (profileBadge) profileBadge.classList.add('hidden'); if (activeBanner) activeBanner.classList.add('hidden');
+                if (profileBadge) profileBadge.classList.add('hidden'); if (activeBanner) activeBanner.classList.add('hidden');
                 if (reqRow) reqRow.classList.remove('hidden');
                 if (outPending) { if (outgoingLinkTarget) { outPending.textContent = `طلب ارتباط مرسل إلى (${outgoingLinkTarget}) بانتظار الموافقة`; outPending.classList.remove('hidden'); } else outPending.classList.add('hidden'); }
             }
+            syncDuoBondCard();
             if (reqList) {
                 reqList.innerHTML = '';
                 if (!linkedPartnerHandle && incomingLinkRequests.length > 0) {
@@ -1009,6 +1128,7 @@
             if (navAv) navAv.innerHTML = myAvatarData
                 ? `<img src="${myAvatarData}" alt="Profile" class="w-full h-full object-cover">`
                 : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+            syncDuoBondCard();
             renderFriendsManagePage(); renderSheetFriendsList(); renderPulsesList();
         }
 
@@ -1051,6 +1171,7 @@
                 sentPulses = sentPulses.filter(p => p !== removed);
                 localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
             }
+            syncDuoBondCard();
             renderPulsesList();
         }
 
@@ -1374,7 +1495,7 @@
             isSendingPulse = true; if (options.fromSheet) setSheetDeliveryStatus('جاري الإرسال...', false, 0);
             let sentCount = 0, failed = [];
             const next = idx => {
-                if (idx >= targets.length) { isSendingPulse = false; localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses)); renderFriendsManagePage(); if (activeTab === 'sent') renderPulsesList(); if (sentCount > 0) triggerFloatingHearts(12); return options.onComplete?.(sentCount, failed); }
+                if (idx >= targets.length) { isSendingPulse = false; localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses)); syncDuoBondCard(); renderFriendsManagePage(); if (activeTab === 'sent') renderPulsesList(); if (sentCount > 0) triggerFloatingHearts(12); return options.onComplete?.(sentCount, failed); }
                 const target = targets[idx];
                 db.ref('handles/' + target).once('value', snap => {
                     if (!snap.exists()) { failed.push(target); return next(idx + 1); }
@@ -1414,6 +1535,7 @@
         function mergeSentPulsesState() {
             sentPulses = sentPulses.map(p => { const ack = p.pulseId ? latestPulseAcksMap[p.pulseId] : null; return (ack && !p.isOpened) ? { ...p, isOpened: true, openedAt: ack.openedAt || Date.now() } : p; });
             sentPulses.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)); localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
+            syncDuoBondCard();
             if (activeTab === 'sent') renderPulsesList();
         }
 
@@ -1438,6 +1560,7 @@
                 document.getElementById('totalHeartsReceivedBadge').innerHTML = `${ICONS.heartMed} <span>${total}</span>`;
                 document.getElementById('miniHeartsBadge').innerHTML = `${ICONS.heartFill} <span>${total}</span>`;
                 updateIncomingUnopenedBadge();
+                syncDuoBondCard();
                 db.ref('stats/' + handle + '/receivedCount').set(total); renderPulsesList();
             });
         }
