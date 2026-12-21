@@ -745,9 +745,27 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button id="openAuthModalBtn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-[#9f1239] border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95">حفظ الحساب</button>
-                            <button id="logoutBtn" onclick="logout()" class="hidden px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-700 border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95">خروج</button>
+                            <button id="logoutBtn" onclick="logout()" title="تسجيل الخروج" aria-label="تسجيل الخروج"
+                                    class="hidden grid size-8 place-items-center rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-700 hover:text-[#9f1239] border border-[#e4d8c8] transition active:scale-95">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                                </svg>
+                            </button>
                         </div>
                         <div class="text-right"><p class="text-[11px] font-bold text-slate-800">حماية الحساب والرمز</p><p class="text-[9.5px] text-stone-500">ربط رمزك بحساب Google أو البريد الإلكتروني</p></div>
+                    </div>
+                    <div class="border-t border-[#ece3d6]"></div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button type="button" id="deleteAccountBtn" onclick="openDeleteAccountModal()" title="حذف الحساب نهائياً" aria-label="حذف الحساب نهائياً"
+                                class="grid size-8 place-items-center rounded-xl bg-[#fbf8f5] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#9f1239]/35 transition active:scale-95 shrink-0">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                            </svg>
+                        </button>
+                        <div class="text-right">
+                            <p class="text-[11px] font-bold text-[#9f1239]">حذف الحساب نهائياً</p>
+                            <p class="text-[9.5px] text-stone-500">مسح الرمز والبيانات وكل النبضات المرسلة</p>
+                        </div>
                     </div>
                 </div>
 
@@ -815,6 +833,28 @@
                     <div class="flex-1"></div>
                     <button type="button" id="sheetSendBtn" onclick="submitSheetPulse()" aria-label="إرسال" class="size-10 rounded-full bg-gradient-to-l from-[#881337] to-[#be123c] hover:brightness-105 text-white shadow-md shadow-rose-900/15 transition active:scale-92 inline-flex items-center justify-center shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteAccountModal" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="sheet-pop-in bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 sm:p-6 space-y-4 border border-[#e6dccd] shadow-2xl text-right">
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="closeDeleteAccountModal()" class="grid size-7 place-items-center rounded-full text-slate-600 hover:text-slate-900 bg-[#fbf8f5] border border-[#e4d8c8] transition active:scale-90"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                <h3 class="text-sm font-black text-[#9f1239]">حذف الحساب نهائياً؟</h3>
+            </div>
+            <p class="text-xs text-stone-600 leading-relaxed">
+                سيتم حذف رمزك، صورتك، ارتباطك <span class="font-black text-[#9f1239]">∞</span>، والنبضات الواردة والمرسلة من حسابك ومن صناديق الآخرين. لا يمكن التراجع عن هذه الخطوة.
+            </p>
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="confirmDeleteAccountBtn" onclick="confirmDeleteAccount()"
+                        class="flex-1 bg-[#9f1239] hover:bg-[#881337] text-white font-bold py-3 rounded-2xl text-xs shadow-md transition active:scale-95">
+                    نعم، احذف كل شيء
+                </button>
+                <button type="button" onclick="closeDeleteAccountModal()"
+                        class="px-4 py-3 rounded-2xl bg-[#fbf8f5] hover:bg-[#e5dacb] text-slate-700 border border-[#e4d8c8] font-bold text-xs transition active:scale-95">
+                    إلغاء
+                </button>
             </div>
         </div>
     </div>
@@ -1126,20 +1166,13 @@
             if (!record) return;
             if (record.isIncoming) {
                 const key = record.firebaseKey;
-                if (key) {
-                    recentlyDeletedIncomingKeys.add(key);
-                    setTimeout(() => recentlyDeletedIncomingKeys.delete(key), 8000);
-                }
+                if (key) { recentlyDeletedIncomingKeys.add(key); setTimeout(() => recentlyDeletedIncomingKeys.delete(key), 8000); }
                 if (key && userHandle) db.ref('pulses/' + userHandle + '/' + key).remove().catch(() => { if (!dismissedIncomingKeys.includes(key)) { dismissedIncomingKeys.push(key); localStorage.setItem('feely_dismissed_incoming', JSON.stringify(dismissedIncomingKeys)); } });
                 incomingPulses = incomingPulses.filter(p => p !== record.item && (!key || p._fbKey !== key));
                 updateIncomingUnopenedBadge();
             } else {
-                const removed = record.item;
-                const pid = removed?.pulseId || '';
-                if (pid) {
-                    recentlyDeletedSentPulseIds.add(pid);
-                    setTimeout(() => recentlyDeletedSentPulseIds.delete(pid), 8000);
-                }
+                const removed = record.item, pid = removed?.pulseId || '';
+                if (pid) { recentlyDeletedSentPulseIds.add(pid); setTimeout(() => recentlyDeletedSentPulseIds.delete(pid), 8000); }
                 if (pid && userHandle) db.ref(`sentPulses/${userHandle}/${pid}`).remove().catch(() => {});
                 sentPulses = sentPulses.filter(p => p !== removed && (!pid || p.pulseId !== pid));
                 localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
@@ -1408,6 +1441,70 @@
         function handleSmartEmailAuth(e) { e.preventDefault(); const email = document.getElementById('authEmail').value.trim(), pass = document.getElementById('authPassword').value, cred = firebase.auth.EmailAuthProvider.credential(email, pass); (currentUser?.isAnonymous ? currentUser.linkWithCredential(cred) : auth.signInWithEmailAndPassword(email, pass)).then(() => showToast('تم حفظ الحساب')).catch(err => auth.signInWithEmailAndPassword(email, pass).catch(e => showAuthError(e.message))); }
         function showAuthError(msg) { const b = document.getElementById('authErrorMsg'); b.textContent = msg; b.classList.remove('hidden'); }
         function logout() { auth.signOut().then(() => { localStorage.removeItem('feely_user_handle'); localStorage.removeItem('feely_linked_partner'); location.reload(); }); }
+
+        function openDeleteAccountModal() { document.getElementById('deleteAccountModal')?.classList.remove('hidden'); }
+        function closeDeleteAccountModal() { document.getElementById('deleteAccountModal')?.classList.add('hidden'); }
+
+        async function confirmDeleteAccount() {
+            const btn = document.getElementById('confirmDeleteAccountBtn');
+            if (btn) { btn.disabled = true; btn.textContent = 'جاري الحذف...'; }
+
+            const handle = (userHandle || '').trim().toUpperCase();
+            const uid = currentUser?.uid || null;
+
+            try {
+                if (handle) {
+                    const sentSnap = await db.ref(`sentPulses/${handle}`).once('value').catch(() => null);
+                    const cloudSent = sentSnap?.val() || {};
+                    const sentMap = new Map();
+                    sentPulses.forEach(p => { if (p?.pulseId && p?.target) sentMap.set(p.pulseId, p.target.trim().toUpperCase()); });
+                    Object.keys(cloudSent).forEach(pid => {
+                        const t = (cloudSent[pid]?.target || '').trim().toUpperCase();
+                        if (t) sentMap.set(pid, t);
+                    });
+
+                    const uniqueTargets = [...new Set([...sentMap.values()])];
+                    for (const target of uniqueTargets) {
+                        const targetSnap = await db.ref(`pulses/${target}`).once('value').catch(() => null);
+                        const targetPulses = targetSnap?.val() || {};
+                        const removals = [];
+                        Object.keys(targetPulses).forEach(pushKey => {
+                            const p = targetPulses[pushKey];
+                            if (p && ((p.senderHandle || '').toUpperCase() === handle || (p.pulseId && sentMap.has(p.pulseId)))) {
+                                removals.push(db.ref(`pulses/${target}/${pushKey}`).remove().catch(() => {}));
+                            }
+                        });
+                        await Promise.all(removals);
+                    }
+
+                    if (linkedPartnerHandle) {
+                        const partner = linkedPartnerHandle.trim().toUpperCase();
+                        const pairKey = getFirebasePairKey(handle, partner);
+                        await db.ref(`links/${partner}`).once('value').then(s => {
+                            if (s.val() === handle) return db.ref(`links/${partner}`).remove();
+                        }).catch(() => {});
+                        if (pairKey) await db.ref(`streaks/${pairKey}`).remove().catch(() => {});
+                    }
+
+                    const pathsToRemove = [
+                        `pulses/${handle}`, `sentPulses/${handle}`, `pulseAcks/${handle}`,
+                        `links/${handle}`, `linkRequests/${handle}`, `settings/${handle}`,
+                        `avatars/${handle}`, `stats/${handle}`, `fcmTokens/${handle}`, `handles/${handle}`
+                    ];
+                    await Promise.all(pathsToRemove.map(p => db.ref(p).remove().catch(() => {})));
+                }
+
+                if (uid) await db.ref(`users/${uid}`).remove().catch(() => {});
+                if (currentUser) await currentUser.delete().catch(() => auth.signOut().catch(() => {}));
+
+                localStorage.clear();
+                location.reload();
+            } catch (err) {
+                if (btn) { btn.disabled = false; btn.textContent = 'نعم، احذف كل شيء'; }
+                showToast('تعذر إكمال الحذف بالكامل: ' + (err?.message || ''), 'error');
+            }
+        }
+
         function getFirebasePairKey(a, b) { return (!a || !b) ? null : [a.trim().toUpperCase(), b.trim().toUpperCase()].sort().join('_'); }
         function checkTargetStreak(target, cb) { const t = target.trim().toUpperCase(), k = getFirebasePairKey(userHandle, t); if (!k || !isLinkedWith(t)) return cb?.(0); db.ref('streaks/' + k).once('value', s => { const d = s.val() || { streak: 0, lastDate: '' }; activeStreaksCache[t] = d.streak || 0; streakDatesCache[t] = d.lastDate || ''; cb?.(activeStreaksCache[t]); }); }
         function recordTargetStreakInCloud(sender, target, score = 100) {
@@ -1511,9 +1608,7 @@
             const clean = handle.trim().toUpperCase();
             db.ref(`sentPulses/${clean}`).on('value', snap => {
                 const cloud = snap.val() || {}, map = new Map();
-                sentPulses.forEach(p => {
-                    if (p.pulseId && !recentlyDeletedSentPulseIds.has(p.pulseId)) map.set(p.pulseId, p);
-                });
+                sentPulses.forEach(p => { if (p.pulseId && !recentlyDeletedSentPulseIds.has(p.pulseId)) map.set(p.pulseId, p); });
                 Object.keys(cloud).forEach(pid => {
                     if (recentlyDeletedSentPulseIds.has(pid)) return;
                     if (pendingUndoRecord && !pendingUndoRecord.isIncoming && pendingUndoRecord.item?.pulseId === pid) return;
@@ -1539,9 +1634,7 @@
                     if (!allowAnonymousSetting && (item.senderHandle === 'مجهول' || item.sender === 'مجهول')) return;
                     incomingPulses.unshift({ ...item, _fbKey: k });
                 });
-                if (pendingItem && !incomingPulses.some(p => p === pendingItem || (pendingItem._fbKey && p._fbKey === pendingItem._fbKey))) {
-                    incomingPulses.unshift(pendingItem);
-                }
+                if (pendingItem && !incomingPulses.some(p => p === pendingItem || (pendingItem._fbKey && p._fbKey === pendingItem._fbKey))) incomingPulses.unshift(pendingItem);
                 if (!isFirstPulseLoad && incomingPulses.length > prev) { if (document.visibilityState === 'visible') triggerFloatingHearts(10); else { unreadPulsesCount += incomingPulses.length - prev; updateBellBadgeState(); } }
                 isFirstPulseLoad = false;
                 const total = incomingPulses.length;
