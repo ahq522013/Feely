@@ -61,24 +61,21 @@
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Horizontal Duo Bond Bridge */
+        /* Horizontal Duo Bond Bridge - Neutral Fixed Frame with Larger Separate Rings */
         .duo-bond-bridge {
             position: relative;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 56px;
-            height: 26px;
+            gap: 0;
+            min-width: 68px;
+            height: 34px;
             padding: 0 10px;
             border-radius: 9999px;
             background: #fbf8f5;
             border: 1px solid #e4d8c8;
-            color: #a8a29e;
-            font-size: 13px;
-            font-weight: 900;
-            line-height: 1;
             flex-shrink: 0;
-            transition: all 0.22s ease;
+            direction: rtl;
         }
         .duo-bond-bridge::before,
         .duo-bond-bridge::after {
@@ -93,20 +90,21 @@
         .duo-bond-bridge::before { right: -12px; }
         .duo-bond-bridge::after { left: -12px; }
 
-        .duo-bond-bridge.is-half {
-            color: #9f1239;
-            border-color: rgba(159, 18, 57, 0.35);
-            background: rgba(159, 18, 57, 0.06);
+        .duo-ring-svg {
+            width: 44px;
+            height: 24px;
+            overflow: visible;
         }
-        .duo-bond-bridge.is-complete {
-            color: #ffffff;
-            background: #9f1239;
-            border-color: #9f1239;
-            box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.14);
+        .duo-ring-path {
+            fill: none;
+            stroke: #a8a29e;
+            stroke-width: 2.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.25s ease, filter 0.25s ease;
         }
-        .duo-bond-bridge.is-complete::before,
-        .duo-bond-bridge.is-complete::after {
-            background: rgba(159, 18, 57, 0.45);
+        .duo-ring-path.is-active {
+            stroke: #9f1239;
         }
 
         .glass-card {
@@ -339,6 +337,13 @@
             box-shadow: 0 6px 16px -8px rgba(159, 18, 57, 0.09);
         }
 
+        .pulse-item-card.is-partner-opened {
+            border-color: rgba(159, 18, 57, 0.65);
+        }
+        .pulse-item-card.is-partner-opened:hover {
+            border-color: #9f1239;
+        }
+
         .pulse-item-card.is-locked-dim {
             border-color: rgba(223, 211, 195, 0.50);
             background: rgba(251, 248, 245, 0.72);
@@ -552,21 +557,26 @@
             <!-- Horizontal Duo Bond Card (Linked ∞) -->
             <div id="duoBondCard" onclick="switchMainView('friends')" class="hidden glass-card px-3.5 py-3 cursor-pointer hover:border-[#d6c8b6] transition active:scale-[0.99]">
                 <div class="flex items-center justify-between gap-2">
-                    <!-- User Side -->
-                    <div class="flex items-center gap-2 min-w-0 flex-1 justify-end">
-                        <span id="duoMyHandle" class="font-mono text-[11px] font-black text-slate-900 uppercase truncate">---</span>
-                        <div id="duoMyAvatar" class="pulse-avatar-circle text-[#9f1239]"></div>
-                    </div>
-
-                    <!-- Interactive ∞ Bridge -->
-                    <div id="duoBondBridge" class="duo-bond-bridge" title="حالة ارتباط اليوم">
-                        <span>∞</span>
-                    </div>
-
-                    <!-- Partner Side -->
+                    <!-- User Side (Right in RTL) -->
                     <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <div id="duoPartnerAvatar" class="pulse-avatar-circle text-[#9f1239] font-mono text-[10px] font-black">?</div>
+                        <div id="duoMyAvatar" class="pulse-avatar-circle text-[#9f1239]"></div>
+                        <span id="duoMyHandle" class="font-mono text-[11px] font-black text-slate-900 uppercase truncate">---</span>
+                    </div>
+
+                    <!-- Fixed Neutral Frame + Two Larger Independent ∞ Rings -->
+                    <div id="duoBondBridge" class="duo-bond-bridge" title="حالة ارتباط اليوم">
+                        <svg class="duo-ring-svg" viewBox="0 0 48 24" aria-hidden="true">
+                            <!-- Right Ring (User) -->
+                            <circle id="duoMyRing" class="duo-ring-path" cx="31" cy="12" r="8.2" />
+                            <!-- Left Ring (Partner) -->
+                            <circle id="duoPartnerRing" class="duo-ring-path" cx="17" cy="12" r="8.2" />
+                        </svg>
+                    </div>
+
+                    <!-- Partner Side (Left in RTL) -->
+                    <div class="flex items-center gap-2 min-w-0 flex-1 justify-end">
                         <span id="duoPartnerHandle" class="font-mono text-[11px] font-black text-slate-900 uppercase truncate">---</span>
+                        <div id="duoPartnerAvatar" class="pulse-avatar-circle text-[#9f1239] font-mono text-[10px] font-black">?</div>
                     </div>
                 </div>
             </div>
@@ -973,6 +983,8 @@
         let dismissedIncomingKeys = JSON.parse(localStorage.getItem('feely_dismissed_incoming') || '[]'), pinnedFriends = JSON.parse(localStorage.getItem('feely_pinned_friends') || '[]');
         let favoriteFriends = JSON.parse(localStorage.getItem('feely_favorite_friends') || '[]'), hiddenFriends = JSON.parse(localStorage.getItem('feely_hidden_friends') || '[]');
         let recentSearches = JSON.parse(localStorage.getItem('feely_recent_searches') || '[]'), isFirstPulseLoad = true, activeStreaksCache = {}, streakDatesCache = {};
+        let sharedBondLastSent = {};
+        let bondListenerRef = null;
         let pendingUndoRecord = null;
 
         function updateIncomingUnopenedBadge() {
@@ -980,6 +992,18 @@
             if (!badge) return;
             const unopenedCount = incomingPulses.filter(p => !p.isOpened).length;
             badge.textContent = String(unopenedCount);
+        }
+
+        function attachBondStatusListener() {
+            if (bondListenerRef) { bondListenerRef.off(); bondListenerRef = null; }
+            if (!userHandle || !linkedPartnerHandle) { sharedBondLastSent = {}; return; }
+            const pairKey = getFirebasePairKey(userHandle, linkedPartnerHandle);
+            if (!pairKey) return;
+            bondListenerRef = db.ref('streaks/' + pairKey + '/lastSent');
+            bondListenerRef.on('value', snap => {
+                sharedBondLastSent = snap.val() || {};
+                syncDuoBondCard();
+            });
         }
 
         function syncDuoBondCard() {
@@ -1000,6 +1024,8 @@
             const partnerHandleEl = document.getElementById('duoPartnerHandle');
             const myAvEl = document.getElementById('duoMyAvatar');
             const partnerAvEl = document.getElementById('duoPartnerAvatar');
+            const myRingEl = document.getElementById('duoMyRing');
+            const partnerRingEl = document.getElementById('duoPartnerRing');
             const bridgeEl = document.getElementById('duoBondBridge');
 
             if (myHandleEl) myHandleEl.textContent = userHandle || '---';
@@ -1013,20 +1039,20 @@
             if (partnerAvEl) partnerAvEl.innerHTML = partnerAv ? `<img src="${partnerAv}" alt="${escapeHtml(linkedPartnerHandle)}" class="w-full h-full object-cover">` : escapeHtml(linkedPartnerHandle.charAt(0));
 
             const todayStr = new Date().toDateString();
-            const sentTodayToPartner = sentPulses.some(p => (p.target || '').toUpperCase() === linkedPartnerHandle && p.senderHandle !== 'مجهول' && new Date(p.timestamp || 0).toDateString() === todayStr);
-            const receivedTodayFromPartner = incomingPulses.some(p => (p.senderHandle || p.sender || '').toUpperCase() === linkedPartnerHandle && new Date(p.timestamp || 0).toDateString() === todayStr);
+            const mySentLocal = sentPulses.some(p => (p.target || '').toUpperCase() === linkedPartnerHandle && p.senderHandle !== 'مجهول' && new Date(p.timestamp || 0).toDateString() === todayStr);
+            const partnerSentLocal = incomingPulses.some(p => (p.senderHandle || p.sender || '').toUpperCase() === linkedPartnerHandle && new Date(p.timestamp || 0).toDateString() === todayStr);
+
+            const myActive = Boolean((userHandle && sharedBondLastSent[userHandle] === todayStr) || mySentLocal);
+            const partnerActive = Boolean((linkedPartnerHandle && sharedBondLastSent[linkedPartnerHandle] === todayStr) || partnerSentLocal);
+
+            if (myRingEl) myRingEl.classList.toggle('is-active', myActive);
+            if (partnerRingEl) partnerRingEl.classList.toggle('is-active', partnerActive);
 
             if (bridgeEl) {
-                bridgeEl.classList.remove('is-half', 'is-complete');
-                if (sentTodayToPartner && receivedTodayFromPartner) {
-                    bridgeEl.classList.add('is-complete');
-                    bridgeEl.title = 'أرسلتما نبضة اليوم';
-                } else if (sentTodayToPartner) {
-                    bridgeEl.classList.add('is-half');
-                    bridgeEl.title = 'أرسلت اليوم · بانتظار الشريك';
-                } else {
-                    bridgeEl.title = 'بانتظار نبضة اليوم';
-                }
+                if (myActive && partnerActive) bridgeEl.title = 'أرسلتما نبضة اليوم';
+                else if (myActive) bridgeEl.title = 'أرسلت اليوم · بانتظار الشريك';
+                else if (partnerActive) bridgeEl.title = 'أرسل الشريك اليوم · بانتظار ردك';
+                else bridgeEl.title = 'بانتظار نبضة اليوم';
             }
         }
 
@@ -1053,6 +1079,7 @@
                 if (reqRow) reqRow.classList.remove('hidden');
                 if (outPending) { if (outgoingLinkTarget) { outPending.textContent = `طلب ارتباط مرسل إلى (${outgoingLinkTarget}) بانتظار الموافقة`; outPending.classList.remove('hidden'); } else outPending.classList.add('hidden'); }
             }
+            attachBondStatusListener();
             syncDuoBondCard();
             if (reqList) {
                 reqList.innerHTML = '';
@@ -1102,7 +1129,7 @@
         function unlinkSoulmate() {
             const partner = linkedPartnerHandle, pairKey = getFirebasePairKey(userHandle, partner);
             db.ref('links/' + userHandle).remove().catch(() => {}); db.ref('links/' + partner).once('value', snap => { if (snap.val() === userHandle) db.ref('links/' + partner).remove().catch(() => {}); });
-            if (pairKey) db.ref('streaks/' + pairKey).remove().catch(() => {}); linkedPartnerHandle = null; delete activeStreaksCache[partner]; delete streakDatesCache[partner]; localStorage.removeItem('feely_linked_partner');
+            if (pairKey) db.ref('streaks/' + pairKey).remove().catch(() => {}); linkedPartnerHandle = null; sharedBondLastSent = {}; delete activeStreaksCache[partner]; delete streakDatesCache[partner]; localStorage.removeItem('feely_linked_partner');
             applySoulmateUI(); showToast(`تم فك الارتباط عن (${partner})`);
         }
 
@@ -1449,7 +1476,26 @@
         function logout() { auth.signOut().then(() => { localStorage.removeItem('feely_user_handle'); localStorage.removeItem('feely_linked_partner'); location.reload(); }); }
         function getFirebasePairKey(a, b) { return (!a || !b) ? null : [a.trim().toUpperCase(), b.trim().toUpperCase()].sort().join('_'); }
         function checkTargetStreak(target, cb) { const t = target.trim().toUpperCase(), k = getFirebasePairKey(userHandle, t); if (!k || !isLinkedWith(t)) return cb?.(0); db.ref('streaks/' + k).once('value', s => { const d = s.val() || { streak: 0, lastDate: '' }; activeStreaksCache[t] = d.streak || 0; streakDatesCache[t] = d.lastDate || ''; cb?.(activeStreaksCache[t]); }); }
-        function recordTargetStreakInCloud(sender, target, score = 100) { const k = getFirebasePairKey(sender, target); if (!k || !isLinkedWith(target) || Number(score) < 50) return; const today = new Date().toDateString(); db.ref('streaks/' + k).once('value', s => { const d = s.val() || { streak: 0, lastDate: '' }; const ns = d.lastDate === today ? (d.streak || 1) : (d.streak || 0) + 1; db.ref('streaks/' + k).set({ streak: ns, lastDate: today, updatedAt: Date.now() }).then(() => { activeStreaksCache[target] = ns; streakDatesCache[target] = today; renderPulsesList(); }); }); }
+        function recordTargetStreakInCloud(sender, target, score = 100) {
+            const cleanSender = (sender || '').trim().toUpperCase();
+            const cleanTarget = (target || '').trim().toUpperCase();
+            const k = getFirebasePairKey(cleanSender, cleanTarget);
+            if (!k || !isLinkedWith(cleanTarget)) return;
+            const today = new Date().toDateString();
+            sharedBondLastSent[cleanSender] = today;
+            syncDuoBondCard();
+            db.ref(`streaks/${k}/lastSent/${cleanSender}`).set(today).catch(() => {});
+            if (Number(score) < 50) return;
+            db.ref('streaks/' + k).once('value', s => {
+                const d = s.val() || { streak: 0, lastDate: '' };
+                const ns = d.lastDate === today ? (d.streak || 1) : (d.streak || 0) + 1;
+                db.ref('streaks/' + k).update({ streak: ns, lastDate: today, updatedAt: Date.now() }).then(() => {
+                    activeStreaksCache[cleanTarget] = ns;
+                    streakDatesCache[cleanTarget] = today;
+                    renderPulsesList();
+                }).catch(() => {});
+            });
+        }
 
         function registerHandle() {
             const handle = document.getElementById('usernameInput').value.trim().toUpperCase(), alertBox = document.getElementById('handleStatusAlert');
@@ -1575,7 +1621,7 @@
             currentData.forEach((item, idx) => {
                 const relativeTime = formatFeelyRelativeTime(item.timestamp), exactTitle = formatEnglishExactDateTime(item.timestamp);
                 const isIncoming = activeTab === 'incoming', isLockedIncoming = isIncoming && !item.isOpened;
-                const targetOrSender = isIncoming ? (item.senderHandle || item.sender) : item.target, isAnonSender = targetOrSender === 'مجهول', linked = !isAnonSender && isLinkedWith(targetOrSender);
+                const targetOrSender = isIncoming ? (item.senderHandle || item.sender) : item.target, isAnonSender = targetOrSender === 'مجهول', isPartnerPulse = !isAnonSender && isLinkedWith(targetOrSender);
                 const cardKey = `${activeTab}_${idx}_${item.timestamp || 0}`, isFresh = isIncoming && highlightedIncomingKey && item._fbKey === highlightedIncomingKey;
                 const fbKeySafe = (item._fbKey || '').replace(/'/g, ''), cardSelectorKey = fbKeySafe || `idx_${idx}_${item.timestamp || 0}`;
                 const isRevealedNow = isIncoming && item.isOpened && recentlyRevealedKey === cardSelectorKey;
@@ -1603,8 +1649,10 @@
 
                 const actionBtnHTML = `<button type="button" onclick="handlePulseActionButton(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="${isUndoArmed ? 'تراجع' : 'حذف'}" class="pulse-inline-action shrink-0 ${isUndoArmed ? 'is-undo-armed' : ''}">${isUndoArmed ? ICONS.undoMini : ICONS.trashMini}</button>`;
 
+                const partnerBorderClass = (isIncoming && !isLockedIncoming && isPartnerPulse) ? 'is-partner-opened' : '';
+
                 const pulseCard = document.createElement('div');
-                pulseCard.className = `pulse-item-card px-3 py-2.5 text-right ${isLockedIncoming ? 'cursor-pointer active:scale-[0.99]' : ''} ${isFresh ? 'pulse-fresh-arrive' : ''} ${isLockedIncoming ? 'is-locked-dim' : ''} ${isUndoArmed ? 'is-pending-delete' : ''}`;
+                pulseCard.className = `pulse-item-card px-3 py-2.5 text-right ${isLockedIncoming ? 'cursor-pointer active:scale-[0.99] is-locked-dim' : partnerBorderClass} ${isFresh ? 'pulse-fresh-arrive' : ''} ${isUndoArmed ? 'is-pending-delete' : ''}`;
                 if (isIncoming) pulseCard.setAttribute('data-incoming-key', cardSelectorKey);
                 pulseCard.onclick = () => {
                     if (isLockedIncoming) return acceptIncomingPulse(null, idx, fbKeySafe);
@@ -1616,7 +1664,6 @@
                             <div class="min-w-0 text-right space-y-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="font-mono text-[11px] font-black uppercase truncate ${senderNameClass}">${escapeHtml(isIncoming ? item.sender : item.target)}</span>
-                                    ${linked ? '<span class="text-[10px] font-black text-[#9f1239]">∞</span>' : ''}
                                     ${(!isLockedIncoming && item.mood) ? `<span class="text-[9px] bg-[#9f1239]/10 text-[#9f1239] font-bold px-1.5 py-0.5 rounded-full ${isRevealedNow ? 'pulse-soft-reveal' : ''}">${escapeHtml(item.mood)}</span>` : ''}
                                 </div>
                                 <div class="flex items-center gap-1.5 flex-wrap">
