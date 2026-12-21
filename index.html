@@ -61,47 +61,46 @@
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Horizontal Duo Bond Bridge - Neutral Fixed Frame with Larger Separate Rings */
+        /* Horizontal Duo Bond Bridge - Compact Interlocking Loops */
         .duo-bond-bridge {
             position: relative;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0;
-            min-width: 68px;
-            height: 34px;
-            padding: 0 10px;
+            min-width: 52px;
+            height: 26px;
+            padding: 0 8px;
             border-radius: 9999px;
             background: #fbf8f5;
             border: 1px solid #e4d8c8;
             flex-shrink: 0;
-            direction: rtl;
+            direction: ltr;
         }
         .duo-bond-bridge::before,
         .duo-bond-bridge::after {
             content: "";
             position: absolute;
             top: 50%;
-            width: 12px;
+            width: 10px;
             height: 1px;
             background: #dfd3c3;
             transform: translateY(-50%);
         }
-        .duo-bond-bridge::before { right: -12px; }
-        .duo-bond-bridge::after { left: -12px; }
+        .duo-bond-bridge::before { right: -10px; }
+        .duo-bond-bridge::after { left: -10px; }
 
         .duo-ring-svg {
-            width: 44px;
-            height: 24px;
+            width: 34px;
+            height: 16px;
             overflow: visible;
         }
         .duo-ring-path {
             fill: none;
             stroke: #a8a29e;
-            stroke-width: 2.8;
+            stroke-width: 2.15;
             stroke-linecap: round;
             stroke-linejoin: round;
-            transition: stroke 0.25s ease, filter 0.25s ease;
+            transition: stroke 0.22s ease;
         }
         .duo-ring-path.is-active {
             stroke: #9f1239;
@@ -427,13 +426,6 @@
             transform: scale(0.95) !important;
         }
 
-        @keyframes doubleTapBurst {
-            0% { transform: scale(1); }
-            45% { transform: scale(1.13); }
-            100% { transform: scale(1); }
-        }
-        .heart-double-burst { animation: doubleTapBurst 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important; }
-
         @keyframes chargeNumberDriftFade {
             0% { opacity: 1; transform: translate(-50%, -68px) scale(1); }
             100% { opacity: 0; transform: translate(-50%, -124px) scale(1.52); }
@@ -557,23 +549,18 @@
             <!-- Horizontal Duo Bond Card (Linked ∞) -->
             <div id="duoBondCard" onclick="switchMainView('friends')" class="hidden glass-card px-3.5 py-3 cursor-pointer hover:border-[#d6c8b6] transition active:scale-[0.99]">
                 <div class="flex items-center justify-between gap-2">
-                    <!-- User Side (Right in RTL) -->
                     <div class="flex items-center gap-2 min-w-0 flex-1">
                         <div id="duoMyAvatar" class="pulse-avatar-circle text-[#9f1239]"></div>
                         <span id="duoMyHandle" class="font-mono text-[11px] font-black text-slate-900 uppercase truncate">---</span>
                     </div>
 
-                    <!-- Fixed Neutral Frame + Two Larger Independent ∞ Rings -->
                     <div id="duoBondBridge" class="duo-bond-bridge" title="حالة ارتباط اليوم">
-                        <svg class="duo-ring-svg" viewBox="0 0 48 24" aria-hidden="true">
-                            <!-- Right Ring (User) -->
-                            <circle id="duoMyRing" class="duo-ring-path" cx="31" cy="12" r="8.2" />
-                            <!-- Left Ring (Partner) -->
-                            <circle id="duoPartnerRing" class="duo-ring-path" cx="17" cy="12" r="8.2" />
+                        <svg class="duo-ring-svg" viewBox="0 0 34 16" aria-hidden="true">
+                            <path id="duoMyLoop" class="duo-ring-path" d="M22.5 3.2c2.7 0 4.8 2.1 4.8 4.8s-2.1 4.8-4.8 4.8c-2.2 0-3.8-1.5-5.5-4.8" />
+                            <path id="duoPartnerLoop" class="duo-ring-path" d="M11.5 12.8c-2.7 0-4.8-2.1-4.8-4.8s2.1-4.8 4.8-4.8c2.2 0 3.8 1.5 5.5 4.8" />
                         </svg>
                     </div>
 
-                    <!-- Partner Side (Left in RTL) -->
                     <div class="flex items-center gap-2 min-w-0 flex-1 justify-end">
                         <span id="duoPartnerHandle" class="font-mono text-[11px] font-black text-slate-900 uppercase truncate">---</span>
                         <div id="duoPartnerAvatar" class="pulse-avatar-circle text-[#9f1239] font-mono text-[10px] font-black">?</div>
@@ -874,7 +861,13 @@
             <div class="flex items-center justify-between gap-2">
                 <button type="button" onclick="closeSendPulseSheet()" class="grid size-7 place-items-center rounded-full text-slate-600 hover:text-slate-900 bg-[#fbf8f5] border border-[#e4d8c8] transition active:scale-90 shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
                 <span id="sheetSenderIdentityBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] text-[10px] font-bold text-stone-600 truncate"></span>
-                <div class="flex items-center gap-1.5 shrink-0"><span id="sheetNotePercentLabel" class="text-xs font-black text-[#9f1239] tabular-nums">0%</span><div id="sheetPulseScoreHeart"></div></div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="sheetAnonLockBadge" class="hidden inline-flex items-center justify-center text-[#9f1239]" title="ثابتة للمجهول">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <span id="sheetNotePercentLabel" class="text-xs font-black text-[#9f1239] tabular-nums">0%</span>
+                    <div id="sheetPulseScoreHeart"></div>
+                </div>
             </div>
             <div class="pulse-item-card p-2.5 space-y-1.5"><p class="text-[10.5px] font-bold text-stone-600 px-0.5">اختر صديق:</p><div id="sheetFriendsContainer" class="smooth-scroll-list flex gap-2.5 overflow-x-auto pb-1 pt-0.5 px-0.5 hide-scrollbar"></div></div>
             <div id="sheetMoodSelector" class="grid grid-cols-4 gap-1.5">
@@ -983,9 +976,7 @@
         let dismissedIncomingKeys = JSON.parse(localStorage.getItem('feely_dismissed_incoming') || '[]'), pinnedFriends = JSON.parse(localStorage.getItem('feely_pinned_friends') || '[]');
         let favoriteFriends = JSON.parse(localStorage.getItem('feely_favorite_friends') || '[]'), hiddenFriends = JSON.parse(localStorage.getItem('feely_hidden_friends') || '[]');
         let recentSearches = JSON.parse(localStorage.getItem('feely_recent_searches') || '[]'), isFirstPulseLoad = true, activeStreaksCache = {}, streakDatesCache = {};
-        let sharedBondLastSent = {};
-        let bondListenerRef = null;
-        let pendingUndoRecord = null;
+        let sharedBondLastSent = {}, bondListenerRef = null, pendingUndoRecord = null;
 
         function updateIncomingUnopenedBadge() {
             const badge = document.getElementById('incomingTabCountBadge');
@@ -1024,8 +1015,8 @@
             const partnerHandleEl = document.getElementById('duoPartnerHandle');
             const myAvEl = document.getElementById('duoMyAvatar');
             const partnerAvEl = document.getElementById('duoPartnerAvatar');
-            const myRingEl = document.getElementById('duoMyRing');
-            const partnerRingEl = document.getElementById('duoPartnerRing');
+            const myLoopEl = document.getElementById('duoMyLoop');
+            const partnerLoopEl = document.getElementById('duoPartnerLoop');
             const bridgeEl = document.getElementById('duoBondBridge');
 
             if (myHandleEl) myHandleEl.textContent = userHandle || '---';
@@ -1045,8 +1036,8 @@
             const myActive = Boolean((userHandle && sharedBondLastSent[userHandle] === todayStr) || mySentLocal);
             const partnerActive = Boolean((linkedPartnerHandle && sharedBondLastSent[linkedPartnerHandle] === todayStr) || partnerSentLocal);
 
-            if (myRingEl) myRingEl.classList.toggle('is-active', myActive);
-            if (partnerRingEl) partnerRingEl.classList.toggle('is-active', partnerActive);
+            if (myLoopEl) myLoopEl.classList.toggle('is-active', myActive);
+            if (partnerLoopEl) partnerLoopEl.classList.toggle('is-active', partnerActive);
 
             if (bridgeEl) {
                 if (myActive && partnerActive) bridgeEl.title = 'أرسلتما نبضة اليوم';
@@ -1337,10 +1328,19 @@
         }
 
         function selectSheetMood(btn) { selectedSheetMood = btn.dataset.mood || ''; document.querySelectorAll('#sheetMoodSelector button').forEach(el => { el.className = el === btn ? 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition' : 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#e4d8c8] transition'; }); }
-        function updateSheetSenderBadge() { const badge = document.getElementById('sheetSenderIdentityBadge'); if (!badge) return; if (isAnonymousMode || !userHandle) badge.innerHTML = `${ICONS.incognitoIcon} <span>إرسال كمجهول (100%)</span>`; else { const myAv = getAvatarForHandle(userHandle); badge.innerHTML = `${myAv ? `<img src="${myAv}" alt="${userHandle}" class="size-4 rounded-full object-cover shrink-0">` : `<span class="size-1.5 rounded-full bg-[#9f1239]"></span>`} <span class="font-mono uppercase">${userHandle}</span>`; } }
+        function updateSheetSenderBadge() {
+            const badge = document.getElementById('sheetSenderIdentityBadge');
+            const lockBadge = document.getElementById('sheetAnonLockBadge');
+            const isAnon = isAnonymousMode || !userHandle;
+            if (lockBadge) lockBadge.classList.toggle('hidden', !isAnon);
+            if (!badge) return;
+            if (isAnon) badge.innerHTML = `${ICONS.incognitoIcon} <span>إرسال كمجهول (100%)</span>`;
+            else { const myAv = getAvatarForHandle(userHandle); badge.innerHTML = `${myAv ? `<img src="${myAv}" alt="${userHandle}" class="size-4 rounded-full object-cover shrink-0">` : `<span class="size-1.5 rounded-full bg-[#9f1239]"></span>`} <span class="font-mono uppercase">${userHandle}</span>`; }
+        }
 
         function openSendPulseSheet(score) {
-            const effectiveScore = (isAnonymousMode || !userHandle) ? 100 : score; pendingPulseScore = effectiveScore; selectedSheetMood = '';
+            const isAnon = isAnonymousMode || !userHandle;
+            const effectiveScore = isAnon ? 100 : score; pendingPulseScore = effectiveScore; selectedSheetMood = '';
             document.querySelectorAll('#sheetMoodSelector button').forEach((el, i) => { el.className = i === 0 ? 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition' : 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#e4d8c8] transition'; });
             updateSheetSenderBadge(); document.getElementById('sheetNotePercentLabel').textContent = `${effectiveScore}%`;
             document.getElementById('sheetPulseScoreHeart').innerHTML = buildAccurateHeartFill(effectiveScore, `sheet_${Date.now()}`, 'w-6 h-6');
