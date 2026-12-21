@@ -476,7 +476,6 @@
                 </div>
             </div>
 
-            <!-- Invite / Friend Profile Card (?u=CODE) -->
             <section id="friendProfileCard" class="hidden glass-card p-4 sm:p-5 relative overflow-hidden space-y-3 border border-[#9f1239]/55">
                 <div class="flex items-center justify-between">
                     <button type="button" onclick="closeFriendProfile()" class="grid size-7 place-items-center text-slate-600 hover:text-slate-900 bg-[#fbf8f5] rounded-full border border-[#e4d8c8] transition active:scale-95">
@@ -904,6 +903,17 @@
         let favoriteFriends = JSON.parse(localStorage.getItem('feely_favorite_friends') || '[]'), hiddenFriends = JSON.parse(localStorage.getItem('feely_hidden_friends') || '[]');
         let recentSearches = JSON.parse(localStorage.getItem('feely_recent_searches') || '[]'), isFirstPulseLoad = true, activeStreaksCache = {}, streakDatesCache = {};
         let sharedBondLastSent = {}, bondListenerRef = null, pendingUndoRecord = null, relativeTimeTimer = null;
+        const recentlyDeletedIncomingKeys = new Set(), recentlyDeletedSentPulseIds = new Set();
+
+        function isItemPendingUndo(item, isIncoming) {
+            if (!pendingUndoRecord || pendingUndoRecord.isIncoming !== isIncoming || !item) return false;
+            if (isIncoming) {
+                const key = item._fbKey || '';
+                return Boolean(key && pendingUndoRecord.firebaseKey === key) || pendingUndoRecord.item === item;
+            }
+            const pid = item.pulseId || '';
+            return Boolean(pid && pendingUndoRecord.item?.pulseId === pid) || pendingUndoRecord.item === item;
+        }
 
         function trimAvatarsCache() {
             const keys = Object.keys(avatarsCache);
@@ -975,35 +985,18 @@
             const bondBtn = document.getElementById('inviteBondRequestBtn');
             if (guestHint) guestHint.classList.toggle('hidden', Boolean(userHandle));
             if (bondBtn) {
-                if (linkedPartnerHandle && activeFriendHandle === linkedPartnerHandle) {
-                    bondBtn.textContent = '∞ مرتبطان';
-                    bondBtn.disabled = true;
-                } else if (outgoingLinkTarget && activeFriendHandle === outgoingLinkTarget) {
-                    bondBtn.textContent = 'بانتظار الموافقة';
-                    bondBtn.disabled = true;
-                } else {
-                    bondBtn.innerHTML = '<span>طلب ارتباط</span><span class="font-black">∞</span>';
-                    bondBtn.disabled = false;
-                }
+                if (linkedPartnerHandle && activeFriendHandle === linkedPartnerHandle) { bondBtn.textContent = '∞ مرتبطان'; bondBtn.disabled = true; }
+                else if (outgoingLinkTarget && activeFriendHandle === outgoingLinkTarget) { bondBtn.textContent = 'بانتظار الموافقة'; bondBtn.disabled = true; }
+                else { bondBtn.innerHTML = '<span>طلب ارتباط</span><span class="font-black">∞</span>'; bondBtn.disabled = false; }
             }
         }
 
-        function sendPulseFromInviteCard() {
-            if (!activeFriendHandle) return;
-            setDefaultRecipient(activeFriendHandle);
-            openSendPulseSheet(100);
-        }
-
+        function sendPulseFromInviteCard() { if (!activeFriendHandle) return; setDefaultRecipient(activeFriendHandle); openSendPulseSheet(100); }
         function requestBondFromInviteCard() {
             if (!activeFriendHandle) return;
-            if (!userHandle || !currentUser) {
-                switchMainView('profile');
-                return showToast('فعّل رمزك أولاً لإرسال طلب ارتباط ∞', 'error');
-            }
-            const input = document.getElementById('soulmateTargetInput');
-            if (input) input.value = activeFriendHandle;
-            sendSoulmateRequest();
-            syncInviteCardActions();
+            if (!userHandle || !currentUser) { switchMainView('profile'); return showToast('فعّل رمزك أولاً لإرسال طلب ارتباط ∞', 'error'); }
+            const input = document.getElementById('soulmateTargetInput'); if (input) input.value = activeFriendHandle;
+            sendSoulmateRequest(); syncInviteCardActions();
         }
 
         function syncMiniIdentityCard() {
@@ -1011,8 +1004,7 @@
             if (!card || !display || !pill) return;
             if (userHandle) { display.textContent = userHandle; pill.classList.add('hidden'); card.classList.remove('border-[#9f1239]'); }
             else { display.textContent = 'فعّل رمزك'; pill.classList.remove('hidden'); card.classList.add('border-[#9f1239]'); }
-            syncDuoBondCard();
-            syncInviteCardActions();
+            syncDuoBondCard(); syncInviteCardActions();
         }
         function isLinkedWith(handle) { const clean = (handle || '').trim().toUpperCase(); return Boolean(linkedPartnerHandle && clean && clean === linkedPartnerHandle); }
 
@@ -1030,9 +1022,7 @@
                 if (reqRow) reqRow.classList.remove('hidden');
                 if (outPending) { if (outgoingLinkTarget) { outPending.textContent = `طلب ارتباط مرسل إلى (${outgoingLinkTarget}) بانتظار الموافقة`; outPending.classList.remove('hidden'); } else outPending.classList.add('hidden'); }
             }
-            attachBondStatusListener();
-            syncDuoBondCard();
-            syncInviteCardActions();
+            attachBondStatusListener(); syncDuoBondCard(); syncInviteCardActions();
             if (reqList) {
                 reqList.innerHTML = '';
                 if (!linkedPartnerHandle && incomingLinkRequests.length > 0) {
@@ -1136,13 +1126,22 @@
             if (!record) return;
             if (record.isIncoming) {
                 const key = record.firebaseKey;
+                if (key) {
+                    recentlyDeletedIncomingKeys.add(key);
+                    setTimeout(() => recentlyDeletedIncomingKeys.delete(key), 8000);
+                }
                 if (key && userHandle) db.ref('pulses/' + userHandle + '/' + key).remove().catch(() => { if (!dismissedIncomingKeys.includes(key)) { dismissedIncomingKeys.push(key); localStorage.setItem('feely_dismissed_incoming', JSON.stringify(dismissedIncomingKeys)); } });
-                incomingPulses = incomingPulses.filter(p => p !== record.item);
+                incomingPulses = incomingPulses.filter(p => p !== record.item && (!key || p._fbKey !== key));
                 updateIncomingUnopenedBadge();
             } else {
                 const removed = record.item;
-                if (removed?.pulseId && userHandle) db.ref(`sentPulses/${userHandle}/${removed.pulseId}`).remove().catch(() => {});
-                sentPulses = sentPulses.filter(p => p !== removed);
+                const pid = removed?.pulseId || '';
+                if (pid) {
+                    recentlyDeletedSentPulseIds.add(pid);
+                    setTimeout(() => recentlyDeletedSentPulseIds.delete(pid), 8000);
+                }
+                if (pid && userHandle) db.ref(`sentPulses/${userHandle}/${pid}`).remove().catch(() => {});
+                sentPulses = sentPulses.filter(p => p !== removed && (!pid || p.pulseId !== pid));
                 localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
             }
             syncDuoBondCard(); renderPulsesList();
@@ -1377,12 +1376,9 @@
             const clean = handle.trim().toUpperCase();
             db.ref('handles/' + clean).once('value', snap => {
                 if (!snap.exists()) return showToast(`(${clean}) غير موجود`, 'error');
-                activeFriendHandle = clean;
-                document.getElementById('friendProfileHandle').textContent = clean;
-                document.getElementById('friendProfileCard').classList.remove('hidden');
-                document.getElementById('targetIdInput').value = clean;
-                syncInviteCardActions();
-                switchMainView('home');
+                activeFriendHandle = clean; document.getElementById('friendProfileHandle').textContent = clean;
+                document.getElementById('friendProfileCard').classList.remove('hidden'); document.getElementById('targetIdInput').value = clean;
+                syncInviteCardActions(); switchMainView('home');
             });
         }
         function closeFriendProfile() { activeFriendHandle = null; document.getElementById('friendProfileCard').classList.add('hidden'); }
@@ -1498,26 +1494,54 @@
         }
 
         function mergeSentPulsesState() {
-            sentPulses = sentPulses.map(p => { const ack = p.pulseId ? latestPulseAcksMap[p.pulseId] : null; return (ack && !p.isOpened) ? { ...p, isOpened: true, openedAt: ack.openedAt || Date.now() } : p; });
-            sentPulses.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)); localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
-            syncDuoBondCard(); if (activeTab === 'sent') renderPulsesList();
+            const pendingItem = (pendingUndoRecord && !pendingUndoRecord.isIncoming) ? pendingUndoRecord.item : null;
+            sentPulses = sentPulses.map(p => {
+                if (isItemPendingUndo(p, false)) return p;
+                const ack = p.pulseId ? latestPulseAcksMap[p.pulseId] : null;
+                return (ack && !p.isOpened) ? { ...p, isOpened: true, openedAt: ack.openedAt || Date.now() } : p;
+            });
+            if (pendingItem && !sentPulses.includes(pendingItem)) sentPulses.unshift(pendingItem);
+            sentPulses.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
+            syncDuoBondCard();
+            if (activeTab === 'sent') renderPulsesList();
         }
 
         function listenForSentPulseAcks(handle) {
             const clean = handle.trim().toUpperCase();
             db.ref(`sentPulses/${clean}`).on('value', snap => {
                 const cloud = snap.val() || {}, map = new Map();
-                sentPulses.forEach(p => { if (p.pulseId) map.set(p.pulseId, p); });
-                Object.keys(cloud).forEach(pid => { const c = cloud[pid]; if (c) map.set(pid, { ...(map.get(pid) || {}), ...c, pulseId: c.pulseId || pid, isOpened: Boolean(map.get(pid)?.isOpened || c.isOpened || latestPulseAcksMap[pid]) }); });
-                sentPulses = [...map.values(), ...sentPulses.filter(p => !p.pulseId)]; mergeSentPulsesState();
+                sentPulses.forEach(p => {
+                    if (p.pulseId && !recentlyDeletedSentPulseIds.has(p.pulseId)) map.set(p.pulseId, p);
+                });
+                Object.keys(cloud).forEach(pid => {
+                    if (recentlyDeletedSentPulseIds.has(pid)) return;
+                    if (pendingUndoRecord && !pendingUndoRecord.isIncoming && pendingUndoRecord.item?.pulseId === pid) return;
+                    const c = cloud[pid];
+                    if (c) map.set(pid, { ...(map.get(pid) || {}), ...c, pulseId: c.pulseId || pid, isOpened: Boolean(map.get(pid)?.isOpened || c.isOpened || latestPulseAcksMap[pid]) });
+                });
+                sentPulses = [...map.values(), ...sentPulses.filter(p => !p.pulseId && !isItemPendingUndo(p, false))];
+                mergeSentPulsesState();
             });
             db.ref(`pulseAcks/${clean}`).on('value', snap => { latestPulseAcksMap = snap.val() || {}; mergeSentPulsesState(); });
         }
 
         function listenForIncomingPulses(handle) {
             db.ref('pulses/' + handle).on('value', snap => {
-                const prev = incomingPulses.length; incomingPulses = []; const data = snap.val();
-                if (data) Object.keys(data).forEach(k => { if (!dismissedIncomingKeys.includes(k)) { const item = data[k]; if (!allowAnonymousSetting && (item.senderHandle === 'مجهول' || item.sender === 'مجهول')) return; incomingPulses.unshift({ ...item, _fbKey: k }); } });
+                const prev = incomingPulses.length;
+                const pendingItem = (pendingUndoRecord && pendingUndoRecord.isIncoming) ? pendingUndoRecord.item : null;
+                incomingPulses = [];
+                const data = snap.val();
+                if (data) Object.keys(data).forEach(k => {
+                    if (dismissedIncomingKeys.includes(k) || recentlyDeletedIncomingKeys.has(k)) return;
+                    if (pendingUndoRecord && pendingUndoRecord.isIncoming && pendingUndoRecord.firebaseKey === k) return;
+                    const item = data[k];
+                    if (!allowAnonymousSetting && (item.senderHandle === 'مجهول' || item.sender === 'مجهول')) return;
+                    incomingPulses.unshift({ ...item, _fbKey: k });
+                });
+                if (pendingItem && !incomingPulses.some(p => p === pendingItem || (pendingItem._fbKey && p._fbKey === pendingItem._fbKey))) {
+                    incomingPulses.unshift(pendingItem);
+                }
                 if (!isFirstPulseLoad && incomingPulses.length > prev) { if (document.visibilityState === 'visible') triggerFloatingHearts(10); else { unreadPulsesCount += incomingPulses.length - prev; updateBellBadgeState(); } }
                 isFirstPulseLoad = false;
                 const total = incomingPulses.length;
@@ -1542,7 +1566,7 @@
                 const cardKey = `${activeTab}_${idx}_${item.timestamp || 0}`, isFresh = isIncoming && highlightedIncomingKey && item._fbKey === highlightedIncomingKey;
                 const fbKeySafe = (item._fbKey || '').replace(/'/g, ''), cardSelectorKey = fbKeySafe || `idx_${idx}_${item.timestamp || 0}`;
                 const isRevealedNow = isIncoming && item.isOpened && recentlyRevealedKey === cardSelectorKey;
-                const isUndoArmed = Boolean(pendingUndoRecord && pendingUndoRecord.key === cardSelectorKey);
+                const isUndoArmed = isItemPendingUndo(item, isIncoming) || Boolean(pendingUndoRecord && pendingUndoRecord.key === cardSelectorKey);
                 const avatarUrl = !isAnonSender ? getAvatarForHandle(targetOrSender) : null;
                 if (!isAnonSender && !avatarUrl && targetOrSender) fetchHandleAvatarFromCloud(targetOrSender, () => renderPulsesList());
 
