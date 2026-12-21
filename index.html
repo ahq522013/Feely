@@ -501,6 +501,12 @@
     <div id="chargeNumbersStage" class="fixed inset-0 pointer-events-none z-[9998]"></div>
     <div id="toastContainer" style="top: calc(1rem + var(--safe-top));" class="fixed inset-x-0 mx-auto z-[9999] pointer-events-none px-4 flex flex-col items-center justify-center w-full max-w-sm"></div>
 
+    <div id="offlineConnectionBar" class="hidden w-full max-w-md mx-auto px-3.5 sm:px-5 pt-2.5">
+        <div class="rounded-full bg-[#f5efe6] border border-[#e4d8c8] px-3 py-1 text-center text-[10px] font-bold text-stone-600">
+            بانتظار الاتصال بالشبكة
+        </div>
+    </div>
+
     <header class="w-full max-w-md mx-auto px-3.5 sm:px-5 pt-4 sm:pt-5 flex justify-between items-center gap-2">
         <div class="flex items-center gap-2">
             <button type="button" id="navProfileBtn" onclick="switchMainView('profile')" title="ملفي"
@@ -961,6 +967,7 @@
         };
 
         const RING_CIRCUMFERENCE = 2 * Math.PI * 45, DOUBLE_TAP_WINDOW_MS = 270, LONG_PRESS_START_DELAY_MS = 240, CANCEL_DRAG_DISTANCE_PX = 72;
+        const MAX_AVATARS_CACHE = 28;
         let currentLoveValue = 0, pendingPulseScore = 0, selectedRecipientsInSheet = [], selectedSheetMood = '';
         let chargeDelayTimer = null, chargeStepTimer = null, isChargingHeart = false, isChargeCancelArmed = false;
         let lastHeartTapTimestamp = 0, activePointerCoords = { x: 0, y: 0 }, chargeOriginCoords = { x: 0, y: 0 };
@@ -976,7 +983,36 @@
         let dismissedIncomingKeys = JSON.parse(localStorage.getItem('feely_dismissed_incoming') || '[]'), pinnedFriends = JSON.parse(localStorage.getItem('feely_pinned_friends') || '[]');
         let favoriteFriends = JSON.parse(localStorage.getItem('feely_favorite_friends') || '[]'), hiddenFriends = JSON.parse(localStorage.getItem('feely_hidden_friends') || '[]');
         let recentSearches = JSON.parse(localStorage.getItem('feely_recent_searches') || '[]'), isFirstPulseLoad = true, activeStreaksCache = {}, streakDatesCache = {};
-        let sharedBondLastSent = {}, bondListenerRef = null, pendingUndoRecord = null;
+        let sharedBondLastSent = {}, bondListenerRef = null, pendingUndoRecord = null, relativeTimeTimer = null;
+
+        function trimAvatarsCache() {
+            const keys = Object.keys(avatarsCache);
+            if (keys.length <= MAX_AVATARS_CACHE) return;
+            const excess = keys.length - MAX_AVATARS_CACHE;
+            for (let i = 0; i < excess; i++) delete avatarsCache[keys[i]];
+        }
+
+        function initConnectionMonitor() {
+            const bar = document.getElementById('offlineConnectionBar');
+            if (!bar) return;
+            const setOffline = isOffline => bar.classList.toggle('hidden', !isOffline);
+            if (navigator.onLine === false) setOffline(true);
+            window.addEventListener('offline', () => setOffline(true));
+            window.addEventListener('online', () => setOffline(false));
+            db.ref('.info/connected').on('value', snap => {
+                setOffline(snap.val() === false);
+            });
+        }
+
+        function startRelativeTimeTicker() {
+            if (relativeTimeTimer) { clearInterval(relativeTimeTimer); relativeTimeTimer = null; }
+            if (document.visibilityState === 'hidden') return;
+            relativeTimeTimer = setInterval(() => {
+                if (document.visibilityState === 'visible' && currentMainView === 'home' && (incomingPulses.length || sentPulses.length)) {
+                    renderPulsesList();
+                }
+            }, 15000);
+        }
 
         function updateIncomingUnopenedBadge() {
             const badge = document.getElementById('incomingTabCountBadge');
@@ -1136,7 +1172,14 @@
 
         function checkIosInstallHint() { const box = document.getElementById('iosInstallHintBox'); if (box && /iphone|ipad|ipod/i.test(navigator.userAgent) && !(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true)) box.classList.remove('hidden'); }
         function getAvatarForHandle(handle) { const clean = (handle || '').trim().toUpperCase(); return !clean ? null : (userHandle && clean === userHandle.toUpperCase() && myAvatarData ? myAvatarData : avatarsCache[clean] || null); }
-        function cacheAvatarForHandle(handle, dataUrl) { const clean = (handle || '').trim().toUpperCase(); if (clean && dataUrl) { avatarsCache[clean] = dataUrl; localStorage.setItem('feely_avatars_cache', JSON.stringify(avatarsCache)); } }
+        function cacheAvatarForHandle(handle, dataUrl) {
+            const clean = (handle || '').trim().toUpperCase();
+            if (!clean || !dataUrl) return;
+            delete avatarsCache[clean];
+            avatarsCache[clean] = dataUrl;
+            trimAvatarsCache();
+            try { localStorage.setItem('feely_avatars_cache', JSON.stringify(avatarsCache)); } catch (e) { avatarsCache = { [clean]: dataUrl }; }
+        }
         function fetchHandleAvatarFromCloud(handle, onLoaded) { const clean = (handle || '').trim().toUpperCase(); if (!clean || clean === 'مجهول') return; if (avatarsCache[clean]) return onLoaded?.(avatarsCache[clean]); db.ref('avatars/' + clean).once('value', snap => { const val = snap.val(); if (val && typeof val === 'string') { cacheAvatarForHandle(clean, val); onLoaded?.(val); } }); }
 
         function refreshAllAvatarsUI() {
@@ -1398,12 +1441,23 @@
             const params = new URLSearchParams(window.location.search), u = params.get('u'), p = params.get('pulse');
             if (u) openFriendProfile(u.toUpperCase()); else if (p === 'incoming') { switchMainView('home'); switchPulseTab('incoming'); }
             if (!userHandle) document.getElementById('profileAlertDot').classList.remove('hidden');
+            trimAvatarsCache();
+            initConnectionMonitor();
             syncMiniIdentityCard(); checkIosInstallHint(); updateSoundUI(); applyProfileSettingsUI(); applyDisguiseHeartAppearance(); refreshAllAvatarsUI(); updateLoveMeterUI(0, false); updateBellBadgeState(); renderPulsesList(); renderFriendsManagePage(); renderRecentSearches();
-            setInterval(() => { if (currentMainView === 'home' && (incomingPulses.length || sentPulses.length)) renderPulsesList(); }, 15000);
+            startRelativeTimeTicker();
         });
 
         ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (pendingSoundOnFirstGesture && isSoundEnabled) { pendingSoundOnFirstGesture = false; playHeartbeatSound(); } }, { passive: true }));
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && unreadPulsesCount > 0) { unreadPulsesCount = 0; updateBellBadgeState(); focusIncomingPulsesWithCue(true); } });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                startRelativeTimeTicker();
+                if (currentMainView === 'home' && (incomingPulses.length || sentPulses.length)) renderPulsesList();
+                if (unreadPulsesCount > 0) { unreadPulsesCount = 0; updateBellBadgeState(); focusIncomingPulsesWithCue(true); }
+            } else if (relativeTimeTimer) {
+                clearInterval(relativeTimeTimer);
+                relativeTimeTimer = null;
+            }
+        });
 
         function spawnChargeNumberPulse(val) { const stage = document.getElementById('chargeNumbersStage'), orb = document.getElementById('mainHeartOrb'); if (!stage) return; const rect = orb?.getBoundingClientRect(); const x = activePointerCoords.x || (rect ? rect.left + rect.width / 2 : 0), y = activePointerCoords.y || (rect ? rect.top + rect.height / 2 : 0); const el = document.createElement('span'); el.className = 'charge-number-pop'; el.style.left = x + 'px'; el.style.top = y + 'px'; el.textContent = val + '%'; stage.appendChild(el); setTimeout(() => el.remove(), 1100); }
         function updateLoveMeterUI(val, emit = false) { const clamped = Math.max(0, Math.min(100, Math.round(val))); currentLoveValue = clamped; const svg = document.getElementById('dynamicHeartSvg'); if (svg) svg.style.transform = `scale(${(0.68 + (clamped / 100) * 0.74).toFixed(3)})`; const ring = document.getElementById('circularChargeRing'); if (ring) ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - clamped / 100)).toFixed(2); if (emit && isChargingHeart && !isChargeCancelArmed) spawnChargeNumberPulse(clamped); }
