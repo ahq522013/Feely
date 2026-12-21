@@ -63,14 +63,14 @@
 
         .glass-card {
             background: #f5efe6;
-            border-radius: 30px;
-            box-shadow: 0 10px 26px -14px rgba(159, 18, 57, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
-            border: 1px solid #e7ddd0;
+            border-radius: 28px;
+            box-shadow: 0 8px 24px -16px rgba(159, 18, 57, 0.10), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+            border: 1px solid #e6dccd;
         }
 
         .soft-input {
-            background: #ffffff;
-            border: 1.5px solid #dfd3c3;
+            background: #fbf8f5;
+            border: 1px solid #e4d8c8;
             color: #1e293b;
             border-radius: 18px;
             font-size: 16px;
@@ -78,27 +78,27 @@
         }
 
         .soft-input:focus {
-            border-color: #b91c3c;
+            border-color: #9f1239;
             background: #ffffff;
-            box-shadow: 0 0 0 4px rgba(185, 28, 60, 0.12);
+            box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.10);
         }
 
         .white-compact-box {
             background: #fbf8f5;
-            border: 1.5px solid #dfd3c3;
+            border: 1px solid #e4d8c8;
             border-radius: 16px;
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .white-compact-box:focus-within {
-            border-color: #b91c3c;
-            background: #f7f2ea;
-            box-shadow: 0 0 0 3px rgba(185, 28, 60, 0.12);
+            border-color: #9f1239;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(159, 18, 57, 0.09);
         }
 
         .sheet-note-box {
             background: #fbf8f5;
-            border: 1.5px solid #dfd3c3;
+            border: 1px solid #e4d8c8;
             border-radius: 20px;
         }
 
@@ -118,7 +118,7 @@
 
         .story-ring {
             background: linear-gradient(135deg, #b91c3c 0%, #881337 100%);
-            padding: 2.5px;
+            padding: 2px;
             border-radius: 9999px;
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -128,7 +128,7 @@
             height: 34px;
             border-radius: 9999px;
             background: #f5efe6;
-            border: 1px solid #dfd3c3;
+            border: 1px solid #e4d8c8;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -219,21 +219,21 @@
         }
 
         @keyframes pulseUnlockGlow {
-            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(159, 18, 57, 0.24); }
-            55% { transform: scale(1.16); box-shadow: 0 0 0 10px rgba(159, 18, 57, 0); }
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(159, 18, 57, 0.22); }
+            55% { transform: scale(1.14); box-shadow: 0 0 0 8px rgba(159, 18, 57, 0); }
             100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(159, 18, 57, 0); }
         }
         .pulse-unlocking-heart {
-            animation: pulseUnlockGlow 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: pulseUnlockGlow 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
             border-radius: 9999px;
         }
 
         @keyframes softRevealFade {
-            0% { opacity: 0.25; transform: translateY(3px); }
+            0% { opacity: 0.3; transform: translateY(2px); }
             100% { opacity: 1; transform: translateY(0); }
         }
         .pulse-soft-reveal {
-            animation: softRevealFade 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: softRevealFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         .heart-tooltip-host {
@@ -282,13 +282,13 @@
             background: #fbf8f5;
             border: 1px solid #e6dccd;
             border-radius: 22px;
-            box-shadow: 0 2px 10px -6px rgba(15, 23, 42, 0.06);
+            box-shadow: 0 2px 10px -6px rgba(15, 23, 42, 0.05);
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .pulse-item-card:hover {
             border-color: #d6c8b6;
-            box-shadow: 0 6px 16px -8px rgba(159, 18, 57, 0.10);
+            box-shadow: 0 6px 16px -8px rgba(159, 18, 57, 0.09);
         }
 
         .pulse-item-card.is-locked-dim {
@@ -484,13 +484,13 @@
     <main class="w-full max-w-md mx-auto px-3.5 sm:px-4 py-3.5 flex-grow">
 
         <div id="viewHome" class="space-y-3.5">
-            <div id="miniIdentityCard" onclick="switchMainView('profile')" class="glass-card px-4 py-3 flex items-center justify-between cursor-pointer hover:border-[#b91c3c] transition active:scale-[0.99]">
-                <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#fbf8f5] border border-[#dfd3c3] px-3 py-1 rounded-full tabular-nums" id="miniHeartsBadge">
+            <div id="miniIdentityCard" onclick="switchMainView('profile')" class="glass-card px-4 py-3 flex items-center justify-between cursor-pointer hover:border-[#d6c8b6] transition active:scale-[0.99]">
+                <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#fbf8f5] border border-[#e6dccd] px-3 py-1 rounded-full tabular-nums" id="miniHeartsBadge">
                     <svg class="w-3.5 h-3.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                     <span>0</span>
                 </span>
                 <div class="flex items-center gap-2 min-w-0">
-                    <span id="homeSoulmateChip" class="hidden inline-flex items-center gap-1 text-[10px] font-black text-[#9f1239] bg-[#fbf8f5] border border-[#dfd3c3] px-2 py-0.5 rounded-full shrink-0"></span>
+                    <span id="homeSoulmateChip" class="hidden inline-flex items-center gap-1 text-[10px] font-black text-[#9f1239] bg-[#fbf8f5] border border-[#e6dccd] px-2 py-0.5 rounded-full shrink-0"></span>
                     <span id="miniHandleDisplay" class="unified-field-text uppercase truncate">فعّل رمزك</span>
                     <span id="miniActivatePill" class="hidden text-[10px] font-extrabold text-white bg-[#9f1239] px-2.5 py-0.5 rounded-full shrink-0">للبدء</span>
                     <div id="miniUserAvatar" class="pulse-avatar-circle text-[#9f1239]">
@@ -501,9 +501,9 @@
                 </div>
             </div>
 
-            <section id="friendProfileCard" class="hidden glass-card p-4 sm:p-5 relative overflow-hidden space-y-3 border-2 border-[#b91c3c]">
+            <section id="friendProfileCard" class="hidden glass-card p-4 sm:p-5 relative overflow-hidden space-y-3 border border-[#9f1239]/55">
                 <div class="flex items-center justify-between">
-                    <button type="button" onclick="closeFriendProfile()" class="grid size-7 place-items-center text-slate-600 hover:text-slate-900 bg-[#fbf8f5] rounded-full border border-[#dfd3c3] transition active:scale-95">
+                    <button type="button" onclick="closeFriendProfile()" class="grid size-7 place-items-center text-slate-600 hover:text-slate-900 bg-[#fbf8f5] rounded-full border border-[#e4d8c8] transition active:scale-95">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                         </svg>
@@ -514,8 +514,8 @@
                     </span>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 bg-[#fbf8f5] rounded-2xl px-3.5 py-3 border border-[#dfd3c3]">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#dfd3c3] px-3 py-1.5 rounded-full shrink-0 tabular-nums" id="friendHeartsReceivedBadge">
+                <div class="flex items-center justify-between gap-2 bg-[#fbf8f5] rounded-2xl px-3.5 py-3 border border-[#e6dccd]">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#e4d8c8] px-3 py-1.5 rounded-full shrink-0 tabular-nums" id="friendHeartsReceivedBadge">
                         <svg class="w-3.5 h-3.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                         <span>0</span>
                     </span>
@@ -539,12 +539,12 @@
             <section class="glass-card p-5 sm:p-6 space-y-3 relative">
                 <div class="absolute top-4 right-4 z-10 flex items-center gap-1.5">
                     <button type="button" id="anonymousToggleBtn" onclick="toggleAnonymousMode()" title="التصفح الخفي"
-                            class="grid size-8 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 border border-[#dfd3c3] hover:border-[#b91c3c] transition-all active:scale-90 shrink-0">
+                            class="grid size-8 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 border border-[#e4d8c8] hover:border-[#9f1239]/50 transition-all active:scale-90 shrink-0">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 11h18"/><path d="M5 11l2-6c.3-.9 1.1-1.5 2-1.5h6c.9 0 1.7.6 2 1.5l2 6"/><circle cx="7.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M10 16.5h4"/>
                         </svg>
                     </button>
-                    <div id="anonMiniPill" class="hidden mini-pill-pop px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#dfd3c3] shadow-2xs">
+                    <div id="anonMiniPill" class="hidden mini-pill-pop px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] shadow-2xs">
                         <span id="anonMiniPillText" class="text-[10px] font-bold text-[#9f1239] leading-none">تفعيل وضع التخفي</span>
                     </div>
                 </div>
@@ -554,7 +554,7 @@
                         <button type="button" id="mainHeartOrb"
                                 onpointerdown="startHeartCharge(event)"
                                 oncontextmenu="return false;"
-                                class="heart-send-btn relative inline-flex items-center justify-center w-28 h-28 rounded-full bg-[#fbf8f5] border border-[#dfd3c3] shadow-md cursor-pointer select-none transition-all duration-150">
+                                class="heart-send-btn relative inline-flex items-center justify-center w-28 h-28 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] shadow-md cursor-pointer select-none transition-all duration-150">
                             <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100">
                                 <defs>
                                     <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -605,8 +605,8 @@
             <section class="glass-card p-5 sm:p-6 space-y-3.5">
                 <div class="flex items-center justify-between px-1">
                     <div class="flex items-center gap-1.5">
-                        <button type="button" id="friendsSortToggleBtn" onclick="toggleFriendsSortMode()" class="px-2.5 py-1 rounded-full bg-[#fbf8f5] hover:bg-[#efe7dc] text-[10px] font-bold text-stone-600 border border-[#dfd3c3] transition active:scale-95">الترتيب: الأحدث</button>
-                        <span id="targetStreakIndicator" class="hidden inline-flex items-center gap-1 text-[10px] font-black text-[#9f1239] bg-[#fbf8f5] border border-[#dfd3c3] px-2.5 py-0.5 rounded-full tabular-nums">
+                        <button type="button" id="friendsSortToggleBtn" onclick="toggleFriendsSortMode()" class="px-2.5 py-1 rounded-full bg-[#fbf8f5] hover:bg-[#efe7dc] text-[10px] font-bold text-stone-600 border border-[#e4d8c8] transition active:scale-95">الترتيب: الأحدث</button>
+                        <span id="targetStreakIndicator" class="hidden inline-flex items-center gap-1 text-[10px] font-black text-[#9f1239] bg-[#fbf8f5] border border-[#e4d8c8] px-2.5 py-0.5 rounded-full tabular-nums">
                             <svg class="w-2.5 h-2.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             <span>0</span>
                         </span>
@@ -614,31 +614,31 @@
                     <h2 class="text-sm font-black text-slate-900 flex items-center gap-1.5"><span>المقربون</span><span class="inline-block size-1.5 rounded-full bg-[#9f1239]"></span></h2>
                 </div>
 
-                <div id="soulmateLinkBox" class="rounded-2xl bg-[#fbf8f5] border border-[#dfd3c3] p-3 space-y-2.5">
+                <div id="soulmateLinkBox" class="rounded-2xl bg-[#fbf8f5] border border-[#e6dccd] p-3 space-y-2.5">
                     <div id="activeSoulmateBanner" class="hidden flex items-center justify-between gap-2">
-                        <button type="button" onclick="unlinkSoulmate()" class="px-2.5 py-1 rounded-full bg-[#f5efe6] hover:bg-[#e5dacb] text-[10px] font-bold text-[#9f1239] border border-[#dfd3c3] transition active:scale-95 shrink-0">فك الارتباط</button>
+                        <button type="button" onclick="unlinkSoulmate()" class="px-2.5 py-1 rounded-full bg-[#f5efe6] hover:bg-[#e5dacb] text-[10px] font-bold text-[#9f1239] border border-[#e4d8c8] transition active:scale-95 shrink-0">فك الارتباط</button>
                         <div class="flex items-center gap-1.5 min-w-0"><span id="activeSoulmateText" class="text-[11px] font-black text-slate-900 truncate"></span><span class="text-xs font-black text-[#9f1239] shrink-0">∞</span></div>
                     </div>
                     <div id="requestSoulmateRow" class="flex items-center gap-1.5">
-                        <button type="button" onclick="sendSoulmateRequest()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#dfd3c3] text-[10.5px] font-bold transition active:scale-95 shrink-0 inline-flex items-center gap-1"><span>طلب ارتباط</span><span class="font-black">∞</span></button>
+                        <button type="button" onclick="sendSoulmateRequest()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95 shrink-0 inline-flex items-center gap-1"><span>طلب ارتباط</span><span class="font-black">∞</span></button>
                         <input type="text" id="soulmateTargetInput" placeholder="رمز الشريك للارتباط (∞)" autocapitalize="characters" autocomplete="off" class="w-full bg-[#f5efe6] border border-[#e7ddd0] rounded-xl px-2.5 py-1.5 text-right unified-field-text tracking-wider outline-none uppercase">
                     </div>
                     <div id="outgoingSoulmatePending" class="hidden text-[10px] font-bold text-stone-500 text-right"></div>
                     <div id="incomingSoulmateRequestsList" class="space-y-1.5"></div>
                 </div>
 
-                <div id="streakReminderBanner" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#dfd3c3] px-3 py-2 text-[10px] font-bold text-[#9f1239] flex items-center justify-between">
+                <div id="streakReminderBanner" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#e6dccd] px-3 py-2 text-[10px] font-bold text-[#9f1239] flex items-center justify-between">
                     <span id="streakReminderText">ستريك الارتباط (∞) بانتظار نبضة اليوم</span><span class="size-2 rounded-full bg-[#9f1239]"></span>
                 </div>
 
-                <div class="white-compact-box flex items-center gap-1.5 px-2 py-1.5 shadow-2xs">
-                    <button type="button" onclick="confirmAddRecipient()" title="إضافة" class="size-7 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#dfd3c3] flex items-center justify-center shrink-0 transition-all active:scale-90">
+                <div class="white-compact-box flex items-center gap-1.5 px-2 py-1.5">
+                    <button type="button" onclick="confirmAddRecipient()" title="إضافة" class="size-7 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#e4d8c8] flex items-center justify-center shrink-0 transition-all active:scale-90">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     </button>
                     <input type="text" id="targetIdInput" placeholder="أضف رمز صديق" autocapitalize="characters" autocomplete="off" oninput="onTargetInputChange(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); confirmAddRecipient();}" class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase pr-1">
                 </div>
 
-                <div class="white-compact-box bg-[#ffffff] flex items-center gap-1.5 px-2.5 py-1 shadow-2xs">
+                <div class="white-compact-box bg-[#ffffff] flex items-center gap-1.5 px-2.5 py-1">
                     <svg class="w-3.5 h-3.5 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     <input type="text" id="friendsFilterInput" placeholder="تصفية الأصدقاء بالرمز" autocapitalize="characters" autocomplete="off" oninput="renderFriendsManagePage()" class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase">
                 </div>
@@ -652,8 +652,8 @@
         <div id="viewSearch" class="hidden space-y-4">
             <section class="glass-card p-5 sm:p-6 space-y-4">
                 <form onsubmit="executeFriendSearch(event)" class="space-y-2.5">
-                    <div class="white-compact-box flex items-center gap-1.5 px-2 py-1.5 shadow-2xs">
-                        <button type="submit" class="size-7 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#dfd3c3] flex items-center justify-center shrink-0 transition-all active:scale-90">
+                    <div class="white-compact-box flex items-center gap-1.5 px-2 py-1.5">
+                        <button type="submit" class="size-7 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#e4d8c8] flex items-center justify-center shrink-0 transition-all active:scale-90">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         </button>
                         <input type="text" id="searchFriendInput" required placeholder="ابحث برمز الصديق" autocapitalize="characters" autocomplete="off" oninput="handleLiveSearchInput(this.value)" class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase pr-1">
@@ -665,95 +665,95 @@
                     <div id="recentSearchesList" class="flex flex-wrap gap-1.5"></div>
                 </div>
 
-                <div id="searchResultBox" class="hidden pt-2 border-t border-[#dfd3c3] space-y-3">
-                    <div class="bg-[#fbf8f5] rounded-3xl p-5 border border-[#dfd3c3] text-center space-y-3 shadow-xs">
+                <div id="searchResultBox" class="hidden pt-2 border-t border-[#e6dccd] space-y-3">
+                    <div class="bg-[#fbf8f5] rounded-3xl p-5 border border-[#e6dccd] text-center space-y-3 shadow-2xs">
                         <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-[#881337] to-[#be123c] text-white font-mono text-xl font-black flex items-center justify-center mx-auto shadow-md overflow-hidden" id="searchResultAvatar">?</div>
                         <div id="searchResultHandle" class="font-mono text-2xl font-black tracking-[0.25em] text-slate-900 uppercase break-all">---</div>
                         <div id="searchResultLinkBadge" class="hidden text-xs font-black text-[#9f1239]"></div>
                         <div class="flex flex-wrap items-center justify-center gap-2">
-                            <span id="searchResultHearts" class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#dfd3c3] px-3.5 py-1.5 rounded-full tabular-nums">0</span>
-                            <span id="searchResultStreak" class="hidden inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-[#f5efe6] border border-[#dfd3c3] px-3 py-1.5 rounded-full tabular-nums">0</span>
+                            <span id="searchResultHearts" class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#e4d8c8] px-3.5 py-1.5 rounded-full tabular-nums">0</span>
+                            <span id="searchResultStreak" class="hidden inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-[#f5efe6] border border-[#e4d8c8] px-3 py-1.5 rounded-full tabular-nums">0</span>
                         </div>
                         <div class="pt-2 flex gap-2">
                             <button type="button" id="searchSendPulseBtn" class="flex-1 bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-3 rounded-2xl text-xs shadow-md transition active:scale-95 inline-flex items-center justify-center gap-1.5">
                                 <svg class="w-4 h-4 fill-white" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                                 <span>إرسال</span>
                             </button>
-                            <button type="button" id="searchCopyLinkBtn" class="p-3 bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-700 hover:text-[#9f1239] rounded-2xl border border-[#dfd3c3] transition active:scale-95 shrink-0">
+                            <button type="button" id="searchCopyLinkBtn" class="p-3 bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-700 hover:text-[#9f1239] rounded-2xl border border-[#e4d8c8] transition active:scale-95 shrink-0">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                             </button>
                         </div>
                     </div>
                 </div>
-                <p id="searchErrorMsg" class="hidden text-center text-xs font-bold text-[#9f1239] bg-[#fbf8f5] border border-[#dfd3c3] py-3 rounded-2xl px-3"></p>
+                <p id="searchErrorMsg" class="hidden text-center text-xs font-bold text-[#9f1239] bg-[#fbf8f5] border border-[#e6dccd] py-3 rounded-2xl px-3"></p>
             </section>
         </div>
 
         <div id="viewProfile" class="hidden space-y-4">
             <section class="glass-card p-5 sm:p-6 relative overflow-hidden space-y-4">
-                <div class="bg-[#fbf8f5] rounded-3xl p-5 border border-[#dfd3c3] shadow-xs text-center space-y-3.5">
+                <div class="bg-[#fbf8f5] rounded-3xl p-5 border border-[#e6dccd] shadow-2xs text-center space-y-3.5">
                     <div class="relative inline-flex flex-col items-center justify-center mx-auto">
                         <div class="story-ring w-18 h-18 inline-block shadow-md">
                             <div id="profileAvatarPreview" class="w-16 h-16 rounded-full bg-[#f5efe6] flex items-center justify-center text-[#9f1239] overflow-hidden">
                                 <svg class="w-8 h-8 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             </div>
                         </div>
-                        <button type="button" onclick="document.getElementById('profileAvatarInput').click()" title="تغيير الصورة الشخصية" class="mt-2 px-3 py-1 rounded-full bg-[#f5efe6] hover:bg-[#e5dacb] text-[10px] font-bold text-slate-700 border border-[#dfd3c3] transition active:scale-95 inline-flex items-center gap-1">
+                        <button type="button" onclick="document.getElementById('profileAvatarInput').click()" title="تغيير الصورة الشخصية" class="mt-2 px-3 py-1 rounded-full bg-[#f5efe6] hover:bg-[#e5dacb] text-[10px] font-bold text-slate-700 border border-[#e4d8c8] transition active:scale-95 inline-flex items-center gap-1">
                             <svg class="w-3 h-3 text-[#9f1239]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                             <span>صورة شخصية</span>
                         </button>
                         <input type="file" id="profileAvatarInput" accept="image/*" class="hidden" onchange="handleAvatarFileChange(event)">
                     </div>
 
-                    <div id="profileSoulmateBadge" class="hidden inline-flex items-center gap-1 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#dfd3c3] px-3.5 py-1 rounded-full mx-auto"></div>
+                    <div id="profileSoulmateBadge" class="hidden inline-flex items-center gap-1 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#e4d8c8] px-3.5 py-1 rounded-full mx-auto"></div>
 
-                    <div class="white-compact-box bg-[#f5efe6] flex items-center justify-center gap-1.5 px-2 py-1.5 shadow-2xs">
-                        <button type="button" id="copyBtn" onclick="copyMyLink()" class="size-7 rounded-xl bg-[#fbf8f5] hover:bg-[#e5dacb] text-[#9f1239] border border-[#dfd3c3] flex items-center justify-center shrink-0 transition-all active:scale-90">
+                    <div class="white-compact-box bg-[#f5efe6] flex items-center justify-center gap-1.5 px-2 py-1.5">
+                        <button type="button" id="copyBtn" onclick="copyMyLink()" class="size-7 rounded-xl bg-[#fbf8f5] hover:bg-[#e5dacb] text-[#9f1239] border border-[#e4d8c8] flex items-center justify-center shrink-0 transition-all active:scale-90">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                         </button>
                         <input type="text" id="usernameInput" autocapitalize="characters" autocomplete="off" class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase pr-1" placeholder="اكتب رمزك الخاص">
                     </div>
 
                     <div id="profileCounterWrapper" class="flex items-center justify-center pt-1">
-                        <span class="inline-flex items-center gap-1.5 text-sm font-black text-[#9f1239] bg-[#f5efe6] border border-[#dfd3c3] px-4 py-1.5 rounded-full tabular-nums" id="totalHeartsReceivedBadge">
+                        <span class="inline-flex items-center gap-1.5 text-sm font-black text-[#9f1239] bg-[#f5efe6] border border-[#e4d8c8] px-4 py-1.5 rounded-full tabular-nums" id="totalHeartsReceivedBadge">
                             <svg class="w-4 h-4 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             <span>0</span>
                         </span>
                     </div>
                 </div>
 
-                <div id="iosInstallHintBox" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#dfd3c3] p-3 text-right space-y-1">
+                <div id="iosInstallHintBox" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#e6dccd] p-3 text-right space-y-1">
                     <p class="text-[11px] font-bold text-[#9f1239]">تثبيت Feely على شاشة الآيفون</p>
                     <p class="text-[10px] text-stone-600 leading-relaxed">افتح الرابط في Safari، اضغط زر المشاركة في الأسفل، ثم اختر «إضافة إلى الشاشة الرئيسية» لتصلك النبضات كالتطبيقات.</p>
                 </div>
 
-                <div class="bg-[#fbf8f5] rounded-2xl p-3.5 border border-[#dfd3c3] space-y-3">
+                <div class="bg-[#fbf8f5] rounded-2xl p-3.5 border border-[#e6dccd] space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="text-right"><p class="text-[11px] font-bold text-slate-800">إظهار عدّاد القلوب المستلمة</p><p class="text-[9.5px] text-stone-500">عرض إجمالي القلوب في ملفك وعند البحث</p></div>
                         <button type="button" id="toggleCounterVisibilityBtn" onclick="toggleCounterVisibilitySetting()" class="w-11 h-6 rounded-full bg-[#9f1239] p-0.5 transition-colors flex items-center shrink-0"><span id="toggleCounterKnob" class="size-5 rounded-full bg-white shadow-xs transition-transform translate-x-0"></span></button>
                     </div>
-                    <div class="border-t border-[#e7ddd0]"></div>
+                    <div class="border-t border-[#ece3d6]"></div>
                     <div class="flex items-center justify-between gap-2">
                         <div class="text-right"><p class="text-[11px] font-bold text-slate-800">إظهار علامة الارتباط (∞)</p><p class="text-[9.5px] text-stone-500">إظهار الارتباط للزوار وعند البحث عن رمزك</p></div>
                         <button type="button" id="toggleLinkBadgeBtn" onclick="toggleLinkBadgeVisibilitySetting()" class="w-11 h-6 rounded-full bg-[#9f1239] p-0.5 transition-colors flex items-center shrink-0"><span id="toggleLinkBadgeKnob" class="size-5 rounded-full bg-white shadow-xs transition-transform translate-x-0"></span></button>
                     </div>
-                    <div class="border-t border-[#e7ddd0]"></div>
+                    <div class="border-t border-[#ece3d6]"></div>
                     <div class="flex items-center justify-between gap-2">
                         <div class="text-right"><p class="text-[11px] font-bold text-slate-800">استقبال نبضات من مجهول</p><p class="text-[9.5px] text-stone-500">المجهول يرسل نبضة إعجاب مكتملة (100%) فقط</p></div>
                         <button type="button" id="toggleAllowAnonBtn" onclick="toggleAllowAnonymousSetting()" class="w-11 h-6 rounded-full bg-[#9f1239] p-0.5 transition-colors flex items-center shrink-0"><span id="toggleAllowAnonKnob" class="size-5 rounded-full bg-white shadow-xs transition-transform translate-x-0"></span></button>
                     </div>
                 </div>
 
-                <div class="bg-[#fbf8f5] rounded-2xl p-3.5 border border-[#dfd3c3] space-y-3">
+                <div class="bg-[#fbf8f5] rounded-2xl p-3.5 border border-[#e6dccd] space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <button type="button" id="soundToggleBtn" onclick="toggleSoundEffect()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-800 border border-[#dfd3c3] text-[10.5px] font-bold transition active:scale-95 inline-flex items-center gap-1.5 shrink-0"><span id="soundIcon" class="flex items-center justify-center"></span><span id="soundLabelText">مفعّل</span></button>
+                        <button type="button" id="soundToggleBtn" onclick="toggleSoundEffect()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-800 border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95 inline-flex items-center gap-1.5 shrink-0"><span id="soundIcon" class="flex items-center justify-center"></span><span id="soundLabelText">مفعّل</span></button>
                         <div class="text-right"><p class="text-[11px] font-bold text-slate-800">صوت النبض للمستقبل</p><p class="text-[9.5px] text-stone-500">تشغيل صوت النبض لحظة وصول نبضة جديدة</p></div>
                     </div>
-                    <div class="border-t border-[#e7ddd0]"></div>
+                    <div class="border-t border-[#ece3d6]"></div>
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button id="openAuthModalBtn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-[#9f1239] border border-[#dfd3c3] text-[10.5px] font-bold transition active:scale-95">حفظ الحساب</button>
-                            <button id="logoutBtn" onclick="logout()" class="hidden px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-700 border border-[#dfd3c3] text-[10.5px] font-bold transition active:scale-95">خروج</button>
+                            <button id="openAuthModalBtn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-[#9f1239] border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95">حفظ الحساب</button>
+                            <button id="logoutBtn" onclick="logout()" class="hidden px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-700 border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95">خروج</button>
                         </div>
                         <div class="text-right"><p class="text-[11px] font-bold text-slate-800">حماية الحساب والرمز</p><p class="text-[9.5px] text-stone-500">ربط رمزك بحساب Google أو البريد الإلكتروني</p></div>
                     </div>
@@ -789,26 +789,26 @@
         </div>
     </nav>
 
-    <div id="sendPulseSheetModal" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="sheet-pop-in bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 space-y-3 border border-[#dfd3c3] shadow-2xl relative text-right">
+    <div id="sendPulseSheetModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="sheet-pop-in bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 space-y-3 border border-[#e6dccd] shadow-2xl relative text-right">
             <div class="flex items-center justify-between gap-2">
-                <button type="button" onclick="closeSendPulseSheet()" class="grid size-7 place-items-center rounded-full text-slate-600 hover:text-slate-900 bg-[#fbf8f5] border border-[#dfd3c3] transition active:scale-90 shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-                <span id="sheetSenderIdentityBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#dfd3c3] text-[10px] font-bold text-stone-600 truncate"></span>
+                <button type="button" onclick="closeSendPulseSheet()" class="grid size-7 place-items-center rounded-full text-slate-600 hover:text-slate-900 bg-[#fbf8f5] border border-[#e4d8c8] transition active:scale-90 shrink-0"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                <span id="sheetSenderIdentityBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] text-[10px] font-bold text-stone-600 truncate"></span>
                 <div class="flex items-center gap-1.5 shrink-0"><span id="sheetNotePercentLabel" class="text-xs font-black text-[#9f1239] tabular-nums">0%</span><div id="sheetPulseScoreHeart"></div></div>
             </div>
             <div class="pulse-item-card p-2.5 space-y-1.5"><p class="text-[10.5px] font-bold text-stone-600 px-0.5">اختر صديق:</p><div id="sheetFriendsContainer" class="smooth-scroll-list flex gap-2.5 overflow-x-auto pb-1 pt-0.5 px-0.5 hide-scrollbar"></div></div>
             <div id="sheetMoodSelector" class="grid grid-cols-4 gap-1.5">
                 <button type="button" data-mood="" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition">عادي</button>
-                <button type="button" data-mood="شوق" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#dfd3c3] transition">شوق</button>
-                <button type="button" data-mood="عتاب" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#dfd3c3] transition">عتاب</button>
-                <button type="button" data-mood="ضيق" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#dfd3c3] transition">ضيق</button>
+                <button type="button" data-mood="شوق" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#e4d8c8] transition">شوق</button>
+                <button type="button" data-mood="عتاب" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#e4d8c8] transition">عتاب</button>
+                <button type="button" data-mood="ضيق" onclick="selectSheetMood(this)" class="py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#e4d8c8] transition">ضيق</button>
             </div>
             <div class="relative space-y-2">
-                <div class="sheet-note-box flex items-end gap-1.5 px-2 py-1.5 shadow-2xs">
-                    <button type="button" id="sheetEmojiToggleBtn" onclick="toggleSheetEmojiPicker()" class="size-7 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-[#9f1239] border border-[#dfd3c3] flex items-center justify-center shrink-0 transition-all active:scale-90"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>
+                <div class="sheet-note-box flex items-end gap-1.5 px-2 py-1.5">
+                    <button type="button" id="sheetEmojiToggleBtn" onclick="toggleSheetEmojiPicker()" class="size-7 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-[#9f1239] border border-[#e4d8c8] flex items-center justify-center shrink-0 transition-all active:scale-90"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>
                     <textarea id="loveNote" rows="1" maxlength="140" placeholder="أضف رسالة قصيرة" oninput="autoGrowLoveNote(this)" class="w-full bg-transparent text-right unified-field-text outline-none pr-1 py-1 resize-none overflow-hidden leading-snug max-h-24"></textarea>
                 </div>
-                <div id="sheetEmojiPickerPopover" class="hidden p-2 rounded-2xl bg-[#fbf8f5] border border-[#dfd3c3] shadow-lg grid grid-cols-6 gap-1 text-center">
+                <div id="sheetEmojiPickerPopover" class="hidden p-2 rounded-2xl bg-[#fbf8f5] border border-[#e4d8c8] shadow-lg grid grid-cols-6 gap-1 text-center">
                     <button type="button" onclick="insertEmojiToNote('🫶🏻')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">🫶🏻</button><button type="button" onclick="insertEmojiToNote('🥹')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">🥹</button><button type="button" onclick="insertEmojiToNote('🫂')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">🫂</button><button type="button" onclick="insertEmojiToNote('💓')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">💓</button><button type="button" onclick="insertEmojiToNote('🫠')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">🫠</button><button type="button" onclick="insertEmojiToNote('💌')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">💌</button>
                     <button type="button" onclick="insertEmojiToNote('🌷')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">🌷</button><button type="button" onclick="insertEmojiToNote('🦋')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">🦋</button><button type="button" onclick="insertEmojiToNote('✨')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">✨</button><button type="button" onclick="insertEmojiToNote('🔥')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">🔥</button><button type="button" onclick="insertEmojiToNote('🤍')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">🤍</button><button type="button" onclick="insertEmojiToNote('💫')" class="text-lg hover:bg-[#f5efe6] rounded-xl py-1">💫</button>
                 </div>
@@ -823,11 +823,11 @@
 
     <footer class="mt-2 text-center text-[11px] text-stone-500 py-2">Feely © 2026</footer>
 
-    <div id="authModal" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 sm:p-6 space-y-4 border border-[#dfd3c3] shadow-2xl relative text-right">
+    <div id="authModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 sm:p-6 space-y-4 border border-[#e6dccd] shadow-2xl relative text-right">
             <button onclick="closeAuthModal()" class="absolute top-4 left-4 p-1.5 rounded-full text-slate-600 hover:text-slate-900 hover:bg-[#fbf8f5] transition"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-            <div class="text-center space-y-1"><div class="w-11 h-11 rounded-2xl bg-[#fbf8f5] text-[#9f1239] flex items-center justify-center mx-auto mb-1 border border-[#dfd3c3]"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div><h3 class="text-sm font-black text-slate-900">حفظ الحساب</h3></div>
-            <button onclick="loginWithGoogle()" class="w-full bg-[#fbf8f5] hover:bg-[#e5dacb] border border-[#dfd3c3] text-slate-800 font-bold py-3 rounded-2xl text-xs transition flex items-center justify-center gap-2 shadow-2xs active:scale-98"><span>Google</span></button>
+            <div class="text-center space-y-1"><div class="w-11 h-11 rounded-2xl bg-[#fbf8f5] text-[#9f1239] flex items-center justify-center mx-auto mb-1 border border-[#e4d8c8]"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div><h3 class="text-sm font-black text-slate-900">حفظ الحساب</h3></div>
+            <button onclick="loginWithGoogle()" class="w-full bg-[#fbf8f5] hover:bg-[#e5dacb] border border-[#e4d8c8] text-slate-800 font-bold py-3 rounded-2xl text-xs transition flex items-center justify-center gap-2 shadow-2xs active:scale-98"><span>Google</span></button>
             <form onsubmit="handleSmartEmailAuth(event)" class="space-y-2.5">
                 <input type="email" id="authEmail" required placeholder="البريد الإلكتروني" class="soft-input w-full px-3.5 py-2.5 outline-none text-right">
                 <input type="password" id="authPassword" required minlength="6" placeholder="كلمة المرور" class="soft-input w-full px-3.5 py-2.5 outline-none text-right">
@@ -939,8 +939,8 @@
                 reqList.innerHTML = '';
                 if (!linkedPartnerHandle && incomingLinkRequests.length > 0) {
                     incomingLinkRequests.forEach(reqHandle => {
-                        const row = document.createElement('div'); row.className = 'flex items-center justify-between gap-2 bg-[#f5efe6] border border-[#dfd3c3] rounded-xl px-2.5 py-2';
-                        row.innerHTML = `<div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="acceptSoulmateRequest('${reqHandle}')" class="px-2.5 py-1 rounded-lg bg-[#9f1239] text-white text-[10px] font-bold transition active:scale-95">قبول</button><button type="button" onclick="declineSoulmateRequest('${reqHandle}')" class="px-2.5 py-1 rounded-lg bg-[#fbf8f5] text-stone-600 border border-[#dfd3c3] text-[10px] font-bold transition active:scale-95">رفض</button></div><span class="font-mono text-[11px] font-black text-slate-800 uppercase truncate">∞ ${reqHandle}</span>`;
+                        const row = document.createElement('div'); row.className = 'flex items-center justify-between gap-2 bg-[#f5efe6] border border-[#e4d8c8] rounded-xl px-2.5 py-2';
+                        row.innerHTML = `<div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="acceptSoulmateRequest('${reqHandle}')" class="px-2.5 py-1 rounded-lg bg-[#9f1239] text-white text-[10px] font-bold transition active:scale-95">قبول</button><button type="button" onclick="declineSoulmateRequest('${reqHandle}')" class="px-2.5 py-1 rounded-lg bg-[#fbf8f5] text-stone-600 border border-[#e4d8c8] text-[10px] font-bold transition active:scale-95">رفض</button></div><span class="font-mono text-[11px] font-black text-slate-800 uppercase truncate">∞ ${reqHandle}</span>`;
                         reqList.appendChild(row);
                     });
                 }
@@ -1181,19 +1181,19 @@
             list.innerHTML = '';
             friends.forEach(handle => {
                 const linked = isLinkedWith(handle), isDefault = defaultTarget === handle, isPinned = favoriteFriends.includes(handle), streakVal = linked ? (activeStreaksCache[handle] || 0) : 0, needsToday = linked && streakVal > 0 && (streakDatesCache[handle] || '') !== todayStr, avatarUrl = getAvatarForHandle(handle);
-                const row = document.createElement('div'); row.className = `flex items-center justify-between gap-2.5 rounded-2xl p-3 border transition cursor-pointer active:scale-[0.99] ${linked || isDefault ? 'bg-[#fbf8f5] border-[#9f1239]' : 'bg-[#fbf8f5] border-[#dfd3c3] hover:border-[#b91c3c]'}`;
+                const row = document.createElement('div'); row.className = `flex items-center justify-between gap-2.5 rounded-2xl p-3 border transition cursor-pointer active:scale-[0.99] ${linked || isDefault ? 'bg-[#fbf8f5] border-[#9f1239]/55' : 'bg-[#fbf8f5] border-[#e6dccd] hover:border-[#d6c8b6]'}`;
                 row.onclick = () => setDefaultRecipient(handle);
-                row.innerHTML = `<div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="togglePinFriend(event, '${handle}')" title="تثبيت" class="grid size-7 place-items-center rounded-full border transition active:scale-90 ${isPinned ? 'bg-[#9f1239] text-white border-[#9f1239]' : 'bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border-[#dfd3c3]'}">${ICONS.pin}</button>${!linked ? `<button type="button" onclick="removeFriendFromManage(event, '${handle}')" title="حذف" class="grid size-7 place-items-center rounded-full bg-[#f5efe6] hover:bg-[#9f1239] text-slate-600 hover:text-white border border-[#dfd3c3] transition active:scale-90"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : ''}</div><div class="flex items-center gap-2.5 min-w-0"><div class="text-right min-w-0"><div class="flex items-center justify-end gap-1.5"><span class="font-mono text-xs font-black text-slate-900 uppercase truncate">${handle}</span>${linked ? `<span class="text-[11px] font-black text-[#9f1239]">∞</span>` : ''}${isDefault ? `<span class="size-2 rounded-full bg-[#9f1239]"></span>` : ''}${needsToday ? `<span class="size-1.5 rounded-full bg-[#be123c]"></span>` : ''}</div>${linked ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black text-[#9f1239] tabular-nums mt-0.5">${ICONS.heartSmall} <span>${streakVal}</span></span>` : ''}</div><div class="story-ring shrink-0"><div class="size-9 rounded-full bg-[#f5efe6] flex items-center justify-center font-mono text-xs font-black text-slate-900 overflow-hidden">${avatarUrl ? `<img src="${avatarUrl}" alt="${handle}" class="w-full h-full object-cover">` : handle.charAt(0)}</div></div></div>`;
+                row.innerHTML = `<div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="togglePinFriend(event, '${handle}')" title="تثبيت" class="grid size-7 place-items-center rounded-full border transition active:scale-90 ${isPinned ? 'bg-[#9f1239] text-white border-[#9f1239]' : 'bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border-[#e4d8c8]'}">${ICONS.pin}</button>${!linked ? `<button type="button" onclick="removeFriendFromManage(event, '${handle}')" title="حذف" class="grid size-7 place-items-center rounded-full bg-[#f5efe6] hover:bg-[#9f1239] text-slate-600 hover:text-white border border-[#e4d8c8] transition active:scale-90"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>` : ''}</div><div class="flex items-center gap-2.5 min-w-0"><div class="text-right min-w-0"><div class="flex items-center justify-end gap-1.5"><span class="font-mono text-xs font-black text-slate-900 uppercase truncate">${handle}</span>${linked ? `<span class="text-[11px] font-black text-[#9f1239]">∞</span>` : ''}${isDefault ? `<span class="size-2 rounded-full bg-[#9f1239]"></span>` : ''}${needsToday ? `<span class="size-1.5 rounded-full bg-[#be123c]"></span>` : ''}</div>${linked ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-black text-[#9f1239] tabular-nums mt-0.5">${ICONS.heartSmall} <span>${streakVal}</span></span>` : ''}</div><div class="story-ring shrink-0"><div class="size-9 rounded-full bg-[#f5efe6] flex items-center justify-center font-mono text-xs font-black text-slate-900 overflow-hidden">${avatarUrl ? `<img src="${avatarUrl}" alt="${handle}" class="w-full h-full object-cover">` : handle.charAt(0)}</div></div></div>`;
                 list.appendChild(row);
             });
         }
 
-        function selectSheetMood(btn) { selectedSheetMood = btn.dataset.mood || ''; document.querySelectorAll('#sheetMoodSelector button').forEach(el => { el.className = el === btn ? 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition' : 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#dfd3c3] transition'; }); }
+        function selectSheetMood(btn) { selectedSheetMood = btn.dataset.mood || ''; document.querySelectorAll('#sheetMoodSelector button').forEach(el => { el.className = el === btn ? 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition' : 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#e4d8c8] transition'; }); }
         function updateSheetSenderBadge() { const badge = document.getElementById('sheetSenderIdentityBadge'); if (!badge) return; if (isAnonymousMode || !userHandle) badge.innerHTML = `${ICONS.incognitoIcon} <span>إرسال كمجهول (100%)</span>`; else { const myAv = getAvatarForHandle(userHandle); badge.innerHTML = `${myAv ? `<img src="${myAv}" alt="${userHandle}" class="size-4 rounded-full object-cover shrink-0">` : `<span class="size-1.5 rounded-full bg-[#9f1239]"></span>`} <span class="font-mono uppercase">${userHandle}</span>`; } }
 
         function openSendPulseSheet(score) {
             const effectiveScore = (isAnonymousMode || !userHandle) ? 100 : score; pendingPulseScore = effectiveScore; selectedSheetMood = '';
-            document.querySelectorAll('#sheetMoodSelector button').forEach((el, i) => { el.className = i === 0 ? 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition' : 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#dfd3c3] transition'; });
+            document.querySelectorAll('#sheetMoodSelector button').forEach((el, i) => { el.className = i === 0 ? 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#9f1239] text-white border border-[#9f1239] transition' : 'py-1.5 rounded-xl text-[10.5px] font-bold bg-[#fbf8f5] text-stone-700 border border-[#e4d8c8] transition'; });
             updateSheetSenderBadge(); document.getElementById('sheetNotePercentLabel').textContent = `${effectiveScore}%`;
             document.getElementById('sheetPulseScoreHeart').innerHTML = buildAccurateHeartFill(effectiveScore, `sheet_${Date.now()}`, 'w-6 h-6');
             const noteInput = document.getElementById('loveNote'); if (noteInput) { noteInput.value = ''; noteInput.style.height = 'auto'; }
@@ -1212,7 +1212,7 @@
             ordered.forEach(handle => {
                 const isSelected = selectedRecipientsInSheet.includes(handle), linked = isLinkedWith(handle), streakVal = linked ? (activeStreaksCache[handle] || 0) : 0, avatarUrl = getAvatarForHandle(handle);
                 const btn = document.createElement('button'); btn.type = 'button'; btn.onclick = () => toggleSheetFriendSelection(handle); btn.className = "flex flex-col items-center gap-1 shrink-0 transition active:scale-90 group";
-                btn.innerHTML = `<div class="relative"><div class="size-9 rounded-full border-2 ${isSelected ? 'border-[#9f1239] bg-[#FBF8F5] text-[#9f1239]' : 'border-[#dfd3c3] bg-[#f5efe6] text-stone-700'} flex items-center justify-center font-mono text-xs font-black overflow-hidden">${avatarUrl ? `<img src="${avatarUrl}" alt="${handle}" class="w-full h-full object-cover">` : handle.charAt(0)}</div>${linked ? `<span class="streak-pill absolute -bottom-1 left-1/2 -translate-x-1/2 bg-[#f5efe6] border border-[#dfd3c3] text-[#9f1239] text-[8.5px] font-black px-1 rounded-full inline-flex items-center gap-0.5 tabular-nums">${ICONS.heartSmall} <span>${streakVal}</span></span>` : ''}</div><span class="font-mono text-[9.5px] ${isSelected ? 'font-black text-[#9f1239]' : 'font-bold text-stone-600'} uppercase max-w-[54px] truncate mt-0.5">${linked ? '∞ ' : ''}${handle}</span>`;
+                btn.innerHTML = `<div class="relative"><div class="size-9 rounded-full border ${isSelected ? 'border-[#9f1239] bg-[#FBF8F5] text-[#9f1239]' : 'border-[#e4d8c8] bg-[#f5efe6] text-stone-700'} flex items-center justify-center font-mono text-xs font-black overflow-hidden">${avatarUrl ? `<img src="${avatarUrl}" alt="${handle}" class="w-full h-full object-cover">` : handle.charAt(0)}</div>${linked ? `<span class="streak-pill absolute -bottom-1 left-1/2 -translate-x-1/2 bg-[#f5efe6] border border-[#e4d8c8] text-[#9f1239] text-[8.5px] font-black px-1 rounded-full inline-flex items-center gap-0.5 tabular-nums">${ICONS.heartSmall} <span>${streakVal}</span></span>` : ''}</div><span class="font-mono text-[9.5px] ${isSelected ? 'font-black text-[#9f1239]' : 'font-bold text-stone-600'} uppercase max-w-[54px] truncate mt-0.5">${linked ? '∞ ' : ''}${handle}</span>`;
                 container.appendChild(btn);
             });
         }
@@ -1229,7 +1229,7 @@
 
         function applyDisguiseHeartAppearance() {
             const btn = document.getElementById('anonymousToggleBtn'), heartPath = document.getElementById('dynamicHeartMainPath');
-            btn.className = isAnonymousMode ? "grid size-8 place-items-center rounded-full bg-slate-900 text-white border border-slate-800 shadow-xs transition-all active:scale-90 shrink-0" : "grid size-8 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 border border-[#dfd3c3] hover:border-[#b91c3c] transition-all active:scale-90 shrink-0";
+            btn.className = isAnonymousMode ? "grid size-8 place-items-center rounded-full bg-slate-900 text-white border border-slate-800 shadow-xs transition-all active:scale-90 shrink-0" : "grid size-8 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 border border-[#e4d8c8] hover:border-[#9f1239]/50 transition-all active:scale-90 shrink-0";
             if (heartPath) { heartPath.setAttribute('stroke', isAnonymousMode ? '#0f172a' : 'none'); heartPath.setAttribute('stroke-width', isAnonymousMode ? '1.35' : '0'); }
             updateSheetSenderBadge();
         }
@@ -1238,7 +1238,7 @@
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toastContainer'); if (!container) return;
-            const toast = document.createElement('div'); toast.className = `toast-enter w-full flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#f5efe6]/95 backdrop-blur-md shadow-xl border ${type === 'error' ? 'border-[#9f1239]' : 'border-[#dfd3c3]'} text-xs font-bold text-slate-800 mb-2`;
+            const toast = document.createElement('div'); toast.className = `toast-enter w-full flex items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-[#f5efe6]/95 backdrop-blur-md shadow-xl border ${type === 'error' ? 'border-[#9f1239]' : 'border-[#e4d8c8]'} text-xs font-bold text-slate-800 mb-2`;
             toast.innerHTML = `${type === 'error' ? '<span class="size-6 rounded-full bg-[#9f1239] text-white font-black flex items-center justify-center shrink-0">!</span>' : `<span class="size-6 rounded-full bg-gradient-to-tr from-[#881337] to-[#be123c] text-white flex items-center justify-center shrink-0">${ICONS.check}</span>`}<span class="flex-1 text-center">${message}</span><span class="size-6 shrink-0"></span>`;
             container.innerHTML = ''; container.appendChild(toast);
             setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 260); }, 3000);
@@ -1296,7 +1296,7 @@
                 document.getElementById('searchCopyLinkBtn').onclick = () => { navigator.clipboard.writeText(window.location.origin + window.location.pathname + '?u=' + rawCode); showToast(`تم النسخ (${rawCode})`); };
             });
         }
-        function renderRecentSearches() { const s = document.getElementById('recentSearchesSection'), l = document.getElementById('recentSearchesList'); if (!s || !l) return; if (!recentSearches.length) return s.classList.add('hidden'); s.classList.remove('hidden'); l.innerHTML = recentSearches.map(c => `<button type="button" onclick="document.getElementById('searchFriendInput').value='${c}';performFriendLookup('${c}',false)" class="font-mono text-xs font-bold text-slate-700 bg-[#fbf8f5] border border-[#dfd3c3] px-3 py-1 rounded-full">${c}</button>`).join(''); }
+        function renderRecentSearches() { const s = document.getElementById('recentSearchesSection'), l = document.getElementById('recentSearchesList'); if (!s || !l) return; if (!recentSearches.length) return s.classList.add('hidden'); s.classList.remove('hidden'); l.innerHTML = recentSearches.map(c => `<button type="button" onclick="document.getElementById('searchFriendInput').value='${c}';performFriendLookup('${c}',false)" class="font-mono text-xs font-bold text-slate-700 bg-[#fbf8f5] border border-[#e4d8c8] px-3 py-1 rounded-full">${c}</button>`).join(''); }
         function clearRecentSearches() { recentSearches = []; localStorage.removeItem('feely_recent_searches'); renderRecentSearches(); }
         function openFriendProfile(handle) { const clean = handle.trim().toUpperCase(); db.ref('handles/' + clean).once('value', snap => { if (!snap.exists()) return showToast(`(${clean}) غير موجود`, 'error'); activeFriendHandle = clean; document.getElementById('friendProfileHandle').textContent = clean; document.getElementById('friendProfileCard').classList.remove('hidden'); document.getElementById('targetIdInput').value = clean; switchMainView('home'); }); }
         function closeFriendProfile() { activeFriendHandle = null; document.getElementById('friendProfileCard').classList.add('hidden'); }
@@ -1395,7 +1395,6 @@
             if (e) e.stopPropagation();
             const item = incomingPulses[index]; if (!item || item.isOpened || item._unlocking) return;
             item._unlocking = true; const key = firebaseKey || item._fbKey;
-            renderPulsesList();
             setTimeout(() => {
                 const openedAt = Date.now(); item._unlocking = false; item.isOpened = true; item.openedAt = openedAt;
                 recentlyRevealedKey = key || `idx_${index}_${item.timestamp || 0}`;
@@ -1408,8 +1407,8 @@
                 localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses));
                 if (unreadPulsesCount > 0) { unreadPulsesCount = Math.max(0, unreadPulsesCount - 1); updateBellBadgeState(); }
                 triggerFloatingHearts(16); playHeartbeatSound(); updateIncomingUnopenedBadge(); renderPulsesList();
-                setTimeout(() => { if (recentlyRevealedKey === (key || `idx_${index}_${item.timestamp || 0}`)) recentlyRevealedKey = null; }, 500);
-            }, 260);
+                setTimeout(() => { if (recentlyRevealedKey === (key || `idx_${index}_${item.timestamp || 0}`)) recentlyRevealedKey = null; }, 450);
+            }, 60);
         }
 
         function mergeSentPulsesState() {
@@ -1476,7 +1475,7 @@
                     : '';
 
                 const rightVisualHTML = isLockedIncoming
-                    ? `<div class="${item._unlocking ? 'pulse-unlocking-heart' : 'pulse-locked-heart-dim'}">${buildAccurateHeartFill(item._unlocking ? 100 : 0, `${cardKey}_locked`, 'w-5 h-5', item._unlocking ? '#9f1239' : '#dfd3c3')}</div>`
+                    ? `<div class="pulse-locked-heart-dim">${buildAccurateHeartFill(0, `${cardKey}_locked`, 'w-5 h-5', '#dfd3c3')}</div>`
                     : `<div class="${isRevealedNow ? 'pulse-unlocking-heart' : ''}">${buildAccurateHeartFill(item.score, cardKey, 'w-5 h-5', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'))}</div>`;
 
                 const actionBtnHTML = `<button type="button" onclick="handlePulseActionButton(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="${isUndoArmed ? 'تراجع' : 'حذف'}" class="pulse-inline-action shrink-0 ${isUndoArmed ? 'is-undo-armed' : ''}">${isUndoArmed ? ICONS.undoMini : ICONS.trashMini}</button>`;
