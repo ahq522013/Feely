@@ -745,7 +745,6 @@
         </div>
 
         <div id="viewProfile" class="hidden space-y-4">
-            <!-- بطاقة الهوية -->
             <section class="glass-card p-5 sm:p-6 space-y-3.5">
                 <div class="bg-[#fbf8f5] rounded-3xl p-5 border border-[#e6dccd] shadow-2xs text-center space-y-3.5">
                     <div class="relative inline-flex flex-col items-center justify-center mx-auto">
@@ -794,7 +793,6 @@
                 <p id="handleStatusAlert" class="text-[11px] text-center hidden font-semibold text-[#9f1239]"></p>
             </section>
 
-            <!-- قسم الإعدادات -->
             <section class="glass-card p-5 sm:p-6 space-y-3.5">
                 <div class="flex items-center justify-between px-1">
                     <span class="text-[10px] font-medium text-stone-500">الخصوصية والتنبيهات</span>
@@ -839,7 +837,10 @@
                                 </svg>
                             </button>
                         </div>
-                        <div class="text-right"><p class="text-[11px] font-bold text-slate-800">حماية الحساب والرمز</p><p class="text-[9.5px] text-stone-500">ربط رمزك بحساب Google أو البريد الإلكتروني</p></div>
+                        <div class="text-right min-w-0">
+                            <p class="text-[11px] font-bold text-slate-800">حماية الحساب والرمز</p>
+                            <p id="accountLinkedStatusText" class="text-[9.5px] text-stone-500 truncate">غير مرتبط · ربط بـ Google أو البريد</p>
+                        </div>
                     </div>
 
                     <div class="border-t border-[#ece3d6] pt-2.5 flex items-center justify-center">
@@ -1021,6 +1022,22 @@
         let recentSearches = JSON.parse(localStorage.getItem('feely_recent_searches') || '[]'), isFirstPulseLoad = true, activeStreaksCache = {}, streakDatesCache = {};
         let sharedBondLastSent = {}, bondListenerRef = null, pendingUndoRecord = null, relativeTimeTimer = null;
         const recentlyDeletedIncomingKeys = new Set(), recentlyDeletedSentPulseIds = new Set();
+
+        function updateAccountLinkedStatusUI(user) {
+            const el = document.getElementById('accountLinkedStatusText');
+            if (!el) return;
+            if (!user || user.isAnonymous) {
+                el.textContent = 'غير مرتبط · ربط بـ Google أو البريد';
+                return;
+            }
+            const providers = (user.providerData || []).map(p => p?.providerId).filter(Boolean);
+            const hasGoogle = providers.includes('google.com');
+            const hasEmail = providers.includes('password');
+            if (hasGoogle && user.email) el.textContent = `مرتبط بـ Google · ${user.email}`;
+            else if (hasEmail && user.email) el.textContent = `مرتبط بالبريد · ${user.email}`;
+            else if (user.email) el.textContent = `مرتبط · ${user.email}`;
+            else el.textContent = 'الحساب محفوظ';
+        }
 
         function normalizeDisplayName(val) { return String(val || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
         function getDisplayNameForHandle(handle) {
@@ -1517,7 +1534,7 @@
             if (u) openFriendProfile(u.toUpperCase()); else if (p === 'incoming') { switchMainView('home'); switchPulseTab('incoming'); }
             if (!userHandle) document.getElementById('profileAlertDot').classList.remove('hidden');
             const dnInput = document.getElementById('displayNameInput'); if (dnInput && myDisplayName) dnInput.value = myDisplayName;
-            trimAvatarsCache(); initConnectionMonitor(); syncMiniIdentityCard(); checkIosInstallHint(); updateSoundUI(); applyProfileSettingsUI(); applyDisguiseHeartAppearance(); refreshAllAvatarsUI(); updateLoveMeterUI(0, false); updateBellBadgeState(); renderPulsesList(); renderFriendsManagePage(); renderRecentSearches(); startRelativeTimeTicker();
+            trimAvatarsCache(); initConnectionMonitor(); syncMiniIdentityCard(); checkIosInstallHint(); updateSoundUI(); applyProfileSettingsUI(); updateAccountLinkedStatusUI(null); applyDisguiseHeartAppearance(); refreshAllAvatarsUI(); updateLoveMeterUI(0, false); updateBellBadgeState(); renderPulsesList(); renderFriendsManagePage(); renderRecentSearches(); startRelativeTimeTicker();
         });
 
         ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (pendingSoundOnFirstGesture && isSoundEnabled) { pendingSoundOnFirstGesture = false; playHeartbeatSound(); } }, { passive: true }));
@@ -1588,6 +1605,7 @@
             currentUser = user;
             document.getElementById('openAuthModalBtn').classList.toggle('hidden', !user.isAnonymous);
             document.getElementById('logoutBtn').classList.toggle('hidden', user.isAnonymous);
+            updateAccountLinkedStatusUI(user);
             db.ref('users/' + user.uid).once('value', snap => {
                 const d = snap.val() || {};
                 if (d.avatar && !myAvatarData) { myAvatarData = d.avatar; localStorage.setItem('feely_user_avatar', myAvatarData); }
@@ -1609,8 +1627,8 @@
 
         function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
         function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-        function loginWithGoogle() { const p = new firebase.auth.GoogleAuthProvider(); (currentUser?.isAnonymous ? currentUser.linkWithPopup(p) : auth.signInWithPopup(p)).then(() => showToast('تم ربط الحساب')).catch(e => showAuthError(e.message)); }
-        function handleSmartEmailAuth(e) { e.preventDefault(); const email = document.getElementById('authEmail').value.trim(), pass = document.getElementById('authPassword').value, cred = firebase.auth.EmailAuthProvider.credential(email, pass); (currentUser?.isAnonymous ? currentUser.linkWithCredential(cred) : auth.signInWithEmailAndPassword(email, pass)).then(() => showToast('تم حفظ الحساب')).catch(err => auth.signInWithEmailAndPassword(email, pass).catch(e => showAuthError(e.message))); }
+        function loginWithGoogle() { const p = new firebase.auth.GoogleAuthProvider(); (currentUser?.isAnonymous ? currentUser.linkWithPopup(p) : auth.signInWithPopup(p)).then(res => { currentUser = res.user || auth.currentUser; updateAccountLinkedStatusUI(currentUser); document.getElementById('openAuthModalBtn').classList.toggle('hidden', !currentUser?.isAnonymous); document.getElementById('logoutBtn').classList.toggle('hidden', currentUser?.isAnonymous); closeAuthModal(); showToast('تم ربط الحساب'); }).catch(e => showAuthError(e.message)); }
+        function handleSmartEmailAuth(e) { e.preventDefault(); const email = document.getElementById('authEmail').value.trim(), pass = document.getElementById('authPassword').value, cred = firebase.auth.EmailAuthProvider.credential(email, pass); (currentUser?.isAnonymous ? currentUser.linkWithCredential(cred) : auth.signInWithEmailAndPassword(email, pass)).then(res => { currentUser = res.user || auth.currentUser; updateAccountLinkedStatusUI(currentUser); document.getElementById('openAuthModalBtn').classList.toggle('hidden', !currentUser?.isAnonymous); document.getElementById('logoutBtn').classList.toggle('hidden', currentUser?.isAnonymous); closeAuthModal(); showToast('تم حفظ الحساب'); }).catch(err => auth.signInWithEmailAndPassword(email, pass).then(res => { currentUser = res.user || auth.currentUser; updateAccountLinkedStatusUI(currentUser); closeAuthModal(); showToast('تم حفظ الحساب'); }).catch(e => showAuthError(e.message))); }
         function showAuthError(msg) { const b = document.getElementById('authErrorMsg'); b.textContent = msg; b.classList.remove('hidden'); }
         function logout() { auth.signOut().then(() => { localStorage.removeItem('feely_user_handle'); localStorage.removeItem('feely_linked_partner'); location.reload(); }); }
 
@@ -1695,6 +1713,10 @@
         function registerHandle() {
             const handle = document.getElementById('usernameInput').value.trim().toUpperCase(), alertBox = document.getElementById('handleStatusAlert');
             if (!/^[a-zA-Z0-9_]+$/.test(handle)) { alertBox.textContent = "حروف إنجليزية وأرقام فقط"; return alertBox.classList.remove('hidden'); }
+            clearTimeout(displayNameSaveTimer);
+            const dnInput = document.getElementById('displayNameInput');
+            myDisplayName = normalizeDisplayName(dnInput ? dnInput.value : myDisplayName);
+            localStorage.setItem('feely_display_name', myDisplayName);
             db.ref('handles/' + handle).set(currentUser.uid).then(() => {
                 userHandle = handle; localStorage.setItem('feely_user_handle', handle); db.ref('users/' + currentUser.uid + '/handle').set(handle);
                 if (myDisplayName) { cacheDisplayNameForHandle(handle, myDisplayName); db.ref('displayNames/' + handle).set(myDisplayName).catch(() => {}); db.ref('users/' + currentUser.uid + '/displayName').set(myDisplayName).catch(() => {}); }
