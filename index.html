@@ -376,30 +376,20 @@
             );
         }
 
-        /* لسان الفتح الأنيق المتوافق مع هوية Feely */
-        .pulse-unlock-tab {
+        /* أيقونة القفل المفرّغ الهادئة داخل حقل النص المقفول */
+        .pulse-unlock-icon {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            justify-content: center;
             flex-shrink: 0;
-            padding: 2.5px 8px;
-            border-radius: 9999px;
-            background: #f5efe6;
-            border: 1px solid rgba(159, 18, 57, 0.22);
+            color: rgba(159, 18, 57, 0.55);
+            transition: color 0.18s ease, transform 0.18s ease;
+        }
+        .pulse-item-card.is-locked-dim:hover .pulse-unlock-icon {
             color: #9f1239;
-            font-size: 9.5px;
-            font-weight: 700;
-            line-height: 1.25;
-            letter-spacing: -0.01em;
-            box-shadow: 0 2px 6px -4px rgba(159, 18, 57, 0.22);
-            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
         }
-        .pulse-item-card.is-locked-dim:hover .pulse-unlock-tab {
-            background: #efe6da;
-            border-color: rgba(159, 18, 57, 0.45);
-        }
-        .pulse-item-card.is-locked-dim:active .pulse-unlock-tab {
-            transform: scale(0.96);
+        .pulse-item-card.is-locked-dim:active .pulse-unlock-icon {
+            transform: scale(0.92);
         }
 
         .pulse-meta-sharp-fade {
@@ -1004,7 +994,7 @@
             pin: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>',
             trashMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
             undoMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
-            lockMini: '<svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+            lockOutline: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
             defaultUserSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
             defaultHeartSvg: '<svg class="w-8 h-8 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
         };
@@ -1817,7 +1807,7 @@
                 const dateTimeClass = isLockedIncoming ? 'pulse-meta-sharp-fade' : (isRevealedNow ? 'pulse-soft-reveal' : '');
                 const noteBoxClass = isLockedIncoming ? 'pulse-note-locked flex items-center justify-between gap-2' : `pulse-note-well text-stone-600 ${isRevealedNow ? 'pulse-soft-reveal' : ''}`;
                 const noteBlockHTML = item.note
-                    ? `<div class="mt-2 px-2.5 py-1 text-[10.5px] leading-snug break-words ${noteBoxClass}">${isLockedIncoming ? `<span class="pulse-note-locked-text">${escapeHtml(item.note)}</span><span class="pulse-unlock-tab">${ICONS.lockMini}<span>فتح</span></span>` : escapeHtml(item.note)}</div>`
+                    ? `<div class="mt-2 px-2.5 py-1 text-[10.5px] leading-snug break-words ${noteBoxClass}">${isLockedIncoming ? `<span class="pulse-note-locked-text">${escapeHtml(item.note)}</span><span class="pulse-unlock-icon" aria-hidden="true">${ICONS.lockOutline}</span>` : escapeHtml(item.note)}</div>`
                     : '';
                 const matchedIncoming = (!isIncoming && item.pulseId) ? incomingPulses.find(inc => inc.pulseId === item.pulseId) : null;
                 const isSentOpened = Boolean(item.isOpened || matchedIncoming?.isOpened);
@@ -1840,7 +1830,6 @@
                                     ${(!isLockedIncoming && item.mood) ? `<span class="text-[9px] bg-[#9f1239]/10 text-[#9f1239] font-bold px-1.5 py-0.5 rounded-full ${isRevealedNow ? 'pulse-soft-reveal' : ''}">${escapeHtml(item.mood)}</span>` : ''}
                                 </div>
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    ${isLockedIncoming ? '<span class="inline-block size-1.5 rounded-full bg-[#9f1239] shrink-0"></span>' : ''}
                                     <span title="${exactTitle}" class="pulse-date-pill tabular-nums tracking-tight ${dateTimeClass}">${sentReadDotHTML}<span>${relativeTime}</span></span>
                                 </div>
                             </div>
