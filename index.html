@@ -340,7 +340,6 @@
         .pulse-item-card.is-pending-delete { opacity: 0.56; border-style: dashed; }
         .pulse-locked-heart-dim { opacity: 0.50; pointer-events: none; }
 
-        /* حدود وخلفية حقل النص المقفول ثابتة وواضحة بدون تلاشي */
         .pulse-note-locked {
             position: relative;
             background: #ffffff;
@@ -350,7 +349,6 @@
             user-select: none;
         }
 
-        /* قناع النص الداخلي (متقدم لإظهار نصف الكلمة الأولى تقريباً ثم التلاشي) */
         .pulse-note-locked-text {
             display: block;
             flex: 1 1 auto;
@@ -376,7 +374,6 @@
             );
         }
 
-        /* أيقونة القفل المفرّغ الهادئة داخل حقل النص المقفول */
         .pulse-unlock-icon {
             display: inline-flex;
             align-items: center;
@@ -748,7 +745,8 @@
         </div>
 
         <div id="viewProfile" class="hidden space-y-4">
-            <section class="glass-card p-5 sm:p-6 relative overflow-hidden space-y-4">
+            <!-- بطاقة الهوية -->
+            <section class="glass-card p-5 sm:p-6 space-y-3.5">
                 <div class="bg-[#fbf8f5] rounded-3xl p-5 border border-[#e6dccd] shadow-2xs text-center space-y-3.5">
                     <div class="relative inline-flex flex-col items-center justify-center mx-auto">
                         <div class="story-ring w-18 h-18 inline-block shadow-md">
@@ -787,6 +785,22 @@
                     </div>
                 </div>
 
+                <div class="pt-0.5">
+                    <button id="handleActionBtn" onclick="registerHandle()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md transition active:scale-[0.98] inline-flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        <span>حفظ وتفعيل</span>
+                    </button>
+                </div>
+                <p id="handleStatusAlert" class="text-[11px] text-center hidden font-semibold text-[#9f1239]"></p>
+            </section>
+
+            <!-- قسم الإعدادات -->
+            <section class="glass-card p-5 sm:p-6 space-y-3.5">
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-[10px] font-medium text-stone-500">الخصوصية والتنبيهات</span>
+                    <h2 class="text-xs font-black text-slate-900 flex items-center gap-1.5"><span>الإعدادات</span><span class="inline-block size-1.5 rounded-full bg-[#9f1239]"></span></h2>
+                </div>
+
                 <div id="iosInstallHintBox" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#e6dccd] p-3 text-right space-y-1">
                     <p class="text-[11px] font-bold text-[#9f1239]">تثبيت Feely على شاشة الآيفون</p>
                     <p class="text-[10px] text-stone-600 leading-relaxed">افتح الرابط في Safari، اضغط زر المشاركة في الأسفل، ثم اختر «إضافة إلى الشاشة الرئيسية» لتصلك النبضات كالتطبيقات.</p>
@@ -807,14 +821,14 @@
                         <div class="text-right"><p class="text-[11px] font-bold text-slate-800">استقبال نبضات من مجهول</p><p class="text-[9.5px] text-stone-500">المجهول يرسل نبضة إعجاب مكتملة (100%) فقط</p></div>
                         <button type="button" id="toggleAllowAnonBtn" onclick="toggleAllowAnonymousSetting()" class="w-11 h-6 rounded-full bg-[#9f1239] p-0.5 transition-colors flex items-center shrink-0"><span id="toggleAllowAnonKnob" class="size-5 rounded-full bg-white shadow-xs transition-transform translate-x-0"></span></button>
                     </div>
-                </div>
-
-                <div class="bg-[#fbf8f5] rounded-2xl p-3.5 border border-[#e6dccd] space-y-3">
+                    <div class="border-t border-[#ece3d6]"></div>
                     <div class="flex items-center justify-between gap-2">
                         <button type="button" id="soundToggleBtn" onclick="toggleSoundEffect()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-800 border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95 inline-flex items-center gap-1.5 shrink-0"><span id="soundIcon" class="flex items-center justify-center"></span><span id="soundLabelText">مفعّل</span></button>
                         <div class="text-right"><p class="text-[11px] font-bold text-slate-800">صوت النبض للمستقبل</p><p class="text-[9.5px] text-stone-500">تشغيل صوت النبض لحظة وصول نبضة جديدة</p></div>
                     </div>
-                    <div class="border-t border-[#ece3d6]"></div>
+                </div>
+
+                <div class="bg-[#fbf8f5] rounded-2xl p-3.5 border border-[#e6dccd] space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button id="openAuthModalBtn" onclick="openAuthModal()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#e5dacb] text-[#9f1239] border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95">حفظ الحساب</button>
@@ -827,28 +841,14 @@
                         </div>
                         <div class="text-right"><p class="text-[11px] font-bold text-slate-800">حماية الحساب والرمز</p><p class="text-[9.5px] text-stone-500">ربط رمزك بحساب Google أو البريد الإلكتروني</p></div>
                     </div>
-                    <div class="border-t border-[#ece3d6]"></div>
-                    <div class="flex items-center justify-between gap-2">
-                        <button type="button" id="deleteAccountBtn" onclick="openDeleteAccountModal()" title="حذف الحساب نهائياً" aria-label="حذف الحساب نهائياً"
-                                class="grid size-8 place-items-center rounded-xl bg-[#fbf8f5] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#9f1239]/35 transition active:scale-95 shrink-0">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-                            </svg>
+
+                    <div class="border-t border-[#ece3d6] pt-2.5 flex items-center justify-center">
+                        <button type="button" id="deleteAccountBtn" onclick="openDeleteAccountModal()"
+                                class="text-[10.5px] font-semibold text-stone-500 hover:text-[#9f1239] underline-offset-4 hover:underline transition py-1">
+                            حذف الحساب نهائياً
                         </button>
-                        <div class="text-right">
-                            <p class="text-[11px] font-bold text-[#9f1239]">حذف الحساب نهائياً</p>
-                            <p class="text-[9.5px] text-stone-500">مسح الرمز والبيانات وكل النبضات المرسلة</p>
-                        </div>
                     </div>
                 </div>
-
-                <div class="pt-1">
-                    <button id="handleActionBtn" onclick="registerHandle()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md transition active:scale-[0.98] inline-flex items-center justify-center gap-1.5">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                        <span>حفظ وتفعيل</span>
-                    </button>
-                </div>
-                <p id="handleStatusAlert" class="text-[11px] text-center hidden font-semibold text-[#9f1239]"></p>
             </section>
         </div>
     </main>
