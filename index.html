@@ -341,7 +341,7 @@
         .pulse-item-card.is-pending-delete { opacity: 0.56; border-style: dashed; }
         .pulse-locked-heart-dim { opacity: 0.50; pointer-events: none; }
 
-        /* 2. قناع حقل النص وحدوده (خلفية بيضاء مطابقة للمفتوح مع تدرج أبطأ) */
+        /* 2. حدود وخلفية حقل النص المقفول ثابتة وواضحة بدون تلاشي */
         .pulse-note-locked {
             position: relative;
             background: #ffffff;
@@ -349,41 +349,27 @@
             border-radius: 16px;
             overflow: hidden;
             user-select: none;
-            -webkit-mask-image: linear-gradient(
-                to left,
-                #000 0%,
-                #000 52%,
-                rgba(0, 0, 0, 0.55) 82%,
-                rgba(0, 0, 0, 0) 100%
-            );
-            mask-image: linear-gradient(
-                to left,
-                #000 0%,
-                #000 52%,
-                rgba(0, 0, 0, 0.55) 82%,
-                rgba(0, 0, 0, 0) 100%
-            );
         }
 
-        /* 3. قناع النص الداخلي (يبدأ مبكراً ليظهر أول كلمة فقط ثم يتلاشى بنعومة) */
+        /* 3. قناع النص الداخلي (متقدم لإظهار نصف الكلمة الأولى تقريباً ثم التلاشي) */
         .pulse-note-locked-text {
             display: block;
             color: #57534e;
             -webkit-mask-image: linear-gradient(
                 to left,
                 #000 0%,
-                rgba(0, 0, 0, 0.72) 8%,
-                rgba(0, 0, 0, 0.18) 16%,
-                rgba(0, 0, 0, 0.02) 24%,
-                rgba(0, 0, 0, 0) 32%
+                rgba(0, 0, 0, 0.72) 4%,
+                rgba(0, 0, 0, 0.16) 9%,
+                rgba(0, 0, 0, 0.02) 14%,
+                rgba(0, 0, 0, 0) 18%
             );
             mask-image: linear-gradient(
                 to left,
                 #000 0%,
-                rgba(0, 0, 0, 0.72) 8%,
-                rgba(0, 0, 0, 0.18) 16%,
-                rgba(0, 0, 0, 0.02) 24%,
-                rgba(0, 0, 0, 0) 32%
+                rgba(0, 0, 0, 0.72) 4%,
+                rgba(0, 0, 0, 0.16) 9%,
+                rgba(0, 0, 0, 0.02) 14%,
+                rgba(0, 0, 0, 0) 18%
             );
         }
 
