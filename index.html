@@ -652,8 +652,8 @@
                 </div>
 
                 <div id="pulsesList" class="smooth-scroll-list space-y-2.5 max-h-60 overflow-y-auto px-0.5 py-0.5">
-                    <div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-6 px-4 text-center">
-                        <p id="authNotice" class="text-[10px] text-stone-500 font-medium">لا توجد نبضات</p>
+                    <div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-5 px-4 text-center space-y-2.5">
+                        <p id="authNotice" class="text-[10.5px] text-stone-600 font-semibold">بانتظار أول نبضة مع شريكك <span class="text-[#9f1239] font-black">∞</span></p>
                     </div>
                 </div>
             </section>
@@ -1061,6 +1061,47 @@
                 db.ref('displayNames/' + userHandle).set(myDisplayName || null).catch(() => {});
                 if (currentUser) db.ref('users/' + currentUser.uid + '/displayName').set(myDisplayName || null).catch(() => {});
             }, 450);
+        }
+
+        function focusSoulmateBondInput() {
+            switchMainView('friends');
+            setTimeout(() => {
+                const input = document.getElementById('soulmateTargetInput');
+                if (input) { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus(); }
+            }, 120);
+        }
+
+        function buildPulsesEmptyStateHTML(isIncoming) {
+            if (!userHandle) {
+                return `
+                    <div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-5 px-4 text-center space-y-2.5">
+                        <p id="authNotice" class="text-[10.5px] text-stone-600 font-semibold">فعّل رمزك لبدء الستريك مع شريكك <span class="text-[#9f1239] font-black">∞</span></p>
+                        <button type="button" onclick="switchMainView('profile')" class="px-3.5 py-1.5 rounded-full bg-[#9f1239] text-white text-[10.5px] font-bold transition active:scale-95">تفعيل الرمز</button>
+                    </div>
+                `;
+            }
+            if (linkedPartnerHandle) {
+                const partnerLabel = escapeHtml(getPrimaryLabelForHandle(linkedPartnerHandle));
+                const streakVal = activeStreaksCache[linkedPartnerHandle] || 0;
+                const promptText = isIncoming
+                    ? `بانتظار أول نبضة من شريكك <span class="text-[#9f1239] font-black">∞ ${partnerLabel}</span>`
+                    : `ابدأ ستريك اليوم مع شريكك <span class="text-[#9f1239] font-black">∞ ${partnerLabel}</span>`;
+                return `
+                    <div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-5 px-4 text-center space-y-2.5">
+                        <p id="authNotice" class="text-[10.5px] text-stone-600 font-semibold">${promptText}${streakVal > 0 ? ` · ${ICONS.heartSmall} <span class="tabular-nums text-[#9f1239] font-black">${streakVal}</span>` : ''}</p>
+                        <button type="button" onclick="setDefaultRecipient('${linkedPartnerHandle}'); openSendPulseSheet(100);" class="px-3.5 py-1.5 rounded-full bg-[#9f1239] text-white text-[10.5px] font-bold transition active:scale-95 inline-flex items-center gap-1">${ICONS.heartSmall.replace('fill-[#9f1239]', 'fill-white')}<span>إرسال نبضة للشريك</span></button>
+                    </div>
+                `;
+            }
+            return `
+                <div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-5 px-4 text-center space-y-2.5">
+                    <p id="authNotice" class="text-[10.5px] text-stone-600 font-semibold">${isIncoming ? 'النبضات اليومية تبني الستريك مع شريكك' : 'لم ترسل أي نبضة بعد'} <span class="text-[#9f1239] font-black">∞</span></p>
+                    <div class="flex items-center justify-center gap-2">
+                        <button type="button" onclick="focusSoulmateBondInput()" class="px-3.5 py-1.5 rounded-full bg-[#9f1239] text-white text-[10.5px] font-bold transition active:scale-95 inline-flex items-center gap-1"><span>ربط شريك</span><span class="font-black">∞</span></button>
+                        <button type="button" onclick="shareMyLink()" class="px-3 py-1.5 rounded-full bg-[#f5efe6] hover:bg-[#e5dacb] text-slate-700 border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95">مشاركة رابطي</button>
+                    </div>
+                </div>
+            `;
         }
 
         function isItemPendingUndo(item, isIncoming) {
@@ -1784,12 +1825,13 @@
 
         function renderPulsesList() {
             const list = document.getElementById('pulsesList'); list.innerHTML = '';
-            const currentData = activeTab === 'incoming' ? incomingPulses : sentPulses;
-            if (!currentData.length) { list.innerHTML = `<div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-6 px-4 text-center"><p id="authNotice" class="text-[10px] text-stone-500 font-medium">لا توجد نبضات</p></div>`; return; }
+            const isIncoming = activeTab === 'incoming';
+            const currentData = isIncoming ? incomingPulses : sentPulses;
+            if (!currentData.length) { list.innerHTML = buildPulsesEmptyStateHTML(isIncoming); return; }
 
             currentData.forEach((item, idx) => {
                 const relativeTime = formatFeelyRelativeTime(item.timestamp), exactTitle = formatEnglishExactDateTime(item.timestamp);
-                const isIncoming = activeTab === 'incoming', isLockedIncoming = isIncoming && !item.isOpened;
+                const isLockedIncoming = isIncoming && !item.isOpened;
                 const targetOrSender = isIncoming ? (item.senderHandle || item.sender) : item.target, isAnonSender = targetOrSender === 'مجهول', isPartnerPulse = !isAnonSender && isLinkedWith(targetOrSender);
                 const cardKey = `${activeTab}_${idx}_${item.timestamp || 0}`, isFresh = isIncoming && highlightedIncomingKey && item._fbKey === highlightedIncomingKey;
                 const fbKeySafe = (item._fbKey || '').replace(/'/g, ''), cardSelectorKey = fbKeySafe || `idx_${idx}_${item.timestamp || 0}`;
