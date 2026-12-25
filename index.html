@@ -818,8 +818,8 @@
                     </div>
                     <div class="border-t border-[#ece3d6]"></div>
                     <div class="flex items-center justify-between gap-2">
-                        <div class="text-right"><p class="text-[11px] font-bold text-slate-800">استقبال نبضات من مجهول</p><p class="text-[9.5px] text-stone-500">المجهول يرسل نبضة إعجاب مكتملة (100%) فقط</p></div>
-                        <button type="button" id="toggleAllowAnonBtn" onclick="toggleAllowAnonymousSetting()" class="w-11 h-6 rounded-full bg-[#9f1239] p-0.5 transition-colors flex items-center shrink-0"><span id="toggleAllowAnonKnob" class="size-5 rounded-full bg-white shadow-xs transition-transform translate-x-0"></span></button>
+                        <div class="text-right"><p class="text-[11px] font-bold text-slate-800">استقبال نبضات من مجهول</p><p class="text-[9.5px] text-stone-500">معطّل افتراضياً للجدد · نبضة مكتملة (100%) فقط</p></div>
+                        <button type="button" id="toggleAllowAnonBtn" onclick="toggleAllowAnonymousSetting()" class="w-11 h-6 rounded-full bg-[#dfd3c3] p-0.5 transition-colors flex items-center shrink-0"><span id="toggleAllowAnonKnob" class="size-5 rounded-full bg-white shadow-xs transition-transform -translate-x-5"></span></button>
                     </div>
                     <div class="border-t border-[#ece3d6]"></div>
                     <div class="flex items-center justify-between gap-2">
@@ -1010,7 +1010,7 @@
         let displayNamesCache = JSON.parse(localStorage.getItem('feely_display_names_cache') || '{}');
         let displayNameSaveTimer = null;
         let avatarsCache = JSON.parse(localStorage.getItem('feely_avatars_cache') || '{}');
-        let showCounterSetting = localStorage.getItem('feely_show_counter') !== 'false', showLinkBadgeSetting = localStorage.getItem('feely_show_link_badge') !== 'false', allowAnonymousSetting = localStorage.getItem('feely_allow_anonymous') !== 'false';
+        let showCounterSetting = localStorage.getItem('feely_show_counter') !== 'false', showLinkBadgeSetting = localStorage.getItem('feely_show_link_badge') !== 'false', allowAnonymousSetting = localStorage.getItem('feely_allow_anonymous') === 'true';
         let linkedPartnerHandle = localStorage.getItem('feely_linked_partner') || null, outgoingLinkTarget = null, incomingLinkRequests = [];
         let activeTab = 'incoming', currentMainView = 'home', isSoundEnabled = localStorage.getItem('feely_sound_enabled') !== 'false';
         let activeFriendHandle = null, liveSearchTimer = null, isSendingPulse = false, unreadPulsesCount = 0, pendingSoundOnFirstGesture = false;
