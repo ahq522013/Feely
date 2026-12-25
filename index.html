@@ -313,7 +313,6 @@
         .pulse-item-card.is-partner-opened { border-color: rgba(159, 18, 57, 0.65); }
         .pulse-item-card.is-partner-opened:hover { border-color: #9f1239; }
 
-        /* 1. طبقة خلفية مستقلة للبطاقة المقفلة لا تقصّ الأبناء */
         .pulse-item-card.is-locked-dim {
             position: relative;
             overflow: hidden;
@@ -341,7 +340,7 @@
         .pulse-item-card.is-pending-delete { opacity: 0.56; border-style: dashed; }
         .pulse-locked-heart-dim { opacity: 0.50; pointer-events: none; }
 
-        /* 2. حدود وخلفية حقل النص المقفول ثابتة وواضحة بدون تلاشي */
+        /* حدود وخلفية حقل النص المقفول ثابتة وواضحة بدون تلاشي */
         .pulse-note-locked {
             position: relative;
             background: #ffffff;
@@ -351,7 +350,7 @@
             user-select: none;
         }
 
-        /* 3. قناع النص الداخلي (متقدم لإظهار نصف الكلمة الأولى تقريباً ثم التلاشي) */
+        /* قناع النص الداخلي (متقدم لإظهار نصف الكلمة الأولى تقريباً ثم التلاشي) */
         .pulse-note-locked-text {
             display: block;
             color: #57534e;
@@ -494,7 +493,7 @@
                     <span>0</span>
                 </span>
                 <div class="flex items-center gap-2 min-w-0">
-                    <span id="miniHandleDisplay" class="unified-field-text uppercase truncate">فعّل رمزك</span>
+                    <span id="miniHandleDisplay" class="unified-field-text truncate">فعّل رمزك</span>
                     <span id="miniActivatePill" class="hidden text-[10px] font-extrabold text-white bg-[#9f1239] px-2.5 py-0.5 rounded-full shrink-0">للبدء</span>
                     <div id="miniUserAvatar" class="pulse-avatar-circle text-[#9f1239]">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -508,7 +507,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
                         <div id="duoMyAvatar" class="pulse-avatar-circle text-[#9f1239]"></div>
-                        <span id="duoMyHandle" class="font-mono text-[11px] font-black text-slate-900 uppercase truncate">---</span>
+                        <span id="duoMyHandle" class="text-[11px] font-black text-slate-900 truncate">---</span>
                     </div>
                     <div id="duoBondBridge" class="duo-bond-bridge" title="حالة ارتباط اليوم">
                         <svg class="duo-ring-svg" viewBox="0 0 34 16" aria-hidden="true">
@@ -517,7 +516,7 @@
                         </svg>
                     </div>
                     <div class="flex items-center gap-2 min-w-0 flex-1 justify-end">
-                        <span id="duoPartnerHandle" class="font-mono text-[11px] font-black text-slate-900 uppercase truncate">---</span>
+                        <span id="duoPartnerHandle" class="text-[11px] font-black text-slate-900 truncate">---</span>
                         <div id="duoPartnerAvatar" class="pulse-avatar-circle text-[#9f1239] font-mono text-[10px] font-black">?</div>
                     </div>
                 </div>
@@ -746,6 +745,13 @@
 
                     <div id="profileSoulmateBadge" class="hidden inline-flex items-center gap-1 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#e4d8c8] px-3.5 py-1 rounded-full mx-auto"></div>
 
+                    <div class="white-compact-box bg-[#f5efe6] flex items-center justify-center gap-1.5 px-2.5 py-1.5">
+                        <input type="text" id="displayNameInput" maxlength="24" autocomplete="off"
+                               oninput="handleDisplayNameInput(this.value)"
+                               class="w-full bg-transparent text-right unified-field-text outline-none"
+                               placeholder="الاسم المستعار (اختياري - عربي أو إنجليزي)">
+                    </div>
+
                     <div class="white-compact-box bg-[#f5efe6] flex items-center justify-center gap-1.5 px-2 py-1.5">
                         <button type="button" id="copyBtn" onclick="copyMyLink()" class="size-7 rounded-xl bg-[#fbf8f5] hover:bg-[#e5dacb] text-[#9f1239] border border-[#e4d8c8] flex items-center justify-center shrink-0 transition-all active:scale-90">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -891,7 +897,7 @@
                 <h3 class="text-sm font-black text-[#9f1239]">حذف الحساب نهائياً؟</h3>
             </div>
             <p class="text-xs text-stone-600 leading-relaxed">
-                سيتم حذف رمزك، صورتك، ارتباطك <span class="font-black text-[#9f1239]">∞</span>، والنبضات الواردة والمرسلة من حسابك ومن صناديق الآخرين. لا يمكن التراجع عن هذه الخطوة.
+                سيتم حذف رمزك، اسمك المستعار، صورتك، ارتباطك <span class="font-black text-[#9f1239]">∞</span>، والنبضات الواردة والمرسلة من حسابك ومن صناديق الآخرين. لا يمكن التراجع عن هذه الخطوة.
             </p>
             <div class="flex items-center gap-2 pt-1">
                 <button type="button" id="confirmDeleteAccountBtn" onclick="confirmDeleteAccount()"
@@ -979,6 +985,9 @@
         let lastHeartTapTimestamp = 0, activePointerCoords = { x: 0, y: 0 }, chargeOriginCoords = { x: 0, y: 0 };
         let isAnonymousMode = false, anonMiniPillTimer = null, currentUser = null;
         let userHandle = localStorage.getItem('feely_user_handle') || null, myAvatarData = localStorage.getItem('feely_user_avatar') || null;
+        let myDisplayName = localStorage.getItem('feely_display_name') || '';
+        let displayNamesCache = JSON.parse(localStorage.getItem('feely_display_names_cache') || '{}');
+        let displayNameSaveTimer = null;
         let avatarsCache = JSON.parse(localStorage.getItem('feely_avatars_cache') || '{}');
         let showCounterSetting = localStorage.getItem('feely_show_counter') !== 'false', showLinkBadgeSetting = localStorage.getItem('feely_show_link_badge') !== 'false', allowAnonymousSetting = localStorage.getItem('feely_allow_anonymous') !== 'false';
         let linkedPartnerHandle = localStorage.getItem('feely_linked_partner') || null, outgoingLinkTarget = null, incomingLinkRequests = [];
@@ -991,6 +1000,47 @@
         let recentSearches = JSON.parse(localStorage.getItem('feely_recent_searches') || '[]'), isFirstPulseLoad = true, activeStreaksCache = {}, streakDatesCache = {};
         let sharedBondLastSent = {}, bondListenerRef = null, pendingUndoRecord = null, relativeTimeTimer = null;
         const recentlyDeletedIncomingKeys = new Set(), recentlyDeletedSentPulseIds = new Set();
+
+        function normalizeDisplayName(val) { return String(val || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+        function getDisplayNameForHandle(handle) {
+            const clean = (handle || '').trim().toUpperCase();
+            if (!clean) return '';
+            if (userHandle && clean === userHandle.toUpperCase() && myDisplayName) return myDisplayName;
+            return displayNamesCache[clean] || '';
+        }
+        function getPrimaryLabelForHandle(handle) {
+            const clean = (handle || '').trim().toUpperCase();
+            return getDisplayNameForHandle(clean) || clean;
+        }
+        function cacheDisplayNameForHandle(handle, name) {
+            const clean = (handle || '').trim().toUpperCase(), cleanName = normalizeDisplayName(name);
+            if (!clean || !cleanName) return;
+            delete displayNamesCache[clean]; displayNamesCache[clean] = cleanName;
+            const keys = Object.keys(displayNamesCache);
+            if (keys.length > 40) delete displayNamesCache[keys[0]];
+            try { localStorage.setItem('feely_display_names_cache', JSON.stringify(displayNamesCache)); } catch (e) {}
+        }
+        function fetchHandleDisplayNameFromCloud(handle, onLoaded) {
+            const clean = (handle || '').trim().toUpperCase();
+            if (!clean || clean === 'مجهول') return;
+            if (displayNamesCache[clean]) return onLoaded?.(displayNamesCache[clean]);
+            db.ref('displayNames/' + clean).once('value', snap => {
+                const val = normalizeDisplayName(snap.val());
+                if (val) { cacheDisplayNameForHandle(clean, val); onLoaded?.(val); }
+            });
+        }
+        function handleDisplayNameInput(rawVal) {
+            myDisplayName = normalizeDisplayName(rawVal);
+            localStorage.setItem('feely_display_name', myDisplayName);
+            syncMiniIdentityCard();
+            clearTimeout(displayNameSaveTimer);
+            displayNameSaveTimer = setTimeout(() => {
+                if (!userHandle) return;
+                if (myDisplayName) cacheDisplayNameForHandle(userHandle, myDisplayName);
+                db.ref('displayNames/' + userHandle).set(myDisplayName || null).catch(() => {});
+                if (currentUser) db.ref('users/' + currentUser.uid + '/displayName').set(myDisplayName || null).catch(() => {});
+            }, 450);
+        }
 
         function isItemPendingUndo(item, isIncoming) {
             if (!pendingUndoRecord || pendingUndoRecord.isIncoming !== isIncoming || !item) return false;
@@ -1050,8 +1100,9 @@
             const myHandleEl = document.getElementById('duoMyHandle'), partnerHandleEl = document.getElementById('duoPartnerHandle');
             const myAvEl = document.getElementById('duoMyAvatar'), partnerAvEl = document.getElementById('duoPartnerAvatar');
             const myLoopEl = document.getElementById('duoMyLoop'), partnerLoopEl = document.getElementById('duoPartnerLoop'), bridgeEl = document.getElementById('duoBondBridge');
-            if (myHandleEl) myHandleEl.textContent = userHandle || '---';
-            if (partnerHandleEl) partnerHandleEl.textContent = linkedPartnerHandle;
+            if (myHandleEl) { myHandleEl.textContent = getPrimaryLabelForHandle(userHandle) || '---'; myHandleEl.title = userHandle || ''; }
+            if (partnerHandleEl) { partnerHandleEl.textContent = getPrimaryLabelForHandle(linkedPartnerHandle); partnerHandleEl.title = linkedPartnerHandle; }
+            if (linkedPartnerHandle && !getDisplayNameForHandle(linkedPartnerHandle)) fetchHandleDisplayNameFromCloud(linkedPartnerHandle, () => syncDuoBondCard());
             const myAv = getAvatarForHandle(userHandle);
             if (myAvEl) myAvEl.innerHTML = myAv ? `<img src="${myAv}" alt="${escapeHtml(userHandle || '')}" class="w-full h-full object-cover">` : ICONS.defaultUserSvg;
             const partnerAv = getAvatarForHandle(linkedPartnerHandle);
@@ -1089,8 +1140,8 @@
         function syncMiniIdentityCard() {
             const card = document.getElementById('miniIdentityCard'), display = document.getElementById('miniHandleDisplay'), pill = document.getElementById('miniActivatePill');
             if (!card || !display || !pill) return;
-            if (userHandle) { display.textContent = userHandle; pill.classList.add('hidden'); card.classList.remove('border-[#9f1239]'); }
-            else { display.textContent = 'فعّل رمزك'; pill.classList.remove('hidden'); card.classList.add('border-[#9f1239]'); }
+            if (userHandle) { display.textContent = getPrimaryLabelForHandle(userHandle); display.title = userHandle; pill.classList.add('hidden'); card.classList.remove('border-[#9f1239]'); }
+            else { display.textContent = 'فعّل رمزك'; display.title = ''; pill.classList.remove('hidden'); card.classList.add('border-[#9f1239]'); }
             syncDuoBondCard(); syncInviteCardActions();
         }
         function isLinkedWith(handle) { const clean = (handle || '').trim().toUpperCase(); return Boolean(linkedPartnerHandle && clean && clean === linkedPartnerHandle); }
@@ -1101,8 +1152,8 @@
             if (reqDot) reqDot.classList.toggle('hidden', incomingLinkRequests.length === 0);
             updateBellBadgeState();
             if (linkedPartnerHandle) {
-                if (profileBadge) { if (showLinkBadgeSetting) { profileBadge.textContent = `∞ مرتبط بـ ${linkedPartnerHandle}`; profileBadge.classList.remove('hidden'); } else profileBadge.classList.add('hidden'); }
-                if (activeBanner && activeText) { activeText.textContent = `مرتبط بـ ${linkedPartnerHandle}`; activeBanner.classList.remove('hidden'); }
+                if (profileBadge) { if (showLinkBadgeSetting) { profileBadge.textContent = `∞ مرتبط بـ ${getPrimaryLabelForHandle(linkedPartnerHandle)}`; profileBadge.classList.remove('hidden'); } else profileBadge.classList.add('hidden'); }
+                if (activeBanner && activeText) { activeText.textContent = `مرتبط بـ ${getPrimaryLabelForHandle(linkedPartnerHandle)}`; activeBanner.classList.remove('hidden'); }
                 if (reqRow) reqRow.classList.add('hidden'); if (outPending) outPending.classList.add('hidden');
             } else {
                 if (profileBadge) profileBadge.classList.add('hidden'); if (activeBanner) activeBanner.classList.add('hidden');
@@ -1340,7 +1391,7 @@
             if (lockBadge) lockBadge.classList.toggle('hidden', !isAnon);
             if (!badge) return;
             if (isAnon) badge.innerHTML = `${ICONS.incognitoIcon} <span>إرسال كمجهول (100%)</span>`;
-            else { const myAv = getAvatarForHandle(userHandle); badge.innerHTML = `${myAv ? `<img src="${myAv}" alt="${userHandle}" class="size-4 rounded-full object-cover shrink-0">` : `<span class="size-1.5 rounded-full bg-[#9f1239]"></span>`} <span class="font-mono uppercase">${userHandle}</span>`; }
+            else { const myAv = getAvatarForHandle(userHandle), label = getPrimaryLabelForHandle(userHandle); badge.innerHTML = `${myAv ? `<img src="${myAv}" alt="${escapeHtml(userHandle)}" class="size-4 rounded-full object-cover shrink-0">` : `<span class="size-1.5 rounded-full bg-[#9f1239]"></span>`} <span class="truncate">${escapeHtml(label)}</span>`; }
         }
 
         function openSendPulseSheet(score) {
@@ -1403,6 +1454,7 @@
             const params = new URLSearchParams(window.location.search), u = params.get('u'), p = params.get('pulse');
             if (u) openFriendProfile(u.toUpperCase()); else if (p === 'incoming') { switchMainView('home'); switchPulseTab('incoming'); }
             if (!userHandle) document.getElementById('profileAlertDot').classList.remove('hidden');
+            const dnInput = document.getElementById('displayNameInput'); if (dnInput && myDisplayName) dnInput.value = myDisplayName;
             trimAvatarsCache(); initConnectionMonitor(); syncMiniIdentityCard(); checkIosInstallHint(); updateSoundUI(); applyProfileSettingsUI(); applyDisguiseHeartAppearance(); refreshAllAvatarsUI(); updateLoveMeterUI(0, false); updateBellBadgeState(); renderPulsesList(); renderFriendsManagePage(); renderRecentSearches(); startRelativeTimeTicker();
         });
 
@@ -1477,8 +1529,19 @@
             db.ref('users/' + user.uid).once('value', snap => {
                 const d = snap.val() || {};
                 if (d.avatar && !myAvatarData) { myAvatarData = d.avatar; localStorage.setItem('feely_user_avatar', myAvatarData); }
+                const cloudName = normalizeDisplayName(d.displayName);
+                if (cloudName && !myDisplayName) {
+                    myDisplayName = cloudName;
+                    localStorage.setItem('feely_display_name', myDisplayName);
+                    const dnInput = document.getElementById('displayNameInput');
+                    if (dnInput) dnInput.value = myDisplayName;
+                }
                 const h = (d.handle || userHandle || '').trim().toUpperCase();
-                if (h) { userHandle = h; localStorage.setItem('feely_user_handle', h); syncMiniIdentityCard(); syncUserSettingsToCloud(); listenForSoulmateState(h); refreshAllAvatarsUI(); setHandleLockedState(h); listenForIncomingPulses(h); listenForSentPulseAcks(h); initPushNotifications(h); }
+                if (h) {
+                    userHandle = h; localStorage.setItem('feely_user_handle', h);
+                    if (myDisplayName) { cacheDisplayNameForHandle(h, myDisplayName); db.ref('displayNames/' + h).set(myDisplayName).catch(() => {}); }
+                    syncMiniIdentityCard(); syncUserSettingsToCloud(); listenForSoulmateState(h); refreshAllAvatarsUI(); setHandleLockedState(h); listenForIncomingPulses(h); listenForSentPulseAcks(h); initPushNotifications(h);
+                }
             });
         });
 
@@ -1536,7 +1599,7 @@
                     const pathsToRemove = [
                         `pulses/${handle}`, `sentPulses/${handle}`, `pulseAcks/${handle}`,
                         `links/${handle}`, `linkRequests/${handle}`, `settings/${handle}`,
-                        `avatars/${handle}`, `stats/${handle}`, `fcmTokens/${handle}`, `handles/${handle}`
+                        `displayNames/${handle}`, `avatars/${handle}`, `stats/${handle}`, `fcmTokens/${handle}`, `handles/${handle}`
                     ];
                     await Promise.all(pathsToRemove.map(p => db.ref(p).remove().catch(() => {})));
                 }
@@ -1570,7 +1633,11 @@
         function registerHandle() {
             const handle = document.getElementById('usernameInput').value.trim().toUpperCase(), alertBox = document.getElementById('handleStatusAlert');
             if (!/^[a-zA-Z0-9_]+$/.test(handle)) { alertBox.textContent = "حروف إنجليزية وأرقام فقط"; return alertBox.classList.remove('hidden'); }
-            db.ref('handles/' + handle).set(currentUser.uid).then(() => { userHandle = handle; localStorage.setItem('feely_user_handle', handle); db.ref('users/' + currentUser.uid + '/handle').set(handle); syncMiniIdentityCard(); syncUserSettingsToCloud(); listenForSoulmateState(handle); setHandleLockedState(handle); listenForIncomingPulses(handle); listenForSentPulseAcks(handle); showToast(`تم تفعيل (${handle})`); }).catch(e => { alertBox.textContent = e.message; alertBox.classList.remove('hidden'); });
+            db.ref('handles/' + handle).set(currentUser.uid).then(() => {
+                userHandle = handle; localStorage.setItem('feely_user_handle', handle); db.ref('users/' + currentUser.uid + '/handle').set(handle);
+                if (myDisplayName) { cacheDisplayNameForHandle(handle, myDisplayName); db.ref('displayNames/' + handle).set(myDisplayName).catch(() => {}); db.ref('users/' + currentUser.uid + '/displayName').set(myDisplayName).catch(() => {}); }
+                syncMiniIdentityCard(); syncUserSettingsToCloud(); listenForSoulmateState(handle); setHandleLockedState(handle); listenForIncomingPulses(handle); listenForSentPulseAcks(handle); showToast(`تم تفعيل (${handle})`);
+            }).catch(e => { alertBox.textContent = e.message; alertBox.classList.remove('hidden'); });
         }
 
         function setHandleLockedState(handle) { const i = document.getElementById('usernameInput'), b = document.getElementById('handleActionBtn'); i.value = handle; i.disabled = true; document.getElementById('profileAlertDot')?.classList.add('hidden'); b.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`; b.onclick = shareMyLink; b.className = "w-full bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-3.5 rounded-2xl text-xs shadow-lg inline-flex items-center justify-center gap-1.5"; }
@@ -1709,6 +1776,10 @@
                 const isUndoArmed = isItemPendingUndo(item, isIncoming) || Boolean(pendingUndoRecord && pendingUndoRecord.key === cardSelectorKey);
                 const avatarUrl = !isAnonSender ? getAvatarForHandle(targetOrSender) : null;
                 if (!isAnonSender && !avatarUrl && targetOrSender) fetchHandleAvatarFromCloud(targetOrSender, () => renderPulsesList());
+                const displayName = !isAnonSender ? getDisplayNameForHandle(targetOrSender) : '';
+                if (!isAnonSender && !displayName && targetOrSender) fetchHandleDisplayNameFromCloud(targetOrSender, () => renderPulsesList());
+                const labelText = isAnonSender ? item.sender : (displayName || targetOrSender);
+                const labelFontClass = (!isAnonSender && displayName) ? 'text-[11.5px] font-bold' : 'font-mono text-[11px] font-black uppercase';
 
                 const avatarHTML = isAnonSender ? `<div class="pulse-avatar-circle">${ICONS.incognitoIcon}</div>` : `<div class="pulse-avatar-circle font-mono text-[10px] font-black text-stone-700">${avatarUrl ? `<img src="${avatarUrl}" alt="${escapeHtml(targetOrSender)}" class="w-full h-full object-cover">` : escapeHtml(targetOrSender.charAt(0))}</div>`;
                 const senderNameClass = isLockedIncoming ? 'pulse-meta-sharp-fade' : (isRevealedNow ? 'text-stone-800 pulse-soft-reveal' : 'text-stone-800');
@@ -1734,7 +1805,7 @@
                             ${avatarHTML}
                             <div class="min-w-0 text-right space-y-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="font-mono text-[11px] font-black uppercase truncate ${senderNameClass}">${escapeHtml(isIncoming ? item.sender : item.target)}</span>
+                                    <span title="${escapeHtml(targetOrSender || '')}" class="${labelFontClass} truncate ${senderNameClass}">${escapeHtml(labelText)}</span>
                                     ${(!isLockedIncoming && item.mood) ? `<span class="text-[9px] bg-[#9f1239]/10 text-[#9f1239] font-bold px-1.5 py-0.5 rounded-full ${isRevealedNow ? 'pulse-soft-reveal' : ''}">${escapeHtml(item.mood)}</span>` : ''}
                                 </div>
                                 <div class="flex items-center gap-1.5 flex-wrap">
