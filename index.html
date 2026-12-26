@@ -190,6 +190,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            overflow: hidden;
             transition: all 0.15s ease;
         }
         .sheet-attach-btn:hover,
@@ -199,43 +200,47 @@
             background: #ffffff;
         }
 
-        .media-platform-chip {
+        .brand-logo-badge {
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: #ffffff;
+            border: 1px solid #e4d8c8;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 5px;
-            padding: 6px 8px;
-            border-radius: 12px;
-            background: #fbf8f5;
-            border: 1px solid #e4d8c8;
-            color: #57534e;
-            font-size: 10px;
-            font-weight: 700;
-            transition: all 0.15s ease;
+            overflow: hidden;
+            flex-shrink: 0;
         }
-        .media-platform-chip.is-selected {
-            border-color: #9f1239;
-            color: #9f1239;
-            background: #ffffff;
+        .brand-logo-badge img {
+            width: 13px;
+            height: 13px;
+            object-fit: contain;
+            display: block;
         }
 
         .pulse-media-link {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 24px;
-            height: 24px;
+            width: 25px;
+            height: 25px;
             border-radius: 9999px;
-            background: #f5efe6;
+            background: #ffffff;
             border: 1px solid #e4d8c8;
-            color: #9f1239;
+            overflow: hidden;
             flex-shrink: 0;
-            transition: all 0.15s ease;
+            transition: transform 0.15s ease, border-color 0.15s ease;
         }
         .pulse-media-link:hover {
-            background: #9f1239;
             border-color: #9f1239;
-            color: #ffffff;
+            transform: scale(1.06);
+        }
+        .pulse-media-link img {
+            width: 14px;
+            height: 14px;
+            object-fit: contain;
+            display: block;
         }
 
         .unified-field-text {
@@ -975,7 +980,7 @@
         </div>
     </nav>
 
-    <!-- نافذة إرسال النبضة (هادئة، بدون مزاج أو إيموجي، مع زر + للمنصات الثلاث) -->
+    <!-- نافذة إرسال النبضة (هادئة، بدون مزاج أو إيموجي، مع تعرّف تلقائي على الروابط الشائعة) -->
     <div id="sendPulseSheetModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="sheet-pop-in bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 space-y-3.5 border border-[#e6dccd] shadow-2xl relative text-right">
             <div class="flex items-center justify-between gap-2">
@@ -998,25 +1003,27 @@
             <div id="sheetFriendsContainer" class="smooth-scroll-list flex gap-2.5 overflow-x-auto pb-0.5 pt-0.5 px-1 hide-scrollbar"></div>
 
             <div id="sheetMediaDrawer" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#e6dccd] p-2.5 space-y-2">
-                <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" data-platform="tiktok" onclick="selectSheetMediaPlatform('tiktok')" class="media-platform-chip">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
-                        <span>TikTok</span>
-                    </button>
-                    <button type="button" data-platform="soundcloud" onclick="selectSheetMediaPlatform('soundcloud')" class="media-platform-chip">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-3"/><path d="M7 17v-6"/><path d="M11 17V7"/><path d="M15 17V9"/><path d="M19 17v-5"/></svg>
-                        <span>SoundCloud</span>
-                    </button>
-                    <button type="button" data-platform="youtube" onclick="selectSheetMediaPlatform('youtube')" class="media-platform-chip">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                        <span>YouTube</span>
-                    </button>
-                </div>
-                <div class="flex items-center gap-1.5 bg-[#ffffff] border border-[#e4d8c8] rounded-xl px-2.5 py-1">
-                    <input type="url" id="sheetMediaUrlInput" dir="ltr" placeholder="https://..." oninput="onMediaUrlInputChange(this.value)" class="w-full bg-transparent text-left text-[11px] font-medium text-slate-700 outline-none">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="sheetDetectedPlatformBadge" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-stone-500">
+                        <span id="sheetDetectedLogoBox" class="brand-logo-badge hidden"></span>
+                        <span id="sheetDetectedLabel">الصق رابطاً للتعرّف عليه تلقائياً</span>
+                    </span>
                     <button type="button" onclick="clearSheetMediaAttachment()" title="إزالة الرابط" class="text-stone-400 hover:text-[#9f1239] p-0.5 shrink-0">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
+                </div>
+                <div class="flex items-center bg-[#ffffff] border border-[#e4d8c8] rounded-xl px-2.5 py-1">
+                    <input type="url" id="sheetMediaUrlInput" dir="ltr" placeholder="https://..." oninput="onMediaUrlInputChange(this.value)" class="w-full bg-transparent text-left text-[11px] font-medium text-slate-700 outline-none">
+                </div>
+                <div class="flex items-center gap-1 flex-wrap pt-0.5">
+                    <span class="text-[9px] text-stone-400">المدعوم:</span>
+                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">YouTube</span>
+                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">SoundCloud</span>
+                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">TikTok</span>
+                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">Spotify</span>
+                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">Instagram</span>
+                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">X</span>
+                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">Snapchat</span>
                 </div>
             </div>
 
@@ -1093,48 +1100,60 @@
 
         function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
 
-        const MEDIA_ALLOWED_HOSTS = {
-            tiktok: ['tiktok.com', 'www.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com', 'm.tiktok.com'],
-            soundcloud: ['soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com', 'on.soundcloud.com'],
-            youtube: ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be']
+        const MEDIA_PLATFORMS = {
+            youtube: { label: 'YouTube', slug: 'youtube', hosts: ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'] },
+            soundcloud: { label: 'SoundCloud', slug: 'soundcloud', hosts: ['soundcloud.com', 'www.soundcloud.com', 'm.soundcloud.com', 'on.soundcloud.com'] },
+            tiktok: { label: 'TikTok', slug: 'tiktok', hosts: ['tiktok.com', 'www.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com', 'm.tiktok.com'] },
+            spotify: { label: 'Spotify', slug: 'spotify', hosts: ['open.spotify.com', 'spotify.com', 'www.spotify.com'] },
+            instagram: { label: 'Instagram', slug: 'instagram', hosts: ['instagram.com', 'www.instagram.com'] },
+            x: { label: 'X', slug: 'x', hosts: ['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com'] },
+            snapchat: { label: 'Snapchat', slug: 'snapchat', hosts: ['snapchat.com', 'www.snapchat.com', 't.snapchat.com'] },
+            applemusic: { label: 'Apple Music', slug: 'applemusic', hosts: ['music.apple.com'] },
+            threads: { label: 'Threads', slug: 'threads', hosts: ['threads.net', 'www.threads.net'] },
+            telegram: { label: 'Telegram', slug: 'telegram', hosts: ['t.me', 'telegram.me', 'telegram.dog'] }
         };
-
-        function detectMediaPlatformFromUrl(rawUrl) {
-            const parsed = parseSafeHttpsUrl(rawUrl);
-            if (!parsed) return null;
-            const host = parsed.hostname.toLowerCase();
-            for (const [platform, hosts] of Object.entries(MEDIA_ALLOWED_HOSTS)) {
-                if (hosts.includes(host)) return platform;
-            }
-            return null;
-        }
 
         function parseSafeHttpsUrl(rawUrl) {
             const trimmed = String(rawUrl || '').trim();
             if (!trimmed) return null;
             try {
                 const u = new URL(trimmed);
-                if (u.protocol !== 'https:') return null;
-                return u;
+                return u.protocol === 'https:' ? u : null;
             } catch (e) { return null; }
         }
 
-        function validateMediaAttachment(platform, rawUrl) {
+        function detectMediaPlatformFromUrl(rawUrl) {
+            const parsed = parseSafeHttpsUrl(rawUrl);
+            if (!parsed) return null;
+            const host = parsed.hostname.toLowerCase();
+            for (const [key, cfg] of Object.entries(MEDIA_PLATFORMS)) {
+                if (cfg.hosts.includes(host)) return key;
+            }
+            return null;
+        }
+
+        function validateMediaAttachment(rawUrl) {
             const trimmed = String(rawUrl || '').trim();
-            if (!trimmed && !platform) return { ok: true, mediaPlatform: null, mediaUrl: null };
+            if (!trimmed) return { ok: true, mediaPlatform: null, mediaUrl: null };
             const parsed = parseSafeHttpsUrl(trimmed);
             if (!parsed) return { ok: false, error: 'أدخل رابطاً يبدأ بـ https://' };
             const detected = detectMediaPlatformFromUrl(trimmed);
-            if (!detected) return { ok: false, error: 'النطاق غير مدعوم (TikTok / SoundCloud / YouTube فقط)' };
-            if (platform && platform !== detected) return { ok: false, error: `الرابط لا يطابق منصة ${platform}` };
+            if (!detected) return { ok: false, error: 'المنصة غير مدعومة حالياً' };
             return { ok: true, mediaPlatform: detected, mediaUrl: parsed.toString() };
         }
 
-        function getMediaPlatformIconSVG(platform) {
-            if (platform === 'tiktok') return '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>';
-            if (platform === 'soundcloud') return '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-3"/><path d="M7 17v-6"/><path d="M11 17V7"/><path d="M15 17V9"/><path d="M19 17v-5"/></svg>';
-            if (platform === 'youtube') return '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
-            return '';
+        function getSimpleIconUrl(platform) {
+            const cfg = MEDIA_PLATFORMS[platform];
+            if (!cfg) return '';
+            return `https://cdn.simpleicons.org/${cfg.slug}`;
+        }
+
+        function buildBrandLogoImgHTML(platform, altText = '') {
+            const cfg = MEDIA_PLATFORMS[platform];
+            if (!cfg) return '';
+            const src = getSimpleIconUrl(platform);
+            const fallbackSvg = `<svg class="w-3.5 h-3.5 text-[#9f1239]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+            return `<img src="${escapeHtml(src)}" alt="${escapeHtml(altText || cfg.label)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=${escapeHtml(JSON.stringify(fallbackSvg))}">`;
         }
 
         function initPwaManifest() {
@@ -1164,6 +1183,7 @@
             trashMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
             undoMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
             lockOutline: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+            plusMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
             defaultUserSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
             defaultHeartSvg: '<svg class="w-8 h-8 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
         };
@@ -1171,7 +1191,7 @@
         const RING_CIRCUMFERENCE = 2 * Math.PI * 45, DOUBLE_TAP_WINDOW_MS = 270, LONG_PRESS_START_DELAY_MS = 240, CANCEL_DRAG_DISTANCE_PX = 72;
         const MAX_AVATARS_CACHE = 28;
         let currentLoveValue = 0, pendingPulseScore = 0, selectedRecipientsInSheet = [];
-        let selectedMediaPlatform = null, isMediaDrawerOpen = false;
+        let detectedMediaPlatform = null, isMediaDrawerOpen = false;
         let chargeDelayTimer = null, chargeStepTimer = null, isChargingHeart = false, isChargeCancelArmed = false;
         let lastHeartTapTimestamp = 0, activePointerCoords = { x: 0, y: 0 }, chargeOriginCoords = { x: 0, y: 0 };
         let isAnonymousMode = false, anonMiniPillTimer = null, currentUser = null;
@@ -1345,23 +1365,48 @@
         function syncSheetSendButtonState() { const btn = document.getElementById('sheetSendBtn'); if (btn) btn.disabled = Boolean(isSendingPulse || selectedRecipientsInSheet.length === 0); }
 
         function syncMediaDrawerUI() {
-            const drawer = document.getElementById('sheetMediaDrawer'), toggleBtn = document.getElementById('sheetMediaToggleBtn');
+            const drawer = document.getElementById('sheetMediaDrawer');
+            const toggleBtn = document.getElementById('sheetMediaToggleBtn');
+            const logoBox = document.getElementById('sheetDetectedLogoBox');
+            const labelEl = document.getElementById('sheetDetectedLabel');
+            const rawUrl = (document.getElementById('sheetMediaUrlInput')?.value || '').trim();
+
             if (drawer) drawer.classList.toggle('hidden', !isMediaDrawerOpen);
-            if (toggleBtn) toggleBtn.classList.toggle('is-active', Boolean(isMediaDrawerOpen || selectedMediaPlatform));
-            document.querySelectorAll('#sheetMediaDrawer .media-platform-chip').forEach(btn => {
-                btn.classList.toggle('is-selected', btn.dataset.platform === selectedMediaPlatform);
-            });
+            if (toggleBtn) {
+                toggleBtn.classList.toggle('is-active', Boolean(isMediaDrawerOpen || detectedMediaPlatform));
+                if (detectedMediaPlatform && MEDIA_PLATFORMS[detectedMediaPlatform]) {
+                    toggleBtn.innerHTML = buildBrandLogoImgHTML(detectedMediaPlatform, MEDIA_PLATFORMS[detectedMediaPlatform].label);
+                } else {
+                    toggleBtn.innerHTML = ICONS.plusMini;
+                }
+            }
+
+            if (logoBox && labelEl) {
+                if (detectedMediaPlatform && MEDIA_PLATFORMS[detectedMediaPlatform]) {
+                    logoBox.innerHTML = buildBrandLogoImgHTML(detectedMediaPlatform, MEDIA_PLATFORMS[detectedMediaPlatform].label);
+                    logoBox.classList.remove('hidden');
+                    labelEl.textContent = MEDIA_PLATFORMS[detectedMediaPlatform].label;
+                    labelEl.className = 'text-[10px] font-bold text-[#9f1239]';
+                } else if (rawUrl) {
+                    logoBox.classList.add('hidden');
+                    labelEl.textContent = 'رابط غير مدعوم';
+                    labelEl.className = 'text-[10px] font-bold text-[#9f1239]';
+                } else {
+                    logoBox.classList.add('hidden');
+                    labelEl.textContent = 'الصق رابطاً للتعرّف عليه تلقائياً';
+                    labelEl.className = 'text-[10px] font-bold text-stone-500';
+                }
+            }
         }
 
         function toggleSheetMediaDrawer() { isMediaDrawerOpen = !isMediaDrawerOpen; syncMediaDrawerUI(); if (isMediaDrawerOpen) document.getElementById('sheetMediaUrlInput')?.focus(); }
-        function selectSheetMediaPlatform(platform) { selectedMediaPlatform = selectedMediaPlatform === platform ? null : platform; syncMediaDrawerUI(); }
-        function onMediaUrlInputChange(rawVal) { const detected = detectMediaPlatformFromUrl(rawVal); if (detected && !selectedMediaPlatform) { selectedMediaPlatform = detected; syncMediaDrawerUI(); } }
-        function clearSheetMediaAttachment() { selectedMediaPlatform = null; const input = document.getElementById('sheetMediaUrlInput'); if (input) input.value = ''; syncMediaDrawerUI(); }
+        function onMediaUrlInputChange(rawVal) { detectedMediaPlatform = detectMediaPlatformFromUrl(rawVal); syncMediaDrawerUI(); }
+        function clearSheetMediaAttachment() { detectedMediaPlatform = null; const input = document.getElementById('sheetMediaUrlInput'); if (input) input.value = ''; syncMediaDrawerUI(); }
 
         function openSendPulseSheet(score) {
             const isAnon = isAnonymousMode || !userHandle, effectiveScore = isAnon ? 100 : score;
             pendingPulseScore = effectiveScore;
-            selectedMediaPlatform = null; isMediaDrawerOpen = false;
+            detectedMediaPlatform = null; isMediaDrawerOpen = false;
             const mediaInput = document.getElementById('sheetMediaUrlInput'); if (mediaInput) mediaInput.value = '';
             syncMediaDrawerUI();
             updateSheetSenderBadge();
@@ -1387,7 +1432,7 @@
             const note = (document.getElementById('loveNote')?.value || '').trim(), targets = [...selectedRecipientsInSheet];
             if (!targets.length) { syncSheetSendButtonState(); return setSheetDeliveryStatus('اختر صديقاً', true); }
             const rawMediaUrl = (document.getElementById('sheetMediaUrlInput')?.value || '').trim();
-            const mediaCheck = validateMediaAttachment(selectedMediaPlatform, rawMediaUrl);
+            const mediaCheck = validateMediaAttachment(rawMediaUrl);
             if (!mediaCheck.ok) { isMediaDrawerOpen = true; syncMediaDrawerUI(); return setSheetDeliveryStatus(mediaCheck.error, true, 2600); }
             const score = (isAnonymousMode || !userHandle) ? 100 : pendingPulseScore;
             sendPulseToMultipleTargets(targets, score, note, {
@@ -1561,9 +1606,10 @@
                 const labelText = isAnonSender ? item.sender : (displayName || targetOrSender);
                 const labelFontClass = (!isAnonSender && displayName) ? 'text-[11.5px] font-bold' : 'font-mono text-[11px] font-black uppercase';
 
-                const verifiedMedia = !isLockedIncoming ? validateMediaAttachment(item.mediaPlatform, item.mediaUrl) : { ok: false };
-                const mediaLinkHTML = (verifiedMedia.ok && verifiedMedia.mediaUrl && verifiedMedia.mediaPlatform)
-                    ? `<a href="${escapeHtml(verifiedMedia.mediaUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(verifiedMedia.mediaPlatform)}" aria-label="${escapeHtml(verifiedMedia.mediaPlatform)}" class="pulse-media-link">${getMediaPlatformIconSVG(verifiedMedia.mediaPlatform)}</a>`
+                const verifiedMedia = !isLockedIncoming ? validateMediaAttachment(item.mediaUrl) : { ok: false };
+                const resolvedPlatform = verifiedMedia.mediaPlatform || item.mediaPlatform;
+                const mediaLinkHTML = (verifiedMedia.ok && verifiedMedia.mediaUrl && resolvedPlatform && MEDIA_PLATFORMS[resolvedPlatform])
+                    ? `<a href="${escapeHtml(verifiedMedia.mediaUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(MEDIA_PLATFORMS[resolvedPlatform].label)}" aria-label="${escapeHtml(MEDIA_PLATFORMS[resolvedPlatform].label)}" class="pulse-media-link">${buildBrandLogoImgHTML(resolvedPlatform, MEDIA_PLATFORMS[resolvedPlatform].label)}</a>`
                     : '';
 
                 const avatarHTML = isAnonSender ? `<div class="pulse-avatar-circle">${ICONS.incognitoIcon}</div>` : `<div class="pulse-avatar-circle font-mono text-[10px] font-black text-stone-700">${avatarUrl ? `<img src="${avatarUrl}" alt="${escapeHtml(targetOrSender)}" class="w-full h-full object-cover">` : escapeHtml(targetOrSender.charAt(0))}</div>`;
