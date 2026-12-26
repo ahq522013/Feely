@@ -62,8 +62,8 @@
         .duo-bond-wrap {
             position: relative;
             display: inline-flex;
-            flex-direction: column;
             align-items: center;
+            justify-content: center;
             flex-shrink: 0;
         }
 
@@ -95,8 +95,10 @@
         .duo-bond-bridge::after { left: -10px; }
 
         .duo-bond-streak-pill {
-            position: relative;
-            margin-top: -8px;
+            position: absolute;
+            bottom: -7px;
+            left: 50%;
+            transform: translateX(-50%);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -243,7 +245,7 @@
             height: 12px;
             object-fit: contain;
             display: block;
-            filter: brightness(0) saturate(100%) invert(14%) sepia(74%) saturate(4736%) hue-rotate(334deg) brightness(86%) contrast(99%);
+            filter: brightness(0) saturate(100%) invert(13%) sepia(84%) saturate(4622%) hue-rotate(334deg) brightness(80%) contrast(104%);
         }
 
         .pulse-actions-strip {
@@ -294,7 +296,7 @@
             height: 13px;
             display: block;
             object-fit: contain;
-            filter: brightness(0) saturate(100%) invert(14%) sepia(74%) saturate(4736%) hue-rotate(334deg) brightness(86%) contrast(99%);
+            filter: brightness(0) saturate(100%) invert(13%) sepia(84%) saturate(4622%) hue-rotate(334deg) brightness(80%) contrast(104%);
         }
 
         .pulse-media-locked {
@@ -358,7 +360,7 @@
         }
         .pulse-inline-action.is-undo-armed {
             color: #9f1239;
-            background: #f5efe6;
+            background: #ffffff;
             border-color: #e4d8c8;
         }
 
@@ -1232,7 +1234,7 @@
         function getSimpleIconUrl(platform) {
             const cfg = MEDIA_PLATFORMS[platform];
             if (!cfg) return '';
-            return `https://cdn.simpleicons.org/${cfg.slug}`;
+            return `https://cdn.simpleicons.org/${cfg.slug}/9f1239`;
         }
 
         function buildBrandLogoImgHTML(platform, altText = '') {
@@ -1371,12 +1373,18 @@
             }
 
             if (myActive) {
+                stopStart?.setAttribute('offset', '0%');
                 stopStart?.setAttribute('stop-color', crimson);
-                stopMid?.setAttribute('stop-color', '#b5566e');
+                stopMid?.setAttribute('offset', '46%');
+                stopMid?.setAttribute('stop-color', crimson);
+                stopEnd?.setAttribute('offset', '56%');
                 stopEnd?.setAttribute('stop-color', gray);
             } else {
+                stopStart?.setAttribute('offset', '44%');
                 stopStart?.setAttribute('stop-color', gray);
-                stopMid?.setAttribute('stop-color', '#b5566e');
+                stopMid?.setAttribute('offset', '54%');
+                stopMid?.setAttribute('stop-color', crimson);
+                stopEnd?.setAttribute('offset', '100%');
                 stopEnd?.setAttribute('stop-color', crimson);
             }
 
