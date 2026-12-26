@@ -1005,7 +1005,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <span id="sheetDetectedPlatformBadge" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-stone-500">
                         <span id="sheetDetectedLogoBox" class="brand-logo-badge hidden"></span>
-                        <span id="sheetDetectedLabel">الصق رابط المشاركة هنا (يُستخرج الرابط فقط)</span>
+                        <span id="sheetDetectedLabel">الصق الرابط هنا</span>
                     </span>
                     <button type="button" onclick="clearSheetMediaAttachment()" title="إزالة الرابط" class="text-stone-400 hover:text-[#9f1239] p-0.5 shrink-0">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1013,16 +1013,6 @@
                 </div>
                 <div class="flex items-center bg-[#ffffff] border border-[#e4d8c8] rounded-xl px-2.5 py-1">
                     <input type="text" id="sheetMediaUrlInput" dir="ltr" placeholder="https://..." oninput="onMediaUrlInputChange(this.value)" class="w-full bg-transparent text-left text-[11px] font-medium text-slate-700 outline-none">
-                </div>
-                <div class="flex items-center gap-1 flex-wrap pt-0.5">
-                    <span class="text-[9px] text-stone-400">المدعوم:</span>
-                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">YouTube</span>
-                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">SoundCloud</span>
-                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">TikTok</span>
-                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">Spotify</span>
-                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">Instagram</span>
-                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">X</span>
-                    <span class="text-[9px] font-semibold text-stone-600 bg-[#f5efe6] border border-[#e6dccd] px-1.5 py-0.5 rounded-full">Snapchat</span>
                 </div>
             </div>
 
@@ -1398,14 +1388,23 @@
                     labelEl.className = 'text-[10px] font-bold text-[#9f1239]';
                 } else {
                     logoBox.classList.add('hidden');
-                    labelEl.textContent = 'الصق رابط المشاركة هنا (يُستخرج الرابط فقط)';
+                    labelEl.textContent = 'الصق الرابط هنا';
                     labelEl.className = 'text-[10px] font-bold text-stone-500';
                 }
             }
         }
 
         function toggleSheetMediaDrawer() { isMediaDrawerOpen = !isMediaDrawerOpen; syncMediaDrawerUI(); if (isMediaDrawerOpen) document.getElementById('sheetMediaUrlInput')?.focus(); }
-        function onMediaUrlInputChange(rawVal) { detectedMediaPlatform = detectMediaPlatformFromUrl(rawVal); syncMediaDrawerUI(); }
+        function onMediaUrlInputChange(rawVal) {
+            const input = document.getElementById('sheetMediaUrlInput');
+            const parsed = parseSafeHttpsUrl(rawVal);
+            const platform = parsed ? detectMediaPlatformFromUrl(parsed.toString()) : null;
+            if (parsed && platform && input && input.value !== parsed.toString()) {
+                input.value = parsed.toString();
+            }
+            detectedMediaPlatform = platform;
+            syncMediaDrawerUI();
+        }
         function clearSheetMediaAttachment() { detectedMediaPlatform = null; const input = document.getElementById('sheetMediaUrlInput'); if (input) input.value = ''; syncMediaDrawerUI(); }
 
         function openSendPulseSheet(score) {
