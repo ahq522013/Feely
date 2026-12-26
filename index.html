@@ -72,9 +72,9 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 58px;
-            height: 28px;
-            padding: 0 9px;
+            min-width: 62px;
+            height: 30px;
+            padding: 0 10px;
             border-radius: 9999px;
             background: #fbf8f5;
             border: 1px solid #e4d8c8;
@@ -96,7 +96,7 @@
 
         .duo-bond-streak-pill {
             position: relative;
-            margin-top: -7px;
+            margin-top: -8px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -113,16 +113,15 @@
             z-index: 2;
         }
 
-        .duo-ring-svg { width: 38px; height: 18px; overflow: visible; }
-        .duo-ring-path {
+        .duo-infinity-svg { width: 42px; height: 20px; overflow: visible; display: block; }
+        .duo-infinity-path {
             fill: none;
             stroke: #a8a29e;
-            stroke-width: 2.15;
+            stroke-width: 2.35;
             stroke-linecap: round;
             stroke-linejoin: round;
-            transition: stroke 0.22s ease;
+            transition: stroke 0.24s ease;
         }
-        .duo-ring-path.is-active { stroke: #9f1239; }
 
         .glass-card {
             background: #f5efe6;
@@ -247,27 +246,43 @@
             filter: brightness(0) saturate(100%) invert(14%) sepia(74%) saturate(4736%) hue-rotate(334deg) brightness(86%) contrast(99%);
         }
 
-        .pulse-row-slot {
+        .pulse-actions-strip {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .pulse-action-cell {
             width: 26px;
             height: 26px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+            box-sizing: border-box;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .pulse-media-link,
+        .pulse-media-locked {
+            width: 26px;
+            height: 26px;
+            box-sizing: border-box;
+            border-radius: 9999px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
             flex-shrink: 0;
         }
 
         .pulse-media-link {
-            width: 26px;
-            height: 26px;
-            border-radius: 9999px;
             background: #fbf8f5;
             border: 1px solid rgba(159, 18, 57, 0.38);
             color: #9f1239;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            flex-shrink: 0;
             transition: transform 0.15s ease, border-color 0.15s ease;
         }
         .pulse-media-link:hover {
@@ -277,22 +292,15 @@
         .pulse-media-link img {
             width: 13px;
             height: 13px;
-            object-fit: contain;
             display: block;
+            object-fit: contain;
             filter: brightness(0) saturate(100%) invert(14%) sepia(74%) saturate(4736%) hue-rotate(334deg) brightness(86%) contrast(99%);
         }
 
         .pulse-media-locked {
-            width: 26px;
-            height: 26px;
-            border-radius: 9999px;
             background: #fbf8f5;
             border: 1px solid #dfd3c3;
             color: #dfd3c3;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
             pointer-events: none;
         }
 
@@ -331,12 +339,14 @@
         }
 
         .pulse-inline-action {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
             width: 26px;
             height: 26px;
+            box-sizing: border-box;
             border-radius: 9999px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            margin: 0;
             color: #a8a29e;
             background: transparent;
             border: 1px solid transparent;
@@ -427,7 +437,8 @@
         }
         .pulse-soft-reveal { animation: softRevealFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-        .heart-tooltip-host { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+        .heart-tooltip-host { position: relative; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; }
+        .heart-tooltip-host svg { display: block; }
         .heart-score-tip {
             position: absolute;
             bottom: calc(100% + 5px);
@@ -683,9 +694,16 @@
                     </div>
                     <div class="duo-bond-wrap">
                         <div id="duoBondBridge" class="duo-bond-bridge" title="حالة ارتباط اليوم">
-                            <svg class="duo-ring-svg" viewBox="0 0 38 18" aria-hidden="true">
-                                <path id="duoMyLoop" class="duo-ring-path" d="M24.2 3.8c3.1 0 5.5 2.3 5.5 5.2s-2.4 5.2-5.5 5.2c-2.6 0-4.4-1.8-6.2-5.2" />
-                                <path id="duoPartnerLoop" class="duo-ring-path" d="M13.8 14.2c-3.1 0-5.5-2.3-5.5-5.2s2.4-5.2 5.5-5.2c2.6 0 4.4 1.8 6.2 5.2" />
+                            <svg class="duo-infinity-svg" viewBox="0 0 42 20" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="duoInfinityGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop id="duoGradStopStart" offset="0%" stop-color="#a8a29e" />
+                                        <stop id="duoGradStopMid" offset="50%" stop-color="#a8a29e" />
+                                        <stop id="duoGradStopEnd" offset="100%" stop-color="#a8a29e" />
+                                    </linearGradient>
+                                </defs>
+                                <path id="duoInfinityPath" class="duo-infinity-path"
+                                      d="M12.2 15.5c-3.8 0-6.7-2.4-6.7-5.5S8.4 4.5 12.2 4.5c5.4 0 12.2 11 17.6 11 3.8 0 6.7-2.4 6.7-5.5s-2.9-5.5-6.7-5.5c-5.4 0-12.2 11-17.6 11z" />
                             </svg>
                         </div>
                         <span id="duoBondStreakPill" class="duo-bond-streak-pill tabular-nums" title="ستريك الارتباط">
@@ -1330,12 +1348,39 @@
             bondStreakListenerRef.on('value', snap => { const d = snap.val() || {}; activeStreaksCache[linkedPartnerHandle] = Number(d.streak) || 0; streakDatesCache[linkedPartnerHandle] = d.lastDate || ''; syncDuoBondCard(); });
         }
 
+        function applyInfinityGradientState(myActive, partnerActive) {
+            const pathEl = document.getElementById('duoInfinityPath');
+            const stopStart = document.getElementById('duoGradStopStart');
+            const stopMid = document.getElementById('duoGradStopMid');
+            const stopEnd = document.getElementById('duoGradStopEnd');
+            if (!pathEl) return;
+
+            const crimson = '#9f1239';
+            const gray = '#a8a29e';
+
+            if (myActive && partnerActive) {
+                pathEl.setAttribute('stroke', crimson);
+            } else if (!myActive && !partnerActive) {
+                pathEl.setAttribute('stroke', gray);
+            } else if (myActive) {
+                if (stopStart) stopStart.setAttribute('stop-color', crimson);
+                if (stopMid) stopMid.setAttribute('stop-color', '#b5566e');
+                if (stopEnd) stopEnd.setAttribute('stop-color', gray);
+                pathEl.setAttribute('stroke', 'url(#duoInfinityGrad)');
+            } else {
+                if (stopStart) stopStart.setAttribute('stop-color', gray);
+                if (stopMid) stopMid.setAttribute('stop-color', '#b5566e');
+                if (stopEnd) stopEnd.setAttribute('stop-color', crimson);
+                pathEl.setAttribute('stroke', 'url(#duoInfinityGrad)');
+            }
+        }
+
         function syncDuoBondCard() {
             const singleCard = document.getElementById('miniIdentityCard'), duoCard = document.getElementById('duoBondCard');
             if (!singleCard || !duoCard) return;
             if (!linkedPartnerHandle) { duoCard.classList.add('hidden'); singleCard.classList.remove('hidden'); return; }
             singleCard.classList.add('hidden'); duoCard.classList.remove('hidden');
-            const myHandleEl = document.getElementById('duoMyHandle'), partnerHandleEl = document.getElementById('duoPartnerHandle'), myAvEl = document.getElementById('duoMyAvatar'), partnerAvEl = document.getElementById('duoPartnerAvatar'), myLoopEl = document.getElementById('duoMyLoop'), partnerLoopEl = document.getElementById('duoPartnerLoop'), bridgeEl = document.getElementById('duoBondBridge'), streakValEl = document.getElementById('duoBondStreakValue');
+            const myHandleEl = document.getElementById('duoMyHandle'), partnerHandleEl = document.getElementById('duoPartnerHandle'), myAvEl = document.getElementById('duoMyAvatar'), partnerAvEl = document.getElementById('duoPartnerAvatar'), bridgeEl = document.getElementById('duoBondBridge'), streakValEl = document.getElementById('duoBondStreakValue');
             if (myHandleEl) { myHandleEl.textContent = getPrimaryLabelForHandle(userHandle) || '---'; myHandleEl.title = userHandle || ''; }
             if (partnerHandleEl) { partnerHandleEl.textContent = getPrimaryLabelForHandle(linkedPartnerHandle); partnerHandleEl.title = linkedPartnerHandle; }
             if (linkedPartnerHandle && !getDisplayNameForHandle(linkedPartnerHandle)) fetchHandleDisplayNameFromCloud(linkedPartnerHandle, () => syncDuoBondCard());
@@ -1349,8 +1394,7 @@
             const partnerSentLocal = incomingPulses.some(p => (p.senderHandle || p.sender || '').toUpperCase() === linkedPartnerHandle && new Date(p.timestamp || 0).toDateString() === todayStr);
             const myActive = Boolean((userHandle && sharedBondLastSent[userHandle] === todayStr) || mySentLocal);
             const partnerActive = Boolean((linkedPartnerHandle && sharedBondLastSent[linkedPartnerHandle] === todayStr) || partnerSentLocal);
-            if (myLoopEl) myLoopEl.classList.toggle('is-active', myActive);
-            if (partnerLoopEl) partnerLoopEl.classList.toggle('is-active', partnerActive);
+            applyInfinityGradientState(myActive, partnerActive);
             if (streakValEl) streakValEl.textContent = String(activeStreaksCache[linkedPartnerHandle] || 0);
             if (bridgeEl) bridgeEl.title = (myActive && partnerActive) ? 'أرسلتما نبضة اليوم' : (myActive ? 'أرسلت اليوم · بانتظار الشريك' : (partnerActive ? 'أرسل الشريك اليوم · بانتظار ردك' : 'بانتظار نبضة اليوم'));
         }
@@ -1403,7 +1447,7 @@
         function handlePulseActionButton(e, isIncoming, index, firebaseKey) { if (e) e.stopPropagation(); const item = isIncoming ? incomingPulses[index] : sentPulses[index]; if (!item) return; const key = firebaseKey || item._fbKey || `idx_${index}_${item.timestamp || 0}`; if (pendingUndoRecord && pendingUndoRecord.key === key) { clearTimeout(pendingUndoRecord.timer); pendingUndoRecord = null; renderPulsesList(); return; } if (pendingUndoRecord) { const prev = pendingUndoRecord; clearTimeout(prev.timer); pendingUndoRecord = null; commitPendingUndoRecord(prev); } const record = { key, isIncoming, index, item, firebaseKey: firebaseKey || item._fbKey || null }; record.timer = setTimeout(() => { if (pendingUndoRecord === record) pendingUndoRecord = null; commitPendingUndoRecord(record); }, 4000); pendingUndoRecord = record; renderPulsesList(); }
         function setSheetDeliveryStatus(text, isError = false, autoHideMs = 2200) { const box = document.getElementById('sheetDeliveryStatus'); if (!box) return; clearTimeout(box._hideTimer); box.textContent = text; box.className = `status-pill-fade text-[10px] font-bold text-right pr-1 ${isError ? 'text-[#9f1239]' : 'text-stone-600'}`; box.classList.remove('hidden'); if (autoHideMs > 0) box._hideTimer = setTimeout(() => box.classList.add('hidden'), autoHideMs); }
         function showHeartScoreTip(el, e) { if (e) e.stopPropagation(); document.querySelectorAll('.heart-tooltip-host.tip-visible').forEach(node => { if (node !== el) node.classList.remove('tip-visible'); }); el.classList.add('tip-visible'); clearTimeout(el._tipTimer); el._tipTimer = setTimeout(() => el.classList.remove('tip-visible'), 1400); }
-        function buildAccurateHeartFill(score, uid, sizeClass = 'w-5 h-5', fillColor = '#9f1239', padClass = 'p-0.5') { const clamped = Math.max(0, Math.min(100, Number(score) || 0)); const heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"; const filledHeight = +(18.35 * (clamped / 100)).toFixed(3), filledTopY = +(21.35 - filledHeight).toFixed(3), clipId = `heartAreaClip_${uid}`; return `<div onclick="showHeartScoreTip(this, event)" title="${clamped}%" class="heart-tooltip-host shrink-0 cursor-pointer select-none ${padClass}"><span class="heart-score-tip tabular-nums">${clamped}%</span><svg class="${sizeClass} shrink-0" viewBox="0 0 24 24"><defs><clipPath id="${clipId}"><rect x="2" y="${filledTopY}" width="20" height="${filledHeight}" /></clipPath></defs><path d="${heartPath}" fill="none" stroke="${fillColor}" stroke-width="1.85" stroke-linejoin="round" /><path d="${heartPath}" fill="${fillColor}" clip-path="url(#${clipId})" /></svg></div>`; }
+        function buildAccurateHeartFill(score, uid, sizeClass = 'w-5 h-5', fillColor = '#9f1239') { const clamped = Math.max(0, Math.min(100, Number(score) || 0)); const heartPath = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"; const filledHeight = +(18.35 * (clamped / 100)).toFixed(3), filledTopY = +(21.35 - filledHeight).toFixed(3), clipId = `heartAreaClip_${uid}`; return `<div onclick="showHeartScoreTip(this, event)" title="${clamped}%" class="heart-tooltip-host shrink-0 cursor-pointer select-none"><span class="heart-score-tip tabular-nums">${clamped}%</span><svg class="${sizeClass} shrink-0" viewBox="0 0 24 24"><defs><clipPath id="${clipId}"><rect x="2" y="${filledTopY}" width="20" height="${filledHeight}" /></clipPath></defs><path d="${heartPath}" fill="none" stroke="${fillColor}" stroke-width="1.85" stroke-linejoin="round" /><path d="${heartPath}" fill="${fillColor}" clip-path="url(#${clipId})" /></svg></div>`; }
         function autoGrowLoveNote(el) { if (el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 96) + 'px'; } }
         function getOrderedFriendsList() { const sentTargets = sentPulses.map(p => (p.target || '').trim().toUpperCase()).filter(Boolean); const pinnedUpper = pinnedFriends.map(h => h.trim().toUpperCase()).filter(Boolean); const combined = [...new Set(linkedPartnerHandle ? [linkedPartnerHandle, ...sentTargets, ...pinnedUpper] : [...sentTargets, ...pinnedUpper])].filter(h => !hiddenFriends.includes(h)); const sortedRest = combined.filter(h => !favoriteFriends.includes(h) && h !== linkedPartnerHandle); if (friendsSortMode === 'streak') sortedRest.sort((a, b) => (activeStreaksCache[b] || 0) - (activeStreaksCache[a] || 0)); return [...(linkedPartnerHandle && combined.includes(linkedPartnerHandle) ? [linkedPartnerHandle] : []), ...favoriteFriends.filter(h => combined.includes(h) && h !== linkedPartnerHandle), ...sortedRest]; }
         function toggleFriendsSortMode() { friendsSortMode = friendsSortMode === 'recent' ? 'streak' : 'recent'; localStorage.setItem('feely_friends_sort', friendsSortMode); renderFriendsManagePage(); }
@@ -1700,10 +1744,10 @@
                 let mediaSlotHTML = '';
                 if (hasMedia) {
                     if (isLockedIncoming) {
-                        mediaSlotHTML = `<span class="pulse-media-locked" aria-hidden="true">${ICONS.paperclipMini}</span>`;
+                        mediaSlotHTML = `<span class="pulse-action-cell"><span class="pulse-media-locked" aria-hidden="true">${ICONS.paperclipMini}</span></span>`;
                     } else {
                         const cfg = MEDIA_PLATFORMS[resolvedPlatform];
-                        mediaSlotHTML = `<a href="${escapeHtml(rawMediaCheck.mediaUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(item.mediaTitle || cfg.label)}" aria-label="${escapeHtml(cfg.label)}" class="pulse-media-link">${buildBrandLogoImgHTML(resolvedPlatform, cfg.label)}</a>`;
+                        mediaSlotHTML = `<span class="pulse-action-cell"><a href="${escapeHtml(rawMediaCheck.mediaUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(item.mediaTitle || cfg.label)}" aria-label="${escapeHtml(cfg.label)}" class="pulse-media-link">${buildBrandLogoImgHTML(resolvedPlatform, cfg.label)}</a></span>`;
                     }
                 }
 
@@ -1716,13 +1760,10 @@
                     : '';
                 const matchedIncoming = (!isIncoming && item.pulseId) ? incomingPulses.find(inc => inc.pulseId === item.pulseId) : null;
                 const isSentOpened = Boolean(item.isOpened || matchedIncoming?.isOpened);
-                const sentReadDotHTML = !isIncoming ? `<span class="pulse-read-dot ${isSentOpened ? 'is-opened' : 'is-pending'}" title="${isSentOpened ? 'مقروءة' : 'مرسلة'}"></span>` : '';
                 const heartNode = isLockedIncoming
-                    ? `<div class="pulse-locked-heart-dim">${buildAccurateHeartFill(0, `${cardKey}_locked`, 'w-5 h-5', '#dfd3c3', 'p-0')}</div>`
-                    : `<div class="${isRevealedNow ? 'pulse-unlocking-heart' : ''}">${buildAccurateHeartFill(item.score, cardKey, 'w-5 h-5', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'), 'p-0')}</div>`;
-                const rightVisualHTML = `<span class="pulse-row-slot">${heartNode}</span>`;
-                const mediaRowHTML = mediaSlotHTML ? `<span class="pulse-row-slot">${mediaSlotHTML}</span>` : '';
-                const actionBtnHTML = `<button type="button" onclick="handlePulseActionButton(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="${isUndoArmed ? 'تراجع' : 'حذف'}" class="pulse-inline-action shrink-0 ${isUndoArmed ? 'is-undo-armed' : ''}">${isUndoArmed ? ICONS.undoMini : ICONS.trashMini}</button>`;
+                    ? `<div class="pulse-locked-heart-dim">${buildAccurateHeartFill(0, `${cardKey}_locked`, 'w-5 h-5', '#dfd3c3')}</div>`
+                    : `<div class="${isRevealedNow ? 'pulse-unlocking-heart' : ''}">${buildAccurateHeartFill(item.score, cardKey, 'w-5 h-5', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'))}</div>`;
+                const actionBtnHTML = `<button type="button" onclick="handlePulseActionButton(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="${isUndoArmed ? 'تراجع' : 'حذف'}" class="pulse-inline-action ${isUndoArmed ? 'is-undo-armed' : ''}">${isUndoArmed ? ICONS.undoMini : ICONS.trashMini}</button>`;
                 const partnerBorderClass = (isIncoming && !isLockedIncoming && isPartnerPulse) ? 'is-partner-opened' : '';
 
                 const pulseCard = document.createElement('div');
@@ -1739,13 +1780,13 @@
                                     ${(!isLockedIncoming && item.mood) ? `<span class="text-[9px] bg-[#9f1239]/10 text-[#9f1239] font-bold px-1.5 py-0.5 rounded-full ${isRevealedNow ? 'pulse-soft-reveal' : ''}">${escapeHtml(item.mood)}</span>` : ''}
                                 </div>
                                 <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span title="${exactTitle}" class="pulse-date-pill tabular-nums tracking-tight ${dateTimeClass}">${sentReadDotHTML}<span>${relativeTime}</span></span>
+                                    <span title="${exactTitle}" class="pulse-date-pill tabular-nums tracking-tight ${dateTimeClass}">${!isIncoming ? `<span class="pulse-read-dot ${isSentOpened ? 'is-opened' : 'is-pending'}" title="${isSentOpened ? 'مقروءة' : 'مرسلة'}"></span>` : ''}<span>${relativeTime}</span></span>
                                 </div>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            ${mediaRowHTML}
-                            ${rightVisualHTML}
+                        <div class="pulse-actions-strip">
+                            ${mediaSlotHTML}
+                            <span class="pulse-action-cell">${heartNode}</span>
                             ${actionBtnHTML}
                         </div>
                     </div>
