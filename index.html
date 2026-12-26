@@ -540,16 +540,19 @@
             </div>
 
             <section id="friendProfileCard" class="hidden glass-card p-4 sm:p-5 relative overflow-hidden space-y-3 border border-[#9f1239]/55">
-                <div class="flex items-center justify-between">
-                    <button type="button" onclick="closeFriendProfile()" class="grid size-7 place-items-center text-slate-600 hover:text-slate-900 bg-[#fbf8f5] rounded-full border border-[#e4d8c8] transition active:scale-95">
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" onclick="closeFriendProfile()" class="grid size-7 place-items-center text-slate-600 hover:text-slate-900 bg-[#fbf8f5] rounded-full border border-[#e4d8c8] transition active:scale-95 shrink-0">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                         </svg>
                     </button>
-                    <span id="friendProfileStreakText" class="hidden inline-flex items-center gap-1 text-xs font-black text-[#9f1239] tabular-nums">
-                        <svg class="w-3.5 h-3.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                        <span>0</span>
-                    </span>
+                    <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                        <span id="friendProfileAnonBadge" class="hidden inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#e4d8c8] bg-[#fbf8f5] text-stone-600"></span>
+                        <span id="friendProfileStreakText" class="hidden inline-flex items-center gap-1 text-xs font-black text-[#9f1239] tabular-nums">
+                            <svg class="w-3.5 h-3.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            <span>0</span>
+                        </span>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between gap-2 bg-[#fbf8f5] rounded-2xl px-3.5 py-3 border border-[#e6dccd]">
@@ -580,7 +583,7 @@
                         <span>إرسال نبضة</span>
                     </button>
                     <button type="button" id="inviteBondRequestBtn" onclick="requestBondFromInviteCard()"
-                            class="px-3.5 py-2.5 rounded-2xl bg-[#fbf8f5] hover:bg-[#efe7dc] text-[#9f1239] border border-[#e4d8c8] font-bold text-xs transition active:scale-95 inline-flex items-center gap-1 shrink-0">
+                            class="px-3.5 py-2.5 rounded-2xl bg-[#fbf8f5] hover:bg-[#efe7dc] text-[#9f1239] border border-[#e4d8c8] font-bold text-xs transition active:scale-95 inline-flex items-center gap-1 shrink-0 disabled:opacity-60">
                         <span>طلب ارتباط</span>
                         <span class="font-black">∞</span>
                     </button>
@@ -1014,7 +1017,8 @@
         let showCounterSetting = localStorage.getItem('feely_show_counter') !== 'false', showLinkBadgeSetting = localStorage.getItem('feely_show_link_badge') !== 'false', allowAnonymousSetting = localStorage.getItem('feely_allow_anonymous') === 'true';
         let linkedPartnerHandle = localStorage.getItem('feely_linked_partner') || null, outgoingLinkTarget = null, incomingLinkRequests = [];
         let activeTab = 'incoming', currentMainView = 'home', isSoundEnabled = localStorage.getItem('feely_sound_enabled') !== 'false';
-        let activeFriendHandle = null, liveSearchTimer = null, isSendingPulse = false, unreadPulsesCount = 0, pendingSoundOnFirstGesture = false;
+        let activeFriendHandle = null, activeFriendLinkedPartner = null, activeFriendAllowsAnon = false;
+        let liveSearchTimer = null, isSendingPulse = false, unreadPulsesCount = 0, pendingSoundOnFirstGesture = false;
         let highlightedIncomingKey = null, recentlyRevealedKey = null, friendsSortMode = localStorage.getItem('feely_friends_sort') || 'recent';
         let incomingPulses = [], sentPulses = JSON.parse(localStorage.getItem('feely_sent_pulses') || '[]'), latestPulseAcksMap = {};
         let dismissedIncomingKeys = JSON.parse(localStorage.getItem('feely_dismissed_incoming') || '[]'), pinnedFriends = JSON.parse(localStorage.getItem('feely_pinned_friends') || '[]');
@@ -1202,9 +1206,19 @@
             const bondBtn = document.getElementById('inviteBondRequestBtn');
             if (guestHint) guestHint.classList.toggle('hidden', Boolean(userHandle));
             if (bondBtn) {
-                if (linkedPartnerHandle && activeFriendHandle === linkedPartnerHandle) { bondBtn.textContent = '∞ مرتبطان'; bondBtn.disabled = true; }
-                else if (outgoingLinkTarget && activeFriendHandle === outgoingLinkTarget) { bondBtn.textContent = 'بانتظار الموافقة'; bondBtn.disabled = true; }
-                else { bondBtn.innerHTML = '<span>طلب ارتباط</span><span class="font-black">∞</span>'; bondBtn.disabled = false; }
+                if (linkedPartnerHandle && activeFriendHandle === linkedPartnerHandle) {
+                    bondBtn.textContent = '∞ مرتبطان';
+                    bondBtn.disabled = true;
+                } else if (activeFriendLinkedPartner && activeFriendLinkedPartner !== userHandle) {
+                    bondBtn.textContent = '∞ مرتبط مسبقاً';
+                    bondBtn.disabled = true;
+                } else if (outgoingLinkTarget && activeFriendHandle === outgoingLinkTarget) {
+                    bondBtn.textContent = 'بانتظار الموافقة';
+                    bondBtn.disabled = true;
+                } else {
+                    bondBtn.innerHTML = '<span>طلب ارتباط</span><span class="font-black">∞</span>';
+                    bondBtn.disabled = false;
+                }
             }
         }
 
@@ -1212,6 +1226,7 @@
         function requestBondFromInviteCard() {
             if (!activeFriendHandle) return;
             if (!userHandle || !currentUser) { switchMainView('profile'); return showToast('فعّل رمزك أولاً لإرسال طلب ارتباط ∞', 'error'); }
+            if (activeFriendLinkedPartner && activeFriendLinkedPartner !== userHandle) return showToast('هذا الحساب مرتبط بشريك آخر (∞)', 'error');
             const input = document.getElementById('soulmateTargetInput'); if (input) input.value = activeFriendHandle;
             sendSoulmateRequest(); syncInviteCardActions();
         }
@@ -1583,16 +1598,70 @@
         }
         function renderRecentSearches() { const s = document.getElementById('recentSearchesSection'), l = document.getElementById('recentSearchesList'); if (!s || !l) return; if (!recentSearches.length) return s.classList.add('hidden'); s.classList.remove('hidden'); l.innerHTML = recentSearches.map(c => `<button type="button" onclick="document.getElementById('searchFriendInput').value='${c}';performFriendLookup('${c}',false)" class="font-mono text-xs font-bold text-slate-700 bg-[#fbf8f5] border border-[#e4d8c8] px-3 py-1 rounded-full">${c}</button>`).join(''); }
         function clearRecentSearches() { recentSearches = []; localStorage.removeItem('feely_recent_searches'); renderRecentSearches(); }
+
         function openFriendProfile(handle) {
             const clean = handle.trim().toUpperCase();
             db.ref('handles/' + clean).once('value', snap => {
                 if (!snap.exists()) return showToast(`(${clean}) غير موجود`, 'error');
-                activeFriendHandle = clean; document.getElementById('friendProfileHandle').textContent = clean;
-                document.getElementById('friendProfileCard').classList.remove('hidden'); document.getElementById('targetIdInput').value = clean;
-                syncInviteCardActions(); switchMainView('home');
+                activeFriendHandle = clean;
+                activeFriendLinkedPartner = null;
+                activeFriendAllowsAnon = false;
+
+                document.getElementById('friendProfileHandle').textContent = clean;
+                document.getElementById('friendProfileCard').classList.remove('hidden');
+                document.getElementById('targetIdInput').value = clean;
+
+                const anonBadge = document.getElementById('friendProfileAnonBadge');
+                const linkBadge = document.getElementById('friendProfileLinkBadge');
+                const avEl = document.getElementById('friendProfileAvatar');
+                const heartsBadge = document.getElementById('friendHeartsReceivedBadge');
+                if (anonBadge) anonBadge.classList.add('hidden');
+                if (linkBadge) { linkBadge.textContent = ''; linkBadge.classList.add('hidden'); }
+                if (avEl) avEl.textContent = clean.charAt(0);
+                fetchHandleAvatarFromCloud(clean, url => {
+                    if (activeFriendHandle === clean && avEl) avEl.innerHTML = `<img src="${url}" alt="${escapeHtml(clean)}" class="w-full h-full object-cover">`;
+                });
+                db.ref('stats/' + clean + '/receivedCount').once('value', cSnap => {
+                    if (activeFriendHandle === clean && heartsBadge) heartsBadge.innerHTML = `${ICONS.heartFill} <span>${cSnap.val() || 0}</span>`;
+                });
+
+                db.ref('settings/' + clean).once('value', sSnap => {
+                    if (activeFriendHandle !== clean) return;
+                    const s = sSnap.val() || {};
+                    activeFriendAllowsAnon = s.allowAnonymous === true;
+                    const canShowLinkBadge = s.showLinkBadge !== false;
+                    if (anonBadge) {
+                        anonBadge.textContent = activeFriendAllowsAnon ? 'يستقبل المجهول' : 'المجهول متوقف';
+                        anonBadge.className = `inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${activeFriendAllowsAnon ? 'border-[#9f1239]/25 bg-[#9f1239]/8 text-[#9f1239]' : 'border-[#e4d8c8] bg-[#fbf8f5] text-stone-500'}`;
+                        anonBadge.classList.remove('hidden');
+                    }
+                    db.ref('links/' + clean).once('value', lSnap => {
+                        if (activeFriendHandle !== clean) return;
+                        const partner = lSnap.val();
+                        activeFriendLinkedPartner = partner ? String(partner).trim().toUpperCase() : null;
+                        if (linkBadge) {
+                            if (activeFriendLinkedPartner && canShowLinkBadge) {
+                                linkBadge.textContent = '∞ مرتبط بشريك';
+                                linkBadge.classList.remove('hidden');
+                            } else {
+                                linkBadge.classList.add('hidden');
+                            }
+                        }
+                        syncInviteCardActions();
+                    });
+                });
+
+                syncInviteCardActions();
+                switchMainView('home');
             });
         }
-        function closeFriendProfile() { activeFriendHandle = null; document.getElementById('friendProfileCard').classList.add('hidden'); }
+
+        function closeFriendProfile() {
+            activeFriendHandle = null;
+            activeFriendLinkedPartner = null;
+            activeFriendAllowsAnon = false;
+            document.getElementById('friendProfileCard').classList.add('hidden');
+        }
         function copyFriendLink() { if (activeFriendHandle) { navigator.clipboard.writeText(window.location.origin + window.location.pathname + '?u=' + activeFriendHandle); showToast(`تم النسخ (${activeFriendHandle})`); } }
         function onTargetInputChange(val) { const clean = val.trim().toUpperCase(); if (isLinkedWith(clean)) checkTargetStreak(clean); renderFriendsManagePage(); }
         function updateSoundUI() { const icon = document.getElementById('soundIcon'), label = document.getElementById('soundLabelText'); if (icon) icon.innerHTML = isSoundEnabled ? ICONS.soundOn : ICONS.soundOff; if (label) label.textContent = isSoundEnabled ? 'مفعّل' : 'مكتوم'; }
