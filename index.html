@@ -980,7 +980,6 @@
         </div>
     </nav>
 
-    <!-- نافذة إرسال النبضة (هادئة، بدون مزاج أو إيموجي، مع تعرّف تلقائي على الروابط الشائعة) -->
     <div id="sendPulseSheetModal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="sheet-pop-in bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 space-y-3.5 border border-[#e6dccd] shadow-2xl relative text-right">
             <div class="flex items-center justify-between gap-2">
@@ -1006,14 +1005,14 @@
                 <div class="flex items-center justify-between gap-2">
                     <span id="sheetDetectedPlatformBadge" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-stone-500">
                         <span id="sheetDetectedLogoBox" class="brand-logo-badge hidden"></span>
-                        <span id="sheetDetectedLabel">الصق رابطاً للتعرّف عليه تلقائياً</span>
+                        <span id="sheetDetectedLabel">الصق رابط المشاركة هنا (يُستخرج الرابط فقط)</span>
                     </span>
                     <button type="button" onclick="clearSheetMediaAttachment()" title="إزالة الرابط" class="text-stone-400 hover:text-[#9f1239] p-0.5 shrink-0">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                 </div>
                 <div class="flex items-center bg-[#ffffff] border border-[#e4d8c8] rounded-xl px-2.5 py-1">
-                    <input type="url" id="sheetMediaUrlInput" dir="ltr" placeholder="https://..." oninput="onMediaUrlInputChange(this.value)" class="w-full bg-transparent text-left text-[11px] font-medium text-slate-700 outline-none">
+                    <input type="text" id="sheetMediaUrlInput" dir="ltr" placeholder="https://..." oninput="onMediaUrlInputChange(this.value)" class="w-full bg-transparent text-left text-[11px] font-medium text-slate-700 outline-none">
                 </div>
                 <div class="flex items-center gap-1 flex-wrap pt-0.5">
                     <span class="text-[9px] text-stone-400">المدعوم:</span>
@@ -1113,11 +1112,17 @@
             telegram: { label: 'Telegram', slug: 'telegram', hosts: ['t.me', 'telegram.me', 'telegram.dog'] }
         };
 
+        function extractFirstHttpsUrl(rawText) {
+            const match = String(rawText || '').match(/https:\/\/[^\s<>)"']+/i);
+            if (!match) return null;
+            return match[0].replace(/[.,!?;:]+$/, '');
+        }
+
         function parseSafeHttpsUrl(rawUrl) {
-            const trimmed = String(rawUrl || '').trim();
-            if (!trimmed) return null;
+            const extracted = extractFirstHttpsUrl(rawUrl);
+            if (!extracted) return null;
             try {
-                const u = new URL(trimmed);
+                const u = new URL(extracted);
                 return u.protocol === 'https:' ? u : null;
             } catch (e) { return null; }
         }
@@ -1132,12 +1137,12 @@
             return null;
         }
 
-        function validateMediaAttachment(rawUrl) {
-            const trimmed = String(rawUrl || '').trim();
+        function validateMediaAttachment(rawText) {
+            const trimmed = String(rawText || '').trim();
             if (!trimmed) return { ok: true, mediaPlatform: null, mediaUrl: null };
             const parsed = parseSafeHttpsUrl(trimmed);
-            if (!parsed) return { ok: false, error: 'أدخل رابطاً يبدأ بـ https://' };
-            const detected = detectMediaPlatformFromUrl(trimmed);
+            if (!parsed) return { ok: false, error: 'لم يُعثر على رابط https:// صحيح' };
+            const detected = detectMediaPlatformFromUrl(parsed.toString());
             if (!detected) return { ok: false, error: 'المنصة غير مدعومة حالياً' };
             return { ok: true, mediaPlatform: detected, mediaUrl: parsed.toString() };
         }
@@ -1389,11 +1394,11 @@
                     labelEl.className = 'text-[10px] font-bold text-[#9f1239]';
                 } else if (rawUrl) {
                     logoBox.classList.add('hidden');
-                    labelEl.textContent = 'رابط غير مدعوم';
+                    labelEl.textContent = 'لم يُعثر على رابط مدعوم';
                     labelEl.className = 'text-[10px] font-bold text-[#9f1239]';
                 } else {
                     logoBox.classList.add('hidden');
-                    labelEl.textContent = 'الصق رابطاً للتعرّف عليه تلقائياً';
+                    labelEl.textContent = 'الصق رابط المشاركة هنا (يُستخرج الرابط فقط)';
                     labelEl.className = 'text-[10px] font-bold text-stone-500';
                 }
             }
@@ -1431,8 +1436,8 @@
         function submitSheetPulse() {
             const note = (document.getElementById('loveNote')?.value || '').trim(), targets = [...selectedRecipientsInSheet];
             if (!targets.length) { syncSheetSendButtonState(); return setSheetDeliveryStatus('اختر صديقاً', true); }
-            const rawMediaUrl = (document.getElementById('sheetMediaUrlInput')?.value || '').trim();
-            const mediaCheck = validateMediaAttachment(rawMediaUrl);
+            const rawMediaInput = (document.getElementById('sheetMediaUrlInput')?.value || '').trim();
+            const mediaCheck = validateMediaAttachment(rawMediaInput);
             if (!mediaCheck.ok) { isMediaDrawerOpen = true; syncMediaDrawerUI(); return setSheetDeliveryStatus(mediaCheck.error, true, 2600); }
             const score = (isAnonymousMode || !userHandle) ? 100 : pendingPulseScore;
             sendPulseToMultipleTargets(targets, score, note, {
