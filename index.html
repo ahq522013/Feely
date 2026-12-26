@@ -185,7 +185,7 @@
             border-radius: 10px;
             background: #f5efe6;
             border: 1px solid #e4d8c8;
-            color: #57534e;
+            color: #78716c;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -193,16 +193,34 @@
             overflow: hidden;
             transition: all 0.15s ease;
         }
-        .sheet-attach-btn:hover,
-        .sheet-attach-btn.is-active {
-            border-color: #9f1239;
+        .sheet-attach-btn:hover {
+            border-color: #cbbba6;
+            color: #57534e;
+            background: #ffffff;
+        }
+        .sheet-attach-btn.is-attached {
+            border-color: rgba(159, 18, 57, 0.45);
             color: #9f1239;
             background: #ffffff;
         }
 
+        .sheet-media-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 100%;
+            padding: 4px 8px;
+            border-radius: 9999px;
+            background: #fbf8f5;
+            border: 1px solid #e4d8c8;
+            color: #57534e;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
         .brand-logo-badge {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             border-radius: 9999px;
             background: #ffffff;
             border: 1px solid #e4d8c8;
@@ -213,8 +231,8 @@
             flex-shrink: 0;
         }
         .brand-logo-badge img {
-            width: 13px;
-            height: 13px;
+            width: 12px;
+            height: 12px;
             object-fit: contain;
             display: block;
         }
@@ -1001,13 +1019,20 @@
 
             <div id="sheetFriendsContainer" class="smooth-scroll-list flex gap-2.5 overflow-x-auto pb-0.5 pt-0.5 px-1 hide-scrollbar"></div>
 
+            <div id="sheetMediaChipRow" class="hidden flex items-center justify-start">
+                <div class="sheet-media-chip">
+                    <span id="sheetMediaChipLogo" class="brand-logo-badge"></span>
+                    <span id="sheetMediaChipTitle" class="truncate max-w-[210px]"></span>
+                    <button type="button" onclick="clearSheetMediaAttachment()" title="إزالة المرفق" class="text-stone-400 hover:text-[#9f1239] shrink-0">
+                        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+
             <div id="sheetMediaDrawer" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#e6dccd] p-2.5 space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                    <span id="sheetDetectedPlatformBadge" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-stone-500">
-                        <span id="sheetDetectedLogoBox" class="brand-logo-badge hidden"></span>
-                        <span id="sheetDetectedLabel">الصق الرابط هنا</span>
-                    </span>
-                    <button type="button" onclick="clearSheetMediaAttachment()" title="إزالة الرابط" class="text-stone-400 hover:text-[#9f1239] p-0.5 shrink-0">
+                    <span id="sheetDetectedLabel" class="text-[10px] font-bold text-stone-500">الصق الرابط هنا</span>
+                    <button type="button" onclick="toggleSheetMediaDrawer()" title="إغلاق" class="text-stone-400 hover:text-slate-700 p-0.5 shrink-0">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                 </div>
@@ -1019,7 +1044,7 @@
             <div class="space-y-1.5">
                 <div class="sheet-note-box flex items-end gap-1.5 px-2 py-1.5">
                     <button type="button" id="sheetMediaToggleBtn" onclick="toggleSheetMediaDrawer()" title="إرفاق رابط" aria-label="إرفاق رابط" class="sheet-attach-btn">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                     </button>
                     <textarea id="loveNote" rows="1" maxlength="140" placeholder="أضف رسالة قصيرة..." oninput="autoGrowLoveNote(this)" class="w-full bg-transparent text-right unified-field-text outline-none py-1 resize-none overflow-hidden leading-snug max-h-24"></textarea>
                     <button type="button" id="sheetSendBtn" onclick="submitSheetPulse()" aria-label="إرسال" class="sheet-inline-send">
@@ -1108,6 +1133,17 @@
             return match[0].replace(/[.,!?;:]+$/, '');
         }
 
+        function extractShareTitleHint(rawText, extractedUrl) {
+            let text = String(rawText || '');
+            if (extractedUrl) text = text.replace(extractedUrl, ' ');
+            text = text
+                .replace(/#[\p{L}\p{N}_]+/gu, ' ')
+                .replace(/(?:^|\s)(?:استمع إلى|عبر\s+\S+|listen to|watch on)/giu, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            return text.slice(0, 46);
+        }
+
         function parseSafeHttpsUrl(rawUrl) {
             const extracted = extractFirstHttpsUrl(rawUrl);
             if (!extracted) return null;
@@ -1178,7 +1214,7 @@
             trashMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
             undoMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
             lockOutline: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
-            plusMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+            paperclipMini: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
             defaultUserSvg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
             defaultHeartSvg: '<svg class="w-8 h-8 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'
         };
@@ -1186,7 +1222,7 @@
         const RING_CIRCUMFERENCE = 2 * Math.PI * 45, DOUBLE_TAP_WINDOW_MS = 270, LONG_PRESS_START_DELAY_MS = 240, CANCEL_DRAG_DISTANCE_PX = 72;
         const MAX_AVATARS_CACHE = 28;
         let currentLoveValue = 0, pendingPulseScore = 0, selectedRecipientsInSheet = [];
-        let detectedMediaPlatform = null, isMediaDrawerOpen = false;
+        let attachedMedia = null, isMediaDrawerOpen = false;
         let chargeDelayTimer = null, chargeStepTimer = null, isChargingHeart = false, isChargeCancelArmed = false;
         let lastHeartTapTimestamp = 0, activePointerCoords = { x: 0, y: 0 }, chargeOriginCoords = { x: 0, y: 0 };
         let isAnonymousMode = false, anonMiniPillTimer = null, currentUser = null;
@@ -1359,60 +1395,67 @@
         function updateSheetSenderBadge() { const badge = document.getElementById('sheetSenderIdentityBadge'), lockBadge = document.getElementById('sheetAnonLockBadge'), isAnon = isAnonymousMode || !userHandle; if (lockBadge) lockBadge.classList.toggle('hidden', !isAnon); if (!badge) return; if (isAnon) badge.innerHTML = `${ICONS.incognitoIcon} <span>إرسال كمجهول</span>`; else { const myAv = getAvatarForHandle(userHandle), label = getPrimaryLabelForHandle(userHandle); badge.innerHTML = `${myAv ? `<img src="${myAv}" alt="${escapeHtml(userHandle)}" class="size-4 rounded-full object-cover shrink-0">` : `<span class="size-1.5 rounded-full bg-[#9f1239]"></span>`} <span class="truncate">${escapeHtml(label)}</span>`; } }
         function syncSheetSendButtonState() { const btn = document.getElementById('sheetSendBtn'); if (btn) btn.disabled = Boolean(isSendingPulse || selectedRecipientsInSheet.length === 0); }
 
-        function syncMediaDrawerUI() {
+        function syncMediaAttachmentUI() {
             const drawer = document.getElementById('sheetMediaDrawer');
             const toggleBtn = document.getElementById('sheetMediaToggleBtn');
-            const logoBox = document.getElementById('sheetDetectedLogoBox');
+            const chipRow = document.getElementById('sheetMediaChipRow');
+            const chipLogo = document.getElementById('sheetMediaChipLogo');
+            const chipTitle = document.getElementById('sheetMediaChipTitle');
             const labelEl = document.getElementById('sheetDetectedLabel');
-            const rawUrl = (document.getElementById('sheetMediaUrlInput')?.value || '').trim();
 
             if (drawer) drawer.classList.toggle('hidden', !isMediaDrawerOpen);
-            if (toggleBtn) {
-                toggleBtn.classList.toggle('is-active', Boolean(isMediaDrawerOpen || detectedMediaPlatform));
-                if (detectedMediaPlatform && MEDIA_PLATFORMS[detectedMediaPlatform]) {
-                    toggleBtn.innerHTML = buildBrandLogoImgHTML(detectedMediaPlatform, MEDIA_PLATFORMS[detectedMediaPlatform].label);
+            if (toggleBtn) toggleBtn.classList.toggle('is-attached', Boolean(attachedMedia && attachedMedia.mediaUrl));
+
+            if (chipRow && chipLogo && chipTitle) {
+                if (attachedMedia && attachedMedia.mediaUrl) {
+                    const cfg = MEDIA_PLATFORMS[attachedMedia.mediaPlatform];
+                    chipLogo.innerHTML = buildBrandLogoImgHTML(attachedMedia.mediaPlatform, cfg?.label || '');
+                    chipTitle.textContent = attachedMedia.mediaTitle || cfg?.label || attachedMedia.mediaUrl;
+                    chipRow.classList.remove('hidden');
                 } else {
-                    toggleBtn.innerHTML = ICONS.plusMini;
+                    chipRow.classList.add('hidden');
                 }
             }
 
-            if (logoBox && labelEl) {
-                if (detectedMediaPlatform && MEDIA_PLATFORMS[detectedMediaPlatform]) {
-                    logoBox.innerHTML = buildBrandLogoImgHTML(detectedMediaPlatform, MEDIA_PLATFORMS[detectedMediaPlatform].label);
-                    logoBox.classList.remove('hidden');
-                    labelEl.textContent = MEDIA_PLATFORMS[detectedMediaPlatform].label;
-                    labelEl.className = 'text-[10px] font-bold text-[#9f1239]';
-                } else if (rawUrl) {
-                    logoBox.classList.add('hidden');
-                    labelEl.textContent = 'لم يُعثر على رابط مدعوم';
-                    labelEl.className = 'text-[10px] font-bold text-[#9f1239]';
-                } else {
-                    logoBox.classList.add('hidden');
-                    labelEl.textContent = 'الصق الرابط هنا';
-                    labelEl.className = 'text-[10px] font-bold text-stone-500';
-                }
+            if (labelEl) {
+                labelEl.textContent = 'الصق الرابط هنا';
+                labelEl.className = 'text-[10px] font-bold text-stone-500';
             }
         }
 
-        function toggleSheetMediaDrawer() { isMediaDrawerOpen = !isMediaDrawerOpen; syncMediaDrawerUI(); if (isMediaDrawerOpen) document.getElementById('sheetMediaUrlInput')?.focus(); }
+        function toggleSheetMediaDrawer() { isMediaDrawerOpen = !isMediaDrawerOpen; syncMediaAttachmentUI(); if (isMediaDrawerOpen) document.getElementById('sheetMediaUrlInput')?.focus(); }
+
         function onMediaUrlInputChange(rawVal) {
             const input = document.getElementById('sheetMediaUrlInput');
+            const extracted = extractFirstHttpsUrl(rawVal);
             const parsed = parseSafeHttpsUrl(rawVal);
             const platform = parsed ? detectMediaPlatformFromUrl(parsed.toString()) : null;
-            if (parsed && platform && input && input.value !== parsed.toString()) {
-                input.value = parsed.toString();
-            }
-            detectedMediaPlatform = platform;
-            syncMediaDrawerUI();
+            if (!parsed || !platform) return;
+
+            const titleHint = extractShareTitleHint(rawVal, extracted);
+            attachedMedia = {
+                mediaPlatform: platform,
+                mediaUrl: parsed.toString(),
+                mediaTitle: titleHint || MEDIA_PLATFORMS[platform].label
+            };
+            if (input) input.value = '';
+            isMediaDrawerOpen = false;
+            syncMediaAttachmentUI();
         }
-        function clearSheetMediaAttachment() { detectedMediaPlatform = null; const input = document.getElementById('sheetMediaUrlInput'); if (input) input.value = ''; syncMediaDrawerUI(); }
+
+        function clearSheetMediaAttachment() {
+            attachedMedia = null;
+            const input = document.getElementById('sheetMediaUrlInput');
+            if (input) input.value = '';
+            syncMediaAttachmentUI();
+        }
 
         function openSendPulseSheet(score) {
             const isAnon = isAnonymousMode || !userHandle, effectiveScore = isAnon ? 100 : score;
             pendingPulseScore = effectiveScore;
-            detectedMediaPlatform = null; isMediaDrawerOpen = false;
+            attachedMedia = null; isMediaDrawerOpen = false;
             const mediaInput = document.getElementById('sheetMediaUrlInput'); if (mediaInput) mediaInput.value = '';
-            syncMediaDrawerUI();
+            syncMediaAttachmentUI();
             updateSheetSenderBadge();
             document.getElementById('sheetNotePercentLabel').textContent = `${effectiveScore}%`;
             document.getElementById('sheetPulseScoreHeart').innerHTML = buildAccurateHeartFill(effectiveScore, `sheet_${Date.now()}`, 'w-5 h-5');
@@ -1435,14 +1478,19 @@
         function submitSheetPulse() {
             const note = (document.getElementById('loveNote')?.value || '').trim(), targets = [...selectedRecipientsInSheet];
             if (!targets.length) { syncSheetSendButtonState(); return setSheetDeliveryStatus('اختر صديقاً', true); }
+            let mediaPayload = attachedMedia;
             const rawMediaInput = (document.getElementById('sheetMediaUrlInput')?.value || '').trim();
-            const mediaCheck = validateMediaAttachment(rawMediaInput);
-            if (!mediaCheck.ok) { isMediaDrawerOpen = true; syncMediaDrawerUI(); return setSheetDeliveryStatus(mediaCheck.error, true, 2600); }
+            if (!mediaPayload && rawMediaInput) {
+                const mediaCheck = validateMediaAttachment(rawMediaInput);
+                if (!mediaCheck.ok) { isMediaDrawerOpen = true; syncMediaAttachmentUI(); return setSheetDeliveryStatus(mediaCheck.error, true, 2600); }
+                mediaPayload = { mediaPlatform: mediaCheck.mediaPlatform, mediaUrl: mediaCheck.mediaUrl, mediaTitle: extractShareTitleHint(rawMediaInput, extractFirstHttpsUrl(rawMediaInput)) || MEDIA_PLATFORMS[mediaCheck.mediaPlatform].label };
+            }
             const score = (isAnonymousMode || !userHandle) ? 100 : pendingPulseScore;
             sendPulseToMultipleTargets(targets, score, note, {
                 fromSheet: true,
-                mediaPlatform: mediaCheck.mediaPlatform,
-                mediaUrl: mediaCheck.mediaUrl,
+                mediaPlatform: mediaPayload?.mediaPlatform || null,
+                mediaUrl: mediaPayload?.mediaUrl || null,
+                mediaTitle: mediaPayload?.mediaTitle || null,
                 onComplete: (sentCount, failed) => {
                     syncSheetSendButtonState();
                     if (sentCount > 0) { setSheetDeliveryStatus('تم الإرسال', false, 900); setTimeout(closeSendPulseSheet, 650); }
@@ -1577,7 +1625,7 @@
                 const target = targets[idx];
                 db.ref('handles/' + target).once('value', snap => {
                     if (!snap.exists()) { failed.push(target); return next(idx + 1); }
-                    const pulseId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, pulseData = { pulseId, target, sender: sender.name, senderHandle: sender.handle, score: enforced, note, mediaPlatform: options.mediaPlatform || null, mediaUrl: options.mediaUrl || null, isOpened: false, openedAt: null, timestamp: Date.now() };
+                    const pulseId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, pulseData = { pulseId, target, sender: sender.name, senderHandle: sender.handle, score: enforced, note, mediaPlatform: options.mediaPlatform || null, mediaUrl: options.mediaUrl || null, mediaTitle: options.mediaTitle || null, isOpened: false, openedAt: null, timestamp: Date.now() };
                     db.ref('pulses/' + target).push(pulseData).then(() => { sentCount++; db.ref('stats/' + target + '/receivedCount').transaction(c => (c || 0) + 1); if (userHandle && !isAnon) db.ref(`sentPulses/${userHandle}/${pulseId}`).set(pulseData).catch(() => {}); sentPulses.unshift(pulseData); if (userHandle && !isAnon && isLinkedWith(target)) recordTargetStreakInCloud(userHandle, target, enforced); next(idx + 1); }).catch(() => { failed.push(target); next(idx + 1); });
                 });
             };
@@ -1613,7 +1661,7 @@
                 const verifiedMedia = !isLockedIncoming ? validateMediaAttachment(item.mediaUrl) : { ok: false };
                 const resolvedPlatform = verifiedMedia.mediaPlatform || item.mediaPlatform;
                 const mediaLinkHTML = (verifiedMedia.ok && verifiedMedia.mediaUrl && resolvedPlatform && MEDIA_PLATFORMS[resolvedPlatform])
-                    ? `<a href="${escapeHtml(verifiedMedia.mediaUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(MEDIA_PLATFORMS[resolvedPlatform].label)}" aria-label="${escapeHtml(MEDIA_PLATFORMS[resolvedPlatform].label)}" class="pulse-media-link">${buildBrandLogoImgHTML(resolvedPlatform, MEDIA_PLATFORMS[resolvedPlatform].label)}</a>`
+                    ? `<a href="${escapeHtml(verifiedMedia.mediaUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(item.mediaTitle || MEDIA_PLATFORMS[resolvedPlatform].label)}" aria-label="${escapeHtml(MEDIA_PLATFORMS[resolvedPlatform].label)}" class="pulse-media-link">${buildBrandLogoImgHTML(resolvedPlatform, MEDIA_PLATFORMS[resolvedPlatform].label)}</a>`
                     : '';
 
                 const avatarHTML = isAnonSender ? `<div class="pulse-avatar-circle">${ICONS.incognitoIcon}</div>` : `<div class="pulse-avatar-circle font-mono text-[10px] font-black text-stone-700">${avatarUrl ? `<img src="${avatarUrl}" alt="${escapeHtml(targetOrSender)}" class="w-full h-full object-cover">` : escapeHtml(targetOrSender.charAt(0))}</div>`;
