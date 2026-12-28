@@ -7,9 +7,7 @@
     <link rel="apple-touch-icon" href="logo-v2.png" />
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#9f1239" />
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#FBF8F5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Feely">
@@ -26,8 +24,8 @@
 
         html, body {
             font-family: 'Readex Pro', sans-serif;
-            background-color: #FBF8F5;
-            background-image: none;
+            background: linear-gradient(180deg, #FBF8F5 0%, #F3EAE0 100%);
+            min-height: 100dvh;
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
@@ -132,8 +130,8 @@
         }
 
         .glass-card {
-            background: #f5efe6;
-            border-radius: 28px;
+            background: rgba(245, 239, 230, 0.92);
+            border-radius: 26px;
             box-shadow: 0 8px 24px -16px rgba(159, 18, 57, 0.10), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
             border: 1px solid #e6dccd;
         }
@@ -666,11 +664,12 @@
         <div onclick="switchMainView('home')" class="flex items-center gap-2 cursor-pointer select-none group shrink-0">
             <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-none">Feely</h1>
             <div class="feely-brand-mark group-active:scale-95">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                <img src="logo-v2.png" alt="Feely" class="w-6 h-6 rounded-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                <svg class="hidden w-5 h-5" viewBox="0 0 24 24" fill="none">
                     <path d="M12 20.4l-1.35-1.22C5.6 14.6 2.3 11.65 2.3 8.15 2.3 5.35 4.45 3.2 7.25 3.2c1.6 0 3.15.74 4.15 1.92 1-1.18 2.55-1.92 4.15-1.92 2.8 0 4.95 2.15 4.95 4.95 0 3.5-3.3 6.45-8.35 11.03L12 20.4z" fill="#9f1239" fill-opacity="0.14" stroke="#9f1239" stroke-width="1.7" stroke-linejoin="round"/>
                     <path d="M6.2 12.2h2.4l1.3-2.6 2.1 5.1 1.6-3.2h3.8" stroke="#9f1239" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                <span class="absolute -bottom-0.5 -left-0.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#FBF8F5]"></span>
+                <span id="headerBrandAlertDot" class="hidden absolute -bottom-0.5 -left-0.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#FBF8F5]"></span>
             </div>
         </div>
     </header>
@@ -842,6 +841,17 @@
                         <p id="authNotice" class="text-[10.5px] text-stone-600 font-semibold">بانتظار أول نبضة مع شريكك <span class="text-[#9f1239] font-black">∞</span></p>
                     </div>
                 </div>
+            </section>
+
+            <section id="feelySummaryCard" class="glass-card px-4 py-3 flex items-center justify-between gap-3">
+                <div class="text-right min-w-0">
+                    <p id="feelySummaryTitle" class="text-[11px] font-bold text-slate-800 truncate">نبضة واحدة يومياً تحافظ على الستريك</p>
+                    <p id="feelySummarySub" class="text-[9.5px] text-stone-500 truncate">إرفاق تلقائي لروابط SoundCloud وYouTube وTikTok</p>
+                </div>
+                <button type="button" onclick="userHandle ? shareMyLink() : switchMainView('profile')"
+                        class="px-3 py-1.5 rounded-full bg-[#fbf8f5] hover:bg-[#efe7dc] text-[#9f1239] border border-[#e4d8c8] text-[10px] font-bold transition active:scale-95 shrink-0">
+                    <span id="feelySummaryCta">مشاركة</span>
+                </button>
             </section>
         </div>
 
@@ -1337,6 +1347,29 @@
 
         function focusSoulmateBondInput() { switchMainView('friends'); setTimeout(() => { const input = document.getElementById('soulmateTargetInput'); if (input) { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus(); } }, 120); }
 
+        function syncSummaryCard() {
+            const titleEl = document.getElementById('feelySummaryTitle');
+            const subEl = document.getElementById('feelySummarySub');
+            const ctaEl = document.getElementById('feelySummaryCta');
+            if (!titleEl || !subEl || !ctaEl) return;
+            if (!userHandle) {
+                titleEl.textContent = 'فعّل رمزك لفتح الستريك والروابط';
+                subEl.textContent = 'خطوة واحدة من «ملفي» للبدء مع شريكك';
+                ctaEl.textContent = 'تفعيل';
+                return;
+            }
+            if (linkedPartnerHandle) {
+                const streakVal = activeStreaksCache[linkedPartnerHandle] || 0;
+                titleEl.textContent = `الارتباط ∞ مع ${getPrimaryLabelForHandle(linkedPartnerHandle)}`;
+                subEl.textContent = `الستريك الحالي ${streakVal} · الواردة ${incomingPulses.length} · المرسلة ${sentPulses.length}`;
+                ctaEl.textContent = 'مشاركة';
+                return;
+            }
+            titleEl.textContent = `الرمز ${userHandle} جاهز للمشاركة`;
+            subEl.textContent = `الواردة ${incomingPulses.length} · المرسلة ${sentPulses.length}`;
+            ctaEl.textContent = 'مشاركة';
+        }
+
         function buildPulsesEmptyStateHTML(isIncoming) {
             if (!userHandle) return `<div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-5 px-4 text-center space-y-2.5"><p id="authNotice" class="text-[10.5px] text-stone-600 font-semibold">فعّل رمزك لبدء الستريك مع شريكك <span class="text-[#9f1239] font-black">∞</span></p><button type="button" onclick="switchMainView('profile')" class="px-3.5 py-1.5 rounded-full bg-[#9f1239] text-white text-[10.5px] font-bold transition active:scale-95">تفعيل الرمز</button></div>`;
             if (linkedPartnerHandle) {
@@ -1410,7 +1443,7 @@
         function syncDuoBondCard() {
             const singleCard = document.getElementById('miniIdentityCard'), duoCard = document.getElementById('duoBondCard');
             if (!singleCard || !duoCard) return;
-            if (!linkedPartnerHandle) { duoCard.classList.add('hidden'); singleCard.classList.remove('hidden'); return; }
+            if (!linkedPartnerHandle) { duoCard.classList.add('hidden'); singleCard.classList.remove('hidden'); syncSummaryCard(); return; }
             singleCard.classList.add('hidden'); duoCard.classList.remove('hidden');
             const myHandleEl = document.getElementById('duoMyHandle'), partnerHandleEl = document.getElementById('duoPartnerHandle'), myAvEl = document.getElementById('duoMyAvatar'), partnerAvEl = document.getElementById('duoPartnerAvatar'), bridgeEl = document.getElementById('duoBondBridge'), streakValEl = document.getElementById('duoBondStreakValue');
             if (myHandleEl) { myHandleEl.textContent = getPrimaryLabelForHandle(userHandle) || '---'; myHandleEl.title = userHandle || ''; }
@@ -1429,6 +1462,7 @@
             applyInfinityGradientState(myActive, partnerActive);
             if (streakValEl) streakValEl.textContent = String(activeStreaksCache[linkedPartnerHandle] || 0);
             if (bridgeEl) bridgeEl.title = (myActive && partnerActive) ? 'أرسلتما نبضة اليوم' : (myActive ? 'أرسلت اليوم · بانتظار الشريك' : (partnerActive ? 'أرسل الشريك اليوم · بانتظار ردك' : 'بانتظار نبضة اليوم'));
+            syncSummaryCard();
         }
 
         function syncInviteCardActions() {
@@ -1444,7 +1478,24 @@
 
         function sendPulseFromInviteCard() { if (!activeFriendHandle) return; setDefaultRecipient(activeFriendHandle); openSendPulseSheet(100); }
         function requestBondFromInviteCard() { if (!activeFriendHandle) return; if (!userHandle || !currentUser) { switchMainView('profile'); return showToast('فعّل رمزك أولاً لإرسال طلب ارتباط ∞', 'error'); } if (activeFriendLinkedPartner && activeFriendLinkedPartner !== userHandle) return showToast('هذا الحساب مرتبط بشريك آخر (∞)', 'error'); const input = document.getElementById('soulmateTargetInput'); if (input) input.value = activeFriendHandle; sendSoulmateRequest(); syncInviteCardActions(); }
-        function syncMiniIdentityCard() { const card = document.getElementById('miniIdentityCard'), display = document.getElementById('miniHandleDisplay'), pill = document.getElementById('miniActivatePill'); if (!card || !display || !pill) return; if (userHandle) { display.textContent = getPrimaryLabelForHandle(userHandle); display.title = userHandle; pill.classList.add('hidden'); card.classList.remove('border-[#9f1239]'); } else { display.textContent = 'فعّل رمزك'; display.title = ''; pill.classList.remove('hidden'); card.classList.add('border-[#9f1239]'); } syncDuoBondCard(); syncInviteCardActions(); }
+        function syncMiniIdentityCard() {
+            const card = document.getElementById('miniIdentityCard'), display = document.getElementById('miniHandleDisplay'), pill = document.getElementById('miniActivatePill'), heartsBadge = document.getElementById('miniHeartsBadge');
+            if (!card || !display || !pill) return;
+            if (userHandle) {
+                display.textContent = getPrimaryLabelForHandle(userHandle);
+                display.title = userHandle;
+                pill.classList.add('hidden');
+                heartsBadge?.classList.toggle('invisible', !showCounterSetting);
+                card.classList.remove('border-[#9f1239]');
+            } else {
+                display.textContent = 'فعّل رمزك';
+                display.title = '';
+                pill.classList.add('hidden');
+                heartsBadge?.classList.add('invisible');
+                card.classList.remove('border-[#9f1239]');
+            }
+            syncDuoBondCard(); syncInviteCardActions(); syncSummaryCard();
+        }
         function isLinkedWith(handle) { const clean = (handle || '').trim().toUpperCase(); return Boolean(linkedPartnerHandle && clean && clean === linkedPartnerHandle); }
 
         function applySoulmateUI() {
@@ -1463,7 +1514,7 @@
         function acceptSoulmateRequest(requesterHandle) { const cleanReq = requesterHandle.trim().toUpperCase(); db.ref('links/' + userHandle).set(cleanReq).then(() => db.ref('links/' + cleanReq).set(userHandle)).then(() => { db.ref('linkRequests/' + userHandle + '/' + cleanReq).remove().catch(() => {}); db.ref('linkRequests/' + cleanReq + '/' + userHandle).remove().catch(() => {}); linkedPartnerHandle = cleanReq; localStorage.setItem('feely_linked_partner', cleanReq); pinnedFriends = [cleanReq, ...pinnedFriends.filter(f => f !== cleanReq)]; localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends)); const targetInput = document.getElementById('targetIdInput'); if (targetInput) targetInput.value = cleanReq; checkTargetStreak(cleanReq); applySoulmateUI(); showToast(`تم الارتباط (∞) مع (${cleanReq})`); }).catch(err => showToast(err.code === 'PERMISSION_DENIED' ? 'تعذر القبول: راجع صلاحيات قاعدة البيانات' : err.message, 'error')); }
         function declineSoulmateRequest(requesterHandle) { const cleanReq = requesterHandle.trim().toUpperCase(); db.ref('linkRequests/' + userHandle + '/' + cleanReq).remove().catch(() => {}); incomingLinkRequests = incomingLinkRequests.filter(h => h !== cleanReq); applySoulmateUI(); }
         function unlinkSoulmate() { const partner = linkedPartnerHandle, pairKey = getFirebasePairKey(userHandle, partner); db.ref('links/' + userHandle).remove().catch(() => {}); db.ref('links/' + partner).once('value', snap => { if (snap.val() === userHandle) db.ref('links/' + partner).remove().catch(() => {}); }); if (pairKey) db.ref('streaks/' + pairKey).remove().catch(() => {}); linkedPartnerHandle = null; sharedBondLastSent = {}; delete activeStreaksCache[partner]; delete streakDatesCache[partner]; localStorage.removeItem('feely_linked_partner'); applySoulmateUI(); showToast(`تم فك الارتباط عن (${partner})`); }
-        function applyProfileSettingsUI() { const setKnob = (btnId, knobId, val) => { const btn = document.getElementById(btnId), knob = document.getElementById(knobId); if (btn && knob) { btn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${val ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'}`; knob.style.transform = val ? 'translateX(0)' : 'translateX(-20px)'; } }; setKnob('toggleCounterVisibilityBtn', 'toggleCounterKnob', showCounterSetting); document.getElementById('profileCounterWrapper')?.classList.toggle('hidden', !showCounterSetting); document.getElementById('miniHeartsBadge')?.classList.toggle('invisible', !showCounterSetting); setKnob('toggleLinkBadgeBtn', 'toggleLinkBadgeKnob', showLinkBadgeSetting); setKnob('toggleAllowAnonBtn', 'toggleAllowAnonKnob', allowAnonymousSetting); applySoulmateUI(); }
+        function applyProfileSettingsUI() { const setKnob = (btnId, knobId, val) => { const btn = document.getElementById(btnId), knob = document.getElementById(knobId); if (btn && knob) { btn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${val ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'}`; knob.style.transform = val ? 'translateX(0)' : 'translateX(-20px)'; } }; setKnob('toggleCounterVisibilityBtn', 'toggleCounterKnob', showCounterSetting); document.getElementById('profileCounterWrapper')?.classList.toggle('hidden', !showCounterSetting); document.getElementById('miniHeartsBadge')?.classList.toggle('invisible', !showCounterSetting || !userHandle); setKnob('toggleLinkBadgeBtn', 'toggleLinkBadgeKnob', showLinkBadgeSetting); setKnob('toggleAllowAnonBtn', 'toggleAllowAnonKnob', allowAnonymousSetting); applySoulmateUI(); }
         function syncUserSettingsToCloud() { if (userHandle) db.ref('settings/' + userHandle).set({ showCounter: showCounterSetting, showLinkBadge: showLinkBadgeSetting, allowAnonymous: allowAnonymousSetting }).catch(() => {}); }
         function toggleCounterVisibilitySetting() { showCounterSetting = !showCounterSetting; localStorage.setItem('feely_show_counter', String(showCounterSetting)); applyProfileSettingsUI(); syncUserSettingsToCloud(); }
         function toggleLinkBadgeVisibilitySetting() { showLinkBadgeSetting = !showLinkBadgeSetting; localStorage.setItem('feely_show_link_badge', String(showLinkBadgeSetting)); applyProfileSettingsUI(); syncUserSettingsToCloud(); }
@@ -1487,7 +1538,7 @@
         function updateStreakReminderBanner(friends) { const banner = document.getElementById('streakReminderBanner'), textEl = document.getElementById('streakReminderText'); if (!banner || !textEl) return; const todayStr = new Date().toDateString(), pending = friends.filter(h => isLinkedWith(h) && (activeStreaksCache[h] || 0) > 0 && (streakDatesCache[h] || '') !== todayStr); if (pending.length > 0) { textEl.textContent = `ستريك الارتباط (∞) بانتظار نبضة اليوم (${pending[0]})`; banner.classList.remove('hidden'); } else banner.classList.add('hidden'); }
         function formatEnglishExactDateTime(ts) { if (!ts) return ''; const d = new Date(ts); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} · ${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}`; }
         function formatFeelyRelativeTime(ts) { if (!ts) return ''; const diffSec = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000)); if (diffSec < 60) return `${diffSec}s`; const diffMin = Math.floor(diffSec / 60); if (diffMin < 60) return `${diffMin}m`; const diffHr = Math.floor(diffMin / 60); if (diffHr < 24) return `${diffHr}h`; const diffDay = Math.floor(diffHr / 24); if (diffDay < 7) return `${diffDay}d`; return formatEnglishExactDateTime(ts); }
-        function updateBellBadgeState() { const badge = document.getElementById('bellBadge'), btn = document.getElementById('notificationBellBtn'); if (!badge || !btn) return; const hasAlert = unreadPulsesCount > 0 || incomingLinkRequests.length > 0; badge.classList.toggle('hidden', !hasAlert); btn.classList.toggle('text-[#9f1239]', hasAlert); }
+        function updateBellBadgeState() { const badge = document.getElementById('bellBadge'), btn = document.getElementById('notificationBellBtn'), brandDot = document.getElementById('headerBrandAlertDot'); if (!badge || !btn) return; const hasAlert = unreadPulsesCount > 0 || incomingLinkRequests.length > 0; badge.classList.toggle('hidden', !hasAlert); btn.classList.toggle('text-[#9f1239]', hasAlert); if (brandDot) brandDot.classList.toggle('hidden', !hasAlert); }
         function handleBellClick() { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().then(p => { if (p === "granted" && userHandle) initPushNotifications(userHandle); }); if (incomingLinkRequests.length > 0) { switchMainView('friends'); showToast(`لديك طلب ارتباط (∞) من (${incomingLinkRequests[0]})`); return; } if (unreadPulsesCount > 0) { unreadPulsesCount = 0; updateBellBadgeState(); focusIncomingPulsesWithCue(true); } else showToast('لا توجد إشعارات جديدة'); }
         function confirmAddRecipient() { const input = document.getElementById('targetIdInput'), code = input.value.trim().toUpperCase(); if (!code) { input.focus(); return showToast('أضف رمز صديق', 'error'); } db.ref('handles/' + code).once('value', snap => { if (!snap.exists()) return showToast(`(${code}) غير موجود`, 'error'); hiddenFriends = hiddenFriends.filter(f => f !== code); localStorage.setItem('feely_hidden_friends', JSON.stringify(hiddenFriends)); if (!pinnedFriends.includes(code)) { pinnedFriends.unshift(code); localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends)); } fetchHandleAvatarFromCloud(code, () => refreshAllAvatarsUI()); input.value = ''; renderFriendsManagePage(); checkTargetStreak(code); showToast(`تمت إضافة (${code})`); }); }
         function removeFriendFromManage(e, handle) { e.stopPropagation(); const clean = handle.trim().toUpperCase(); pinnedFriends = pinnedFriends.filter(f => f !== clean); favoriteFriends = favoriteFriends.filter(f => f !== clean); localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends)); localStorage.setItem('feely_favorite_friends', JSON.stringify(favoriteFriends)); if (!hiddenFriends.includes(clean)) { hiddenFriends.push(clean); localStorage.setItem('feely_hidden_friends', JSON.stringify(hiddenFriends)); } renderFriendsManagePage(); }
@@ -1753,7 +1804,7 @@
         function renderPulsesList() {
             const list = document.getElementById('pulsesList'); list.innerHTML = '';
             const isIncoming = activeTab === 'incoming', currentData = isIncoming ? incomingPulses : sentPulses;
-            if (!currentData.length) { list.innerHTML = buildPulsesEmptyStateHTML(isIncoming); return; }
+            if (!currentData.length) { list.innerHTML = buildPulsesEmptyStateHTML(isIncoming); syncSummaryCard(); return; }
 
             currentData.forEach((item, idx) => {
                 const relativeTime = formatFeelyRelativeTime(item.timestamp), exactTitle = formatEnglishExactDateTime(item.timestamp);
@@ -1826,6 +1877,7 @@
                 `;
                 list.appendChild(pulseCard);
             });
+            syncSummaryCard();
         }
     </script>
 </body>
