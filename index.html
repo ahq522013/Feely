@@ -678,7 +678,7 @@
 
         <div id="viewHome" class="space-y-3.5">
             <div id="miniIdentityCard" onclick="switchMainView('profile')" class="glass-card px-4 py-3 flex items-center justify-between cursor-pointer hover:border-[#d6c8b6] transition active:scale-[0.99]">
-                <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#fbf8f5] border border-[#e6dccd] px-3 py-1 rounded-full tabular-nums" id="miniHeartsBadge">
+                <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#fbf8f5] border border-[#e6dccd] px-3 py-1 rounded-full tabular-nums invisible" id="miniHeartsBadge">
                     <svg class="w-3.5 h-3.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                     <span>0</span>
                 </span>
@@ -824,7 +824,7 @@
                 </div>
             </section>
 
-            <section id="pulsesFeedSection" class="glass-card p-4 sm:p-5 space-y-3">
+            <section id="pulsesFeedSection" class="hidden glass-card p-4 sm:p-5 space-y-3">
                 <div id="pulseTabsTrack" data-active="incoming" class="pulse-tabs-shell">
                     <span class="pulse-tab-thumb" aria-hidden="true"></span>
                     <button id="tabIncomingBtn" onclick="switchPulseTab('incoming')" class="relative z-10 py-1.5 px-2.5 rounded-full text-[10.5px] font-bold transition-colors text-white inline-flex items-center justify-center gap-1">
@@ -836,20 +836,16 @@
                     </button>
                 </div>
 
-                <div id="pulsesList" class="smooth-scroll-list space-y-2.5 max-h-60 overflow-y-auto px-0.5 py-0.5">
-                    <div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-5 px-4 text-center space-y-2.5">
-                        <p id="authNotice" class="text-[10.5px] text-stone-600 font-semibold">بانتظار أول نبضة مع شريكك <span class="text-[#9f1239] font-black">∞</span></p>
-                    </div>
-                </div>
+                <div id="pulsesList" class="smooth-scroll-list space-y-2.5 max-h-60 overflow-y-auto px-0.5 py-0.5"></div>
             </section>
 
-            <section id="feelySummaryCard" class="glass-card px-4 py-3 flex items-center justify-between gap-3">
+            <section id="feelySummaryCard" class="hidden glass-card px-4 py-3 flex items-center justify-between gap-3">
                 <div class="text-right min-w-0">
                     <p id="feelySummaryTitle" class="text-[11px] font-bold text-slate-800 truncate">نبضة واحدة يومياً تحافظ على الستريك</p>
                     <p id="feelySummarySub" class="text-[9.5px] text-stone-500 truncate">إرفاق تلقائي لروابط SoundCloud وYouTube وTikTok</p>
                 </div>
                 <button type="button" onclick="userHandle ? shareMyLink() : switchMainView('profile')"
-                        class="px-3 py-1.5 rounded-full bg-[#fbf8f5] hover:bg-[#efe7dc] text-[#9f1239] border border-[#e4d8c8] text-[10px] font-bold transition active:scale-95 shrink-0">
+                        class="px-3 py-1.5 rounded-full bg-[#9f1239] text-white text-[10px] font-bold transition active:scale-95 shrink-0">
                     <span id="feelySummaryCta">مشاركة</span>
                 </button>
             </section>
@@ -1347,17 +1343,21 @@
 
         function focusSoulmateBondInput() { switchMainView('friends'); setTimeout(() => { const input = document.getElementById('soulmateTargetInput'); if (input) { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus(); } }, 120); }
 
+        function syncHomeSectionsVisibility() {
+            const feedSection = document.getElementById('pulsesFeedSection');
+            const summaryCard = document.getElementById('feelySummaryCard');
+            const isActivated = Boolean(userHandle);
+            const hasPulses = (incomingPulses.length + sentPulses.length) > 0;
+            if (feedSection) feedSection.classList.toggle('hidden', !isActivated && !hasPulses);
+            if (summaryCard) summaryCard.classList.toggle('hidden', !isActivated);
+        }
+
         function syncSummaryCard() {
+            syncHomeSectionsVisibility();
             const titleEl = document.getElementById('feelySummaryTitle');
             const subEl = document.getElementById('feelySummarySub');
             const ctaEl = document.getElementById('feelySummaryCta');
-            if (!titleEl || !subEl || !ctaEl) return;
-            if (!userHandle) {
-                titleEl.textContent = 'فعّل رمزك لفتح الستريك والروابط';
-                subEl.textContent = 'خطوة واحدة من «ملفي» للبدء مع شريكك';
-                ctaEl.textContent = 'تفعيل';
-                return;
-            }
+            if (!titleEl || !subEl || !ctaEl || !userHandle) return;
             if (linkedPartnerHandle) {
                 const streakVal = activeStreaksCache[linkedPartnerHandle] || 0;
                 titleEl.textContent = `الارتباط ∞ مع ${getPrimaryLabelForHandle(linkedPartnerHandle)}`;
@@ -1371,7 +1371,7 @@
         }
 
         function buildPulsesEmptyStateHTML(isIncoming) {
-            if (!userHandle) return `<div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-5 px-4 text-center space-y-2.5"><p id="authNotice" class="text-[10.5px] text-stone-600 font-semibold">فعّل رمزك لبدء الستريك مع شريكك <span class="text-[#9f1239] font-black">∞</span></p><button type="button" onclick="switchMainView('profile')" class="px-3.5 py-1.5 rounded-full bg-[#9f1239] text-white text-[10.5px] font-bold transition active:scale-95">تفعيل الرمز</button></div>`;
+            if (!userHandle) return `<div class="rounded-2xl border border-dashed border-[#d8cbb9] bg-[#fbf8f5] py-4 px-4 text-center"><p id="authNotice" class="text-[10.5px] text-stone-600 font-semibold">بانتظار أول نبضة <span class="text-[#9f1239] font-black">∞</span></p></div>`;
             if (linkedPartnerHandle) {
                 const partnerLabel = escapeHtml(getPrimaryLabelForHandle(linkedPartnerHandle)), streakVal = activeStreaksCache[linkedPartnerHandle] || 0;
                 const promptText = isIncoming ? `بانتظار أول نبضة من شريكك <span class="text-[#9f1239] font-black">∞ ${partnerLabel}</span>` : `ابدأ ستريك اليوم مع شريكك <span class="text-[#9f1239] font-black">∞ ${partnerLabel}</span>`;
