@@ -1626,21 +1626,57 @@
             const ordered = getOrderedFriendsList(), prefilled = (document.getElementById('targetIdInput')?.value || '').trim().toUpperCase();
             selectedRecipientsInSheet = linkedPartnerHandle && ordered.includes(linkedPartnerHandle) && (!prefilled || prefilled === linkedPartnerHandle) ? [linkedPartnerHandle] : (prefilled && ordered.includes(prefilled) ? [prefilled] : (ordered.length ? [ordered[0]] : []));
             renderSheetFriendsList(); syncSheetSendButtonState(); document.getElementById('sendPulseSheetModal').classList.remove('hidden');
+            if (!ordered.length) setTimeout(() => document.getElementById('sheetQuickTargetInput')?.focus(), 60);
         }
 
         function closeSendPulseSheet() { document.getElementById('sendPulseSheetModal')?.classList.add('hidden'); }
         function toggleSheetFriendSelection(handle) { const clean = handle.trim().toUpperCase(); selectedRecipientsInSheet = selectedRecipientsInSheet.includes(clean) ? selectedRecipientsInSheet.filter(h => h !== clean) : [...selectedRecipientsInSheet, clean]; renderSheetFriendsList(); syncSheetSendButtonState(); }
 
+        function onSheetQuickTargetInput(rawVal) {
+            const clean = String(rawVal || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+            const input = document.getElementById('sheetQuickTargetInput');
+            if (input && input.value !== clean) input.value = clean;
+            selectedRecipientsInSheet = clean ? [clean] : [];
+            syncSheetSendButtonState();
+        }
+
+        function openFriendsFromSheet() {
+            closeSendPulseSheet();
+            switchMainView('friends');
+            setTimeout(() => {
+                const input = document.getElementById('targetIdInput');
+                if (input) { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); input.focus(); }
+            }, 140);
+        }
+
         function renderSheetFriendsList() {
             const container = document.getElementById('sheetFriendsContainer'); if (!container) return; const ordered = getOrderedFriendsList();
-            if (!ordered.length) { container.innerHTML = `<p class="text-[11px] text-stone-500 py-2 w-full text-center">لا يوجد أصدقاء مضافون</p>`; return; }
+            if (!ordered.length) {
+                const preset = selectedRecipientsInSheet[0] || '';
+                container.className = 'space-y-2 pb-0.5 pt-0.5';
+                container.innerHTML = `
+                    <div class="flex items-center justify-between px-1">
+                        <button type="button" onclick="openFriendsFromSheet()" title="إضافة صديق" aria-label="إضافة صديق" class="size-6 rounded-full bg-[#fbf8f5] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#e4d8c8] flex items-center justify-center transition active:scale-90">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        </button>
+                        <span class="text-[10.5px] font-semibold text-stone-500">لا يوجد أصدقاء مضافون</span>
+                    </div>
+                    <div class="white-compact-box bg-[#ffffff] flex items-center gap-2 px-3 py-1.5">
+                        <input type="text" id="sheetQuickTargetInput" value="${escapeHtml(preset)}" placeholder="أدخل رمز المستلم..." autocapitalize="characters" autocomplete="off" oninput="onSheetQuickTargetInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitSheetPulse();}" class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase">
+                    </div>
+                `;
+                return;
+            }
+            container.className = 'smooth-scroll-list flex gap-2.5 overflow-x-auto pb-0.5 pt-0.5 px-1 hide-scrollbar';
             container.innerHTML = '';
             ordered.forEach(handle => { const isSelected = selectedRecipientsInSheet.includes(handle), linked = isLinkedWith(handle), streakVal = linked ? (activeStreaksCache[handle] || 0) : 0, avatarUrl = getAvatarForHandle(handle); const btn = document.createElement('button'); btn.type = 'button'; btn.onclick = () => toggleSheetFriendSelection(handle); btn.className = "flex flex-col items-center gap-1 shrink-0 transition active:scale-90 group"; btn.innerHTML = `<div class="relative"><div class="size-9 rounded-full border ${isSelected ? 'border-[#9f1239] bg-[#FBF8F5] text-[#9f1239]' : 'border-[#e4d8c8] bg-[#f5efe6] text-stone-700'} flex items-center justify-center font-mono text-xs font-black overflow-hidden">${avatarUrl ? `<img src="${avatarUrl}" alt="${handle}" class="w-full h-full object-cover">` : handle.charAt(0)}</div>${linked ? `<span class="streak-pill absolute -bottom-1 left-1/2 -translate-x-1/2 bg-[#9f1239] text-white border border-[#f5efe6] text-[8px] font-black px-1 rounded-full tabular-nums">${streakVal}</span>` : ''}</div><span class="font-mono text-[9.5px] ${isSelected ? 'font-black text-[#9f1239]' : 'font-bold text-stone-600'} uppercase max-w-[54px] truncate mt-0.5">${linked ? '∞ ' : ''}${handle}</span>`; container.appendChild(btn); });
         }
 
         function submitSheetPulse() {
+            const quickInputVal = (document.getElementById('sheetQuickTargetInput')?.value || '').trim().toUpperCase();
+            if (quickInputVal && !selectedRecipientsInSheet.length) selectedRecipientsInSheet = [quickInputVal];
             const note = (document.getElementById('loveNote')?.value || '').trim(), targets = [...selectedRecipientsInSheet];
-            if (!targets.length) { syncSheetSendButtonState(); return setSheetDeliveryStatus('اختر صديقاً', true); }
+            if (!targets.length) { syncSheetSendButtonState(); return setSheetDeliveryStatus('أدخل رمز المستلم أو اختر صديقاً', true); }
             let mediaPayload = attachedMedia;
             const rawMediaInput = (document.getElementById('sheetMediaUrlInput')?.value || '').trim();
             if (!mediaPayload && rawMediaInput) {
@@ -1657,7 +1693,7 @@
                 onComplete: (sentCount, failed) => {
                     syncSheetSendButtonState();
                     if (sentCount > 0) { setSheetDeliveryStatus('تم الإرسال', false, 900); setTimeout(closeSendPulseSheet, 650); }
-                    else if (failed.length) setSheetDeliveryStatus('المستقبِل لا يقبل المجهول أو تعذر الإرسال', true, 2400);
+                    else if (failed.length) setSheetDeliveryStatus('الرمز غير موجود أو المستقبِل لا يقبل المجهول', true, 2400);
                 }
             });
         }
