@@ -2031,7 +2031,16 @@
                 onComplete: (sentCount, failed) => {
                     syncSheetSendButtonState();
                     if (sentCount > 0) { setSheetDeliveryStatus('تم الإرسال', false, 900); setTimeout(closeSendPulseSheet, 650); }
-                    else if (failed.length) setSheetDeliveryStatus('الرمز غير موجود أو المستقبِل لا يقبل المجهول', true, 2800);
+                    else if (failed.length) {
+                        const reasons = new Set(failed.map(f => f?.reason).filter(Boolean));
+                        if (reasons.has('permission_denied') || reasons.has('read_denied')) {
+                            setSheetDeliveryStatus('تعذر الإرسال: راجع صلاحيات pulses وhandles', true, 2800);
+                        } else if (reasons.has('not_found')) {
+                            setSheetDeliveryStatus('الرمز غير مسجّل في قاعدة البيانات', true, 2800);
+                        } else {
+                            setSheetDeliveryStatus('تعذر إرسال النبضة حالياً', true, 2800);
+                        }
+                    }
                 }
             });
         }
@@ -2234,9 +2243,12 @@
                 if (idx >= targets.length) { isSendingPulse = false; syncSheetSendButtonState(); localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses)); syncDuoBondCard(); renderFriendsManagePage(); if (activeTab === 'sent') renderPulsesList(); if (sentCount > 0) triggerFloatingHearts(12); return options.onComplete?.(sentCount, failed); }
                 const target = targets[idx];
                 db.ref('handles/' + target).once('value', snap => {
-                    if (!snap.exists()) { failed.push(target); return next(idx + 1); }
+                    if (!snap.exists()) { failed.push({ target, reason: 'not_found' }); return next(idx + 1); }
                     const pulseId = `p_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, pulseData = { pulseId, target, sender: sender.name, senderHandle: sender.handle, score: enforced, note, mediaPlatform: options.mediaPlatform || null, mediaUrl: options.mediaUrl || null, mediaTitle: options.mediaTitle || null, isOpened: false, openedAt: null, timestamp: Date.now() };
-                    db.ref('pulses/' + target).push(pulseData).then(() => { sentCount++; db.ref('stats/' + target + '/receivedCount').transaction(c => (c || 0) + 1); if (userHandle && !isAnon) db.ref(`sentPulses/${userHandle}/${pulseId}`).set(pulseData).catch(() => {}); sentPulses.unshift(pulseData); if (userHandle && !isAnon && isLinkedWith(target)) recordTargetStreakInCloud(userHandle, target, enforced); next(idx + 1); }).catch(() => { failed.push(target); next(idx + 1); });
+                    db.ref('pulses/' + target).push(pulseData).then(() => { sentCount++; db.ref('stats/' + target + '/receivedCount').transaction(c => (c || 0) + 1); if (userHandle && !isAnon) db.ref(`sentPulses/${userHandle}/${pulseId}`).set(pulseData).catch(() => {}); sentPulses.unshift(pulseData); if (userHandle && !isAnon && isLinkedWith(target)) recordTargetStreakInCloud(userHandle, target, enforced); next(idx + 1); }).catch(err => { failed.push({ target, reason: err?.code === 'PERMISSION_DENIED' ? 'permission_denied' : 'write_failed' }); next(idx + 1); });
+                }, err => {
+                    failed.push({ target, reason: err?.code === 'PERMISSION_DENIED' ? 'read_denied' : 'read_failed' });
+                    next(idx + 1);
                 });
             };
             next(0);
