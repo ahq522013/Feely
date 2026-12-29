@@ -63,23 +63,6 @@
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .duo-side-pill {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            min-width: 0;
-            flex: 1;
-            padding: 4px 7px;
-            border-radius: 9999px;
-            background: #fbf8f5;
-            border: 1px solid #e4d8c8;
-            transition: all 0.2s ease;
-        }
-
-        .duo-side-pill.is-partner {
-            justify-content: flex-end;
-        }
-
         .duo-bond-wrap,
         .duo-partner-slot {
             overflow: visible;
@@ -100,8 +83,6 @@
             opacity: 0;
             transform: translateX(-14px);
             margin-inline: 0;
-            padding-inline: 0;
-            border-color: transparent;
             pointer-events: none;
         }
 
@@ -115,11 +96,10 @@
         .duo-bond-wrap {
             position: relative;
             display: inline-flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            margin-inline: 6px;
+            margin-inline: 4px;
         }
 
         .duo-bond-bridge {
@@ -127,9 +107,9 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 62px;
-            height: 30px;
-            padding: 0 10px;
+            min-width: 56px;
+            height: 28px;
+            padding: 0 8px;
             border-radius: 9999px;
             background: #fbf8f5;
             border: 1px solid #e4d8c8;
@@ -141,28 +121,29 @@
             content: "";
             position: absolute;
             top: 50%;
-            width: 14px;
-            height: 1.5px;
+            width: 10px;
+            height: 1px;
             background: #dfd3c3;
             transform: translateY(-50%);
         }
-        .duo-bond-bridge::before { right: -14px; }
-        .duo-bond-bridge::after { left: -14px; }
+        .duo-bond-bridge::before { right: -10px; }
+        .duo-bond-bridge::after { left: -10px; }
 
         .duo-bond-streak-pill {
-            position: static;
-            transform: none;
-            margin-top: 4px;
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 24px;
-            height: 16px;
-            padding: 0 6px;
+            min-width: 20px;
+            height: 14px;
+            padding: 0 5px;
             border-radius: 9999px;
             background: #9f1239;
             border: 1.5px solid #f5efe6;
-            font-size: 9px;
+            font-size: 8.5px;
             font-weight: 800;
             color: #ffffff;
             line-height: 1;
@@ -182,12 +163,12 @@
         .duo-handle-input {
             width: 100%;
             min-width: 0;
-            background: transparent;
-            border: 1px solid transparent;
+            background: #fbf8f5;
+            border: 1px solid #e4d8c8;
             border-radius: 9999px;
-            padding: 4px 6px;
+            padding: 5px 9px;
             font-family: 'Readex Pro', sans-serif;
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 600;
             color: #0f172a;
             text-transform: uppercase;
@@ -201,8 +182,8 @@
             color: #8c8275;
         }
         .duo-handle-input:focus {
-            background: #ffffff;
             border-color: #9f1239;
+            background: #ffffff;
             box-shadow: 0 0 0 2px rgba(159, 18, 57, 0.10);
         }
         .duo-handle-input:disabled {
@@ -210,7 +191,7 @@
             border-color: transparent;
             padding-inline: 2px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 800;
             cursor: default;
         }
@@ -809,7 +790,7 @@
         <div id="viewHome" class="space-y-3.5">
             <div id="duoBondCard" class="duo-bond-card is-unactivated glass-card px-3 py-2.5 space-y-2 transition">
                 <div class="flex items-center justify-between gap-1.5">
-                    <div class="duo-side-pill">
+                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
                         <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] cursor-pointer"></div>
                         <div class="relative flex items-center min-w-0 flex-1">
                             <input id="duoMyHandleInput" type="text" dir="auto" placeholder="اختر رمزك" autocapitalize="characters" autocomplete="off"
@@ -837,7 +818,7 @@
                         </span>
                     </div>
 
-                    <div class="duo-partner-slot duo-side-pill is-partner">
+                    <div class="duo-partner-slot flex items-center gap-1.5 min-w-0 flex-1 justify-end">
                         <input id="duoPartnerHandleInput" type="text" dir="auto" placeholder="رمز الشريك" autocapitalize="characters" autocomplete="off"
                                onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSoulmateRequestFromBondCard();}"
                                class="duo-handle-input text-left" />
