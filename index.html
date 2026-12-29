@@ -1786,7 +1786,37 @@
 
         function listenForSoulmateState(handle) { const cleanHandle = handle.trim().toUpperCase(); db.ref('links/' + cleanHandle).on('value', snap => { const partner = snap.val(); linkedPartnerHandle = partner ? String(partner).trim().toUpperCase() : null; if (linkedPartnerHandle) { localStorage.setItem('feely_linked_partner', linkedPartnerHandle); outgoingLinkTarget = null; if (!pinnedFriends.includes(linkedPartnerHandle)) { pinnedFriends.unshift(linkedPartnerHandle); localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends)); } const targetInput = document.getElementById('targetIdInput'); if (targetInput && !targetInput.value.trim()) targetInput.value = linkedPartnerHandle; checkTargetStreak(linkedPartnerHandle); } else localStorage.removeItem('feely_linked_partner'); applySoulmateUI(); }); db.ref('linkRequests/' + cleanHandle).on('value', snap => { const data = snap.val() || {}; incomingLinkRequests = Object.keys(data).filter(k => data[k]).map(k => k.trim().toUpperCase()); applySoulmateUI(); }); }
         function sendSoulmateRequest() { if (!userHandle || !currentUser) return showToast('فعّل رمزك أولاً من صفحة ملفي', 'error'); if (linkedPartnerHandle) return showToast(`أنت مرتبط بـ (${linkedPartnerHandle})`, 'error'); const input = document.getElementById('soulmateTargetInput'), target = (input?.value || '').trim().toUpperCase(); if (!target) return showToast('أدخل رمز الشريك', 'error'); if (target === userHandle) return showToast('لا يمكنك الارتباط برمزك نفسه', 'error'); db.ref('handles/' + target).once('value', snap => { if (!snap.exists()) return showToast(`(${target}) غير موجود`, 'error'); db.ref('linkRequests/' + target + '/' + userHandle).set({ from: userHandle, timestamp: Date.now() }).then(() => { outgoingLinkTarget = target; if (input) input.value = ''; applySoulmateUI(); showToast(`تم إرسال طلب ارتباط (∞) إلى (${target})`); }).catch(err => showToast(err.code === 'PERMISSION_DENIED' ? 'تعذر الإرسال: راجع صلاحيات قاعدة البيانات' : err.message, 'error')); }); }
-        function acceptSoulmateRequest(requesterHandle) { const cleanReq = requesterHandle.trim().toUpperCase(); db.ref('links/' + userHandle).set(cleanReq).then(() => db.ref('links/' + cleanReq).set(userHandle)).then(() => { db.ref('linkRequests/' + userHandle + '/' + cleanReq).remove().catch(() => {}); db.ref('linkRequests/' + cleanReq + '/' + userHandle).remove().catch(() => {}); linkedPartnerHandle = cleanReq; localStorage.setItem('feely_linked_partner', cleanReq); pinnedFriends = [cleanReq, ...pinnedFriends.filter(f => f !== cleanReq)]; localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends)); const targetInput = document.getElementById('targetIdInput'); if (targetInput) targetInput.value = cleanReq; checkTargetStreak(cleanReq); applySoulmateUI(); showToast(`تم الارتباط (∞) مع (${cleanReq})`); }).catch(err => showToast(err.code === 'PERMISSION_DENIED' ? 'تعذر القبول: راجع صلاحيات قاعدة البيانات' : err.message, 'error')); }
+
+        async function acceptSoulmateRequest(requesterHandle) {
+            const cleanReq = requesterHandle.trim().toUpperCase();
+            try {
+                await db.ref('links/' + userHandle).set(cleanReq);
+                linkedPartnerHandle = cleanReq;
+                localStorage.setItem('feely_linked_partner', cleanReq);
+                pinnedFriends = [cleanReq, ...pinnedFriends.filter(f => f !== cleanReq)];
+                localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends));
+                const targetInput = document.getElementById('targetIdInput');
+                if (targetInput) targetInput.value = cleanReq;
+                checkTargetStreak(cleanReq);
+                applySoulmateUI();
+
+                const results = await Promise.allSettled([
+                    db.ref('links/' + cleanReq).set(userHandle),
+                    db.ref('linkRequests/' + userHandle + '/' + cleanReq).remove(),
+                    db.ref('linkRequests/' + cleanReq + '/' + userHandle).remove()
+                ]);
+
+                const hasPermissionIssue = results.some(r => r.status === 'rejected' && r.reason?.code === 'PERMISSION_DENIED');
+                if (hasPermissionIssue) {
+                    showToast(`تم الارتباط (∞) لديك، لكن راجع صلاحيات الطرف الآخر`);
+                } else {
+                    showToast(`تم الارتباط (∞) مع (${cleanReq})`);
+                }
+            } catch (err) {
+                showToast(err?.code === 'PERMISSION_DENIED' ? 'تعذر القبول: راجع صلاحيات قاعدة البيانات' : (err?.message || 'تعذر القبول'), 'error');
+            }
+        }
+
         function declineSoulmateRequest(requesterHandle) { const cleanReq = requesterHandle.trim().toUpperCase(); db.ref('linkRequests/' + userHandle + '/' + cleanReq).remove().catch(() => {}); incomingLinkRequests = incomingLinkRequests.filter(h => h !== cleanReq); applySoulmateUI(); }
         function unlinkSoulmate() { const partner = linkedPartnerHandle, pairKey = getFirebasePairKey(userHandle, partner); db.ref('links/' + userHandle).remove().catch(() => {}); db.ref('links/' + partner).once('value', snap => { if (snap.val() === userHandle) db.ref('links/' + partner).remove().catch(() => {}); }); if (pairKey) db.ref('streaks/' + pairKey).remove().catch(() => {}); linkedPartnerHandle = null; sharedBondLastSent = {}; delete activeStreaksCache[partner]; delete streakDatesCache[partner]; localStorage.removeItem('feely_linked_partner'); applySoulmateUI(); showToast(`تم فك الارتباط عن (${partner})`); }
         function applyProfileSettingsUI() { const setKnob = (btnId, knobId, val) => { const btn = document.getElementById(btnId), knob = document.getElementById(knobId); if (btn && knob) { btn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${val ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'}`; knob.style.transform = val ? 'translateX(0)' : 'translateX(-20px)'; } }; setKnob('toggleCounterVisibilityBtn', 'toggleCounterKnob', showCounterSetting); document.getElementById('profileCounterWrapper')?.classList.toggle('hidden', !showCounterSetting); setKnob('toggleLinkBadgeBtn', 'toggleLinkBadgeKnob', showLinkBadgeSetting); setKnob('toggleAllowAnonBtn', 'toggleAllowAnonKnob', allowAnonymousSetting); applySoulmateUI(); }
