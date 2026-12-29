@@ -761,9 +761,11 @@
                 <div class="flex items-center justify-between gap-1.5">
                     <div class="flex items-center gap-1.5 min-w-0 flex-1">
                         <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] cursor-pointer"></div>
-                        <input id="duoMyHandleInput" type="text" dir="auto" placeholder="اختر رمزك" autocapitalize="characters" autocomplete="off"
-                               onkeydown="if(event.key==='Enter'){event.preventDefault(); activateHandleFromBondCard();}"
-                               class="duo-handle-input text-right" />
+                        <div class="relative flex items-center min-w-0 flex-1">
+                            <input id="duoMyHandleInput" type="text" dir="auto" placeholder="اختر رمزك" autocapitalize="characters" autocomplete="off"
+                                   onkeydown="if(event.key==='Enter'){event.preventDefault(); activateHandleFromBondCard();}"
+                                   class="duo-handle-input text-right" />
+                        </div>
                     </div>
 
                     <div onclick="switchMainView('friends')" class="duo-bond-wrap cursor-pointer">
@@ -1402,7 +1404,110 @@
         let favoriteFriends = JSON.parse(localStorage.getItem('feely_favorite_friends') || '[]'), hiddenFriends = JSON.parse(localStorage.getItem('feely_hidden_friends') || '[]');
         let recentSearches = JSON.parse(localStorage.getItem('feely_recent_searches') || '[]'), isFirstPulseLoad = true, activeStreaksCache = {}, streakDatesCache = {};
         let sharedBondLastSent = {}, bondListenerRef = null, bondStreakListenerRef = null, pendingUndoRecord = null, relativeTimeTimer = null;
+        let handleAvailTimer = null, handleAvailSeq = 0;
+        let lastCheckedHandleState = { handle: '', available: false, reason: '' };
         const recentlyDeletedIncomingKeys = new Set(), recentlyDeletedSentPulseIds = new Set();
+
+        function ensureHandleStatusIndicator(inputEl, id) {
+            if (!inputEl || !inputEl.parentElement) return null;
+            let badge = document.getElementById(id);
+            if (!badge) {
+                inputEl.parentElement.classList.add('relative', 'flex', 'items-center');
+                badge = document.createElement('span');
+                badge.id = id;
+                badge.className = 'hidden shrink-0 size-5 rounded-full items-center justify-center text-[11px] font-black select-none pointer-events-none mr-1';
+                inputEl.parentElement.appendChild(badge);
+            }
+            return badge;
+        }
+
+        function setHandleIndicatorState(state, titleText = '') {
+            const targets = [
+                { input: document.getElementById('duoMyHandleInput'), id: 'duoHandleAvailBadge' },
+                { input: document.getElementById('usernameInput'), id: 'profileHandleAvailBadge' }
+            ];
+            targets.forEach(({ input, id }) => {
+                const badge = ensureHandleStatusIndicator(input, id);
+                if (!badge) return;
+                if (!input || input.disabled || state === 'idle') {
+                    badge.className = 'hidden shrink-0 size-5 rounded-full items-center justify-center text-[11px] font-black select-none pointer-events-none mr-1';
+                    badge.textContent = '';
+                    return;
+                }
+                badge.title = titleText;
+                if (state === 'checking') {
+                    badge.className = 'inline-flex shrink-0 size-5 rounded-full items-center justify-center text-[10px] font-bold text-stone-400 bg-[#f5efe6] select-none pointer-events-none mr-1';
+                    badge.textContent = '…';
+                } else if (state === 'valid') {
+                    badge.className = 'inline-flex shrink-0 size-5 rounded-full items-center justify-center text-[11px] font-black text-emerald-700 bg-emerald-500/12 select-none pointer-events-none mr-1';
+                    badge.textContent = '✓';
+                } else {
+                    badge.className = 'inline-flex shrink-0 size-5 rounded-full items-center justify-center text-[11px] font-black text-[#9f1239] bg-[#9f1239]/12 select-none pointer-events-none mr-1';
+                    badge.textContent = '✕';
+                }
+            });
+        }
+
+        function watchHandleAvailability(rawVal, sourceInput) {
+            const cleaned = String(rawVal || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+            const duoInput = document.getElementById('duoMyHandleInput');
+            const profInput = document.getElementById('usernameInput');
+
+            if (sourceInput && sourceInput.value !== cleaned) {
+                const pos = sourceInput.selectionStart;
+                sourceInput.value = cleaned;
+                if (typeof pos === 'number') sourceInput.setSelectionRange(Math.min(pos, cleaned.length), Math.min(pos, cleaned.length));
+            }
+            if (duoInput && sourceInput !== duoInput && !duoInput.disabled) duoInput.value = cleaned;
+            if (profInput && sourceInput !== profInput && !profInput.disabled) profInput.value = cleaned;
+
+            clearTimeout(handleAvailTimer);
+            const seq = ++handleAvailSeq;
+
+            if (!cleaned) {
+                lastCheckedHandleState = { handle: '', available: false, reason: 'empty' };
+                return setHandleIndicatorState('idle');
+            }
+            if (!/^[A-Z0-9_]{1,24}$/.test(cleaned)) {
+                lastCheckedHandleState = { handle: cleaned, available: false, reason: 'invalid' };
+                return setHandleIndicatorState('invalid', 'رمز غير صالح');
+            }
+
+            setHandleIndicatorState('checking', 'جاري التحقق');
+            handleAvailTimer = setTimeout(async () => {
+                try {
+                    let uid = currentUser?.uid || auth.currentUser?.uid || null;
+                    if (!uid) {
+                        const cred = await auth.signInAnonymously().catch(() => null);
+                        uid = cred?.user?.uid || null;
+                    }
+                    const snap = await db.ref('handles/' + cleaned).once('value');
+                    if (seq !== handleAvailSeq) return;
+
+                    const isFree = !snap.exists() || (uid && snap.val() === uid);
+                    lastCheckedHandleState = {
+                        handle: cleaned,
+                        available: isFree,
+                        reason: isFree ? 'ok' : 'taken'
+                    };
+                    setHandleIndicatorState(isFree ? 'valid' : 'invalid', isFree ? 'الرمز متاح' : 'الرمز مستخدم');
+                } catch (err) {
+                    if (seq !== handleAvailSeq) return;
+                    lastCheckedHandleState = { handle: cleaned, available: false, reason: 'error' };
+                    setHandleIndicatorState('invalid', 'تعذر التحقق');
+                }
+            }, 280);
+        }
+
+        function bindLiveHandleValidation() {
+            const duoInput = document.getElementById('duoMyHandleInput');
+            const profInput = document.getElementById('usernameInput');
+            [duoInput, profInput].forEach(inp => {
+                if (!inp || inp.dataset.liveBound) return;
+                inp.dataset.liveBound = '1';
+                inp.addEventListener('input', () => watchHandleAvailability(inp.value, inp));
+            });
+        }
 
         function updateAccountLinkedStatusUI(user) {
             const el = document.getElementById('accountLinkedStatusText');
@@ -1855,7 +1960,7 @@
             if (u) openFriendProfile(u.toUpperCase()); else if (p === 'incoming') { switchMainView('home'); switchPulseTab('incoming'); }
             if (!userHandle) document.getElementById('profileAlertDot').classList.remove('hidden');
             const dnInput = document.getElementById('displayNameInput'); if (dnInput && myDisplayName) dnInput.value = myDisplayName;
-            trimAvatarsCache(); initConnectionMonitor(); syncMiniIdentityCard(); checkIosInstallHint(); updateSoundUI(); applyProfileSettingsUI(); updateAccountLinkedStatusUI(null); applyDisguiseHeartAppearance(); refreshAllAvatarsUI(); updateLoveMeterUI(0, false); updateBellBadgeState(); renderPulsesList(); renderFriendsManagePage(); renderRecentSearches(); startRelativeTimeTicker();
+            trimAvatarsCache(); initConnectionMonitor(); bindLiveHandleValidation(); syncMiniIdentityCard(); checkIosInstallHint(); updateSoundUI(); applyProfileSettingsUI(); updateAccountLinkedStatusUI(null); applyDisguiseHeartAppearance(); refreshAllAvatarsUI(); updateLoveMeterUI(0, false); updateBellBadgeState(); renderPulsesList(); renderFriendsManagePage(); renderRecentSearches(); startRelativeTimeTicker();
         });
 
         ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, () => { if (pendingSoundOnFirstGesture && isSoundEnabled) { pendingSoundOnFirstGesture = false; playHeartbeatSound(); } }, { passive: true }));
@@ -1977,9 +2082,16 @@
                 }
             }
 
+            if (lastCheckedHandleState.handle === rawHandle && !lastCheckedHandleState.available && lastCheckedHandleState.reason === 'taken') {
+                setHandleIndicatorState('invalid', 'الرمز مستخدم');
+                return showStatus(`الرمز (${rawHandle}) مستخدم مسبقاً`);
+            }
+
             try {
                 const snap = await db.ref('handles/' + rawHandle).once('value');
                 if (snap.exists() && snap.val() !== user.uid) {
+                    lastCheckedHandleState = { handle: rawHandle, available: false, reason: 'taken' };
+                    setHandleIndicatorState('invalid', 'الرمز مستخدم');
                     return showStatus(`الرمز (${rawHandle}) مستخدم مسبقاً`);
                 }
 
@@ -2016,7 +2128,7 @@
                 showStatus(msg);
             }
         }
-        function setHandleLockedState(handle) { const i = document.getElementById('usernameInput'), b = document.getElementById('handleActionBtn'); i.value = handle; i.disabled = true; document.getElementById('profileAlertDot')?.classList.add('hidden'); b.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`; b.onclick = shareMyLink; b.className = "w-full bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-3.5 rounded-2xl text-xs shadow-lg inline-flex items-center justify-center gap-1.5"; }
+        function setHandleLockedState(handle) { const i = document.getElementById('usernameInput'), b = document.getElementById('handleActionBtn'); i.value = handle; i.disabled = true; document.getElementById('profileAlertDot')?.classList.add('hidden'); setHandleIndicatorState('idle'); b.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`; b.onclick = shareMyLink; b.className = "w-full bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-3.5 rounded-2xl text-xs shadow-lg inline-flex items-center justify-center gap-1.5"; }
         function getMyShareableLink() { return window.location.origin + window.location.pathname + '?u=' + userHandle; }
         function copyMyLink() { if (!userHandle) return showToast("فعّل رمزك أولاً", 'error'); navigator.clipboard.writeText(getMyShareableLink()); showToast("تم نسخ رابط الدعوة"); }
         function shareMyLink() { if (!userHandle) return showToast("فعّل رمزك أولاً", 'error'); if (navigator.share) navigator.share({ title: 'Feely', url: getMyShareableLink() }).catch(() => {}); else copyMyLink(); }
