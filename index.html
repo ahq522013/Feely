@@ -1723,7 +1723,7 @@
                     actionsRow.classList.add('hidden');
                 } else {
                     actionsRow.classList.remove('hidden');
-                    if (activateBtn) activateBtn.classList.add('hidden');
+                    if (activateBtn) activateBtn.classList.toggle('hidden', Boolean(userHandle));
                     if (requestBtn) {
                         if (!userHandle) {
                             requestBtn.disabled = true;
