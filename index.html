@@ -63,9 +63,26 @@
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        .duo-side-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1;
+            padding: 4px 7px;
+            border-radius: 9999px;
+            background: #fbf8f5;
+            border: 1px solid #e4d8c8;
+            transition: all 0.2s ease;
+        }
+
+        .duo-side-pill.is-partner {
+            justify-content: flex-end;
+        }
+
         .duo-bond-wrap,
         .duo-partner-slot {
-            overflow: hidden;
+            overflow: visible;
             max-width: 190px;
             opacity: 1;
             transform: translateX(0);
@@ -78,10 +95,13 @@
 
         .duo-bond-card.is-unactivated .duo-bond-wrap,
         .duo-bond-card.is-unactivated .duo-partner-slot {
+            overflow: hidden;
             max-width: 0;
             opacity: 0;
             transform: translateX(-14px);
             margin-inline: 0;
+            padding-inline: 0;
+            border-color: transparent;
             pointer-events: none;
         }
 
@@ -95,9 +115,11 @@
         .duo-bond-wrap {
             position: relative;
             display: inline-flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            margin-inline: 6px;
         }
 
         .duo-bond-bridge {
@@ -105,9 +127,9 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 56px;
-            height: 28px;
-            padding: 0 8px;
+            min-width: 62px;
+            height: 30px;
+            padding: 0 10px;
             border-radius: 9999px;
             background: #fbf8f5;
             border: 1px solid #e4d8c8;
@@ -119,29 +141,28 @@
             content: "";
             position: absolute;
             top: 50%;
-            width: 8px;
-            height: 1px;
+            width: 14px;
+            height: 1.5px;
             background: #dfd3c3;
             transform: translateY(-50%);
         }
-        .duo-bond-bridge::before { right: -8px; }
-        .duo-bond-bridge::after { left: -8px; }
+        .duo-bond-bridge::before { right: -14px; }
+        .duo-bond-bridge::after { left: -14px; }
 
         .duo-bond-streak-pill {
-            position: absolute;
-            bottom: -6px;
-            left: 50%;
-            transform: translateX(-50%);
+            position: static;
+            transform: none;
+            margin-top: 4px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 20px;
-            height: 14px;
-            padding: 0 5px;
+            min-width: 24px;
+            height: 16px;
+            padding: 0 6px;
             border-radius: 9999px;
             background: #9f1239;
             border: 1.5px solid #f5efe6;
-            font-size: 8.5px;
+            font-size: 9px;
             font-weight: 800;
             color: #ffffff;
             line-height: 1;
@@ -161,12 +182,12 @@
         .duo-handle-input {
             width: 100%;
             min-width: 0;
-            background: #fbf8f5;
-            border: 1px solid #e4d8c8;
+            background: transparent;
+            border: 1px solid transparent;
             border-radius: 9999px;
-            padding: 5px 9px;
+            padding: 4px 6px;
             font-family: 'Readex Pro', sans-serif;
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 600;
             color: #0f172a;
             text-transform: uppercase;
@@ -180,8 +201,8 @@
             color: #8c8275;
         }
         .duo-handle-input:focus {
-            border-color: #9f1239;
             background: #ffffff;
+            border-color: #9f1239;
             box-shadow: 0 0 0 2px rgba(159, 18, 57, 0.10);
         }
         .duo-handle-input:disabled {
@@ -189,7 +210,7 @@
             border-color: transparent;
             padding-inline: 2px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 800;
             cursor: default;
         }
@@ -788,7 +809,7 @@
         <div id="viewHome" class="space-y-3.5">
             <div id="duoBondCard" class="duo-bond-card is-unactivated glass-card px-3 py-2.5 space-y-2 transition">
                 <div class="flex items-center justify-between gap-1.5">
-                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                    <div class="duo-side-pill">
                         <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] cursor-pointer"></div>
                         <div class="relative flex items-center min-w-0 flex-1">
                             <input id="duoMyHandleInput" type="text" dir="auto" placeholder="اختر رمزك" autocapitalize="characters" autocomplete="off"
@@ -811,15 +832,15 @@
                                       d="M12.2 15.5c-3.8 0-6.7-2.4-6.7-5.5S8.4 4.5 12.2 4.5c5.4 0 12.2 11 17.6 11 3.8 0 6.7-2.4 6.7-5.5s-2.9-5.5-6.7-5.5c-5.4 0-12.2 11-17.6 11z" />
                             </svg>
                         </div>
-                        <span id="duoBondStreakPill" class="duo-bond-streak-pill tabular-nums" title="ستريك الارتباط">
+                        <span id="duoBondStreakPill" class="hidden duo-bond-streak-pill tabular-nums" title="ستريك الارتباط">
                             <span id="duoBondStreakValue">0</span>
                         </span>
                     </div>
 
-                    <div class="duo-partner-slot flex items-center gap-1.5 min-w-0 flex-1 justify-end">
+                    <div class="duo-partner-slot duo-side-pill is-partner">
                         <input id="duoPartnerHandleInput" type="text" dir="auto" placeholder="رمز الشريك" autocapitalize="characters" autocomplete="off"
                                onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSoulmateRequestFromBondCard();}"
-                               class="duo-handle-input text-right" />
+                               class="duo-handle-input text-left" />
                         <div id="duoPartnerAvatar" onclick="switchMainView('friends')" class="pulse-avatar-circle text-[#9f1239] font-mono text-[10px] font-black cursor-pointer">?</div>
                     </div>
                 </div>
@@ -1690,6 +1711,7 @@
             const myAvEl = document.getElementById('duoMyAvatar');
             const partnerAvEl = document.getElementById('duoPartnerAvatar');
             const bridgeEl = document.getElementById('duoBondBridge');
+            const streakPillEl = document.getElementById('duoBondStreakPill');
             const streakValEl = document.getElementById('duoBondStreakValue');
             const actionsRow = document.getElementById('duoBondActionsRow');
             const activateBtn = document.getElementById('duoActivateBtn');
@@ -1752,6 +1774,8 @@
             const myActive = Boolean(linkedPartnerHandle && ((userHandle && sharedBondLastSent[userHandle] === todayStr) || mySentLocal));
             const partnerActive = Boolean(linkedPartnerHandle && ((sharedBondLastSent[linkedPartnerHandle] === todayStr) || partnerSentLocal));
             applyInfinityGradientState(myActive, partnerActive);
+
+            if (streakPillEl) streakPillEl.classList.toggle('hidden', !linkedPartnerHandle);
             if (streakValEl) streakValEl.textContent = String(linkedPartnerHandle ? (activeStreaksCache[linkedPartnerHandle] || 0) : 0);
             if (bridgeEl) bridgeEl.title = !linkedPartnerHandle ? 'فعّل رمزك واربط شريكك' : ((myActive && partnerActive) ? 'أرسلتما نبضة اليوم' : (myActive ? 'أرسلت اليوم · بانتظار الشريك' : (partnerActive ? 'أرسل الشريك اليوم · بانتظار ردك' : 'بانتظار نبضة اليوم')));
             syncSummaryCard();
