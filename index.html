@@ -63,6 +63,35 @@
             transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        .duo-bond-wrap,
+        .duo-partner-slot {
+            overflow: hidden;
+            max-width: 190px;
+            opacity: 1;
+            transform: translateX(0);
+            transition:
+                max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.28s ease,
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                margin 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .duo-bond-card.is-unactivated .duo-bond-wrap,
+        .duo-bond-card.is-unactivated .duo-partner-slot {
+            max-width: 0;
+            opacity: 0;
+            transform: translateX(-14px);
+            margin-inline: 0;
+            pointer-events: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .duo-bond-wrap,
+            .duo-partner-slot {
+                transition: none;
+            }
+        }
+
         .duo-bond-wrap {
             position: relative;
             display: inline-flex;
@@ -757,7 +786,7 @@
     <main class="w-full max-w-md mx-auto px-3.5 sm:px-4 py-3.5 flex-grow">
 
         <div id="viewHome" class="space-y-3.5">
-            <div id="duoBondCard" class="glass-card px-3 py-2.5 space-y-2 transition">
+            <div id="duoBondCard" class="duo-bond-card is-unactivated glass-card px-3 py-2.5 space-y-2 transition">
                 <div class="flex items-center justify-between gap-1.5">
                     <div class="flex items-center gap-1.5 min-w-0 flex-1">
                         <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] cursor-pointer"></div>
@@ -787,7 +816,7 @@
                         </span>
                     </div>
 
-                    <div class="flex items-center gap-1.5 min-w-0 flex-1 justify-end">
+                    <div class="duo-partner-slot flex items-center gap-1.5 min-w-0 flex-1 justify-end">
                         <input id="duoPartnerHandleInput" type="text" dir="auto" placeholder="رمز الشريك" autocapitalize="characters" autocomplete="off"
                                onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSoulmateRequestFromBondCard();}"
                                class="duo-handle-input text-right" />
@@ -1429,7 +1458,7 @@
             targets.forEach(({ input, id }) => {
                 const badge = ensureHandleStatusIndicator(input, id);
                 if (!badge) return;
-                if (!input || input.disabled || state === 'idle') {
+                if (!input || input.disabled || Boolean(userHandle) || state === 'idle') {
                     badge.className = 'hidden shrink-0 size-5 rounded-full items-center justify-center text-[11px] font-black select-none pointer-events-none mr-1';
                     badge.textContent = '';
                     return;
@@ -1449,6 +1478,7 @@
         }
 
         function watchHandleAvailability(rawVal, sourceInput) {
+            if (userHandle || sourceInput?.disabled) return setHandleIndicatorState('idle');
             const cleaned = String(rawVal || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
             const duoInput = document.getElementById('duoMyHandleInput');
             const profInput = document.getElementById('usernameInput');
@@ -1475,6 +1505,7 @@
 
             setHandleIndicatorState('checking', 'جاري التحقق');
             handleAvailTimer = setTimeout(async () => {
+                if (userHandle) return setHandleIndicatorState('idle');
                 try {
                     let uid = currentUser?.uid || auth.currentUser?.uid || null;
                     if (!uid) {
@@ -1482,7 +1513,7 @@
                         uid = cred?.user?.uid || null;
                     }
                     const snap = await db.ref('handles/' + cleaned).once('value');
-                    if (seq !== handleAvailSeq) return;
+                    if (seq !== handleAvailSeq || userHandle) return;
 
                     const isFree = !snap.exists() || (uid && snap.val() === uid);
                     lastCheckedHandleState = {
@@ -1492,7 +1523,7 @@
                     };
                     setHandleIndicatorState(isFree ? 'valid' : 'invalid', isFree ? 'الرمز متاح' : 'الرمز مستخدم');
                 } catch (err) {
-                    if (seq !== handleAvailSeq) return;
+                    if (seq !== handleAvailSeq || userHandle) return;
                     lastCheckedHandleState = { handle: cleaned, available: false, reason: 'error' };
                     setHandleIndicatorState('invalid', 'تعذر التحقق');
                 }
@@ -1628,7 +1659,7 @@
 
         function activateHandleFromBondCard() {
             const input = document.getElementById('duoMyHandleInput');
-            if (!input || input.disabled) return;
+            if (!input || input.disabled || userHandle) return;
             const handle = input.value.trim().toUpperCase();
             if (!/^[A-Z0-9_]+$/.test(handle)) return showToast('حروف إنجليزية وأرقام فقط', 'error');
             const profInput = document.getElementById('usernameInput');
@@ -1652,6 +1683,8 @@
         function syncDuoBondCard() {
             const duoCard = document.getElementById('duoBondCard');
             if (!duoCard) return;
+            duoCard.classList.toggle('is-unactivated', !userHandle);
+
             const myInput = document.getElementById('duoMyHandleInput');
             const partnerInput = document.getElementById('duoPartnerHandleInput');
             const myAvEl = document.getElementById('duoMyAvatar');
@@ -1690,7 +1723,7 @@
                     actionsRow.classList.add('hidden');
                 } else {
                     actionsRow.classList.remove('hidden');
-                    if (activateBtn) activateBtn.classList.toggle('hidden', Boolean(userHandle));
+                    if (activateBtn) activateBtn.classList.add('hidden');
                     if (requestBtn) {
                         if (!userHandle) {
                             requestBtn.disabled = true;
@@ -2114,10 +2147,10 @@
                 }
 
                 if (alertBox) alertBox.classList.add('hidden');
+                setHandleLockedState(rawHandle);
                 syncMiniIdentityCard();
                 syncUserSettingsToCloud();
                 listenForSoulmateState(rawHandle);
-                setHandleLockedState(rawHandle);
                 listenForIncomingPulses(rawHandle);
                 listenForSentPulseAcks(rawHandle);
                 showStatus(`تم تفعيل (${rawHandle})`, false);
@@ -2128,7 +2161,7 @@
                 showStatus(msg);
             }
         }
-        function setHandleLockedState(handle) { const i = document.getElementById('usernameInput'), b = document.getElementById('handleActionBtn'); i.value = handle; i.disabled = true; document.getElementById('profileAlertDot')?.classList.add('hidden'); setHandleIndicatorState('idle'); b.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`; b.onclick = shareMyLink; b.className = "w-full bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-3.5 rounded-2xl text-xs shadow-lg inline-flex items-center justify-center gap-1.5"; }
+        function setHandleLockedState(handle) { const i = document.getElementById('usernameInput'), b = document.getElementById('handleActionBtn'), duoActivateBtn = document.getElementById('duoActivateBtn'); i.value = handle; i.disabled = true; document.getElementById('profileAlertDot')?.classList.add('hidden'); if (duoActivateBtn) duoActivateBtn.classList.add('hidden'); setHandleIndicatorState('idle'); b.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`; b.onclick = shareMyLink; b.className = "w-full bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-3.5 rounded-2xl text-xs shadow-lg inline-flex items-center justify-center gap-1.5"; }
         function getMyShareableLink() { return window.location.origin + window.location.pathname + '?u=' + userHandle; }
         function copyMyLink() { if (!userHandle) return showToast("فعّل رمزك أولاً", 'error'); navigator.clipboard.writeText(getMyShareableLink()); showToast("تم نسخ رابط الدعوة"); }
         function shareMyLink() { if (!userHandle) return showToast("فعّل رمزك أولاً", 'error'); if (navigator.share) navigator.share({ title: 'Feely', url: getMyShareableLink() }).catch(() => {}); else copyMyLink(); }
