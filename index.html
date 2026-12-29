@@ -129,6 +129,33 @@
             transition: stroke 0.24s ease;
         }
 
+        .duo-handle-input {
+            width: 100%;
+            min-width: 0;
+            background: #fbf8f5;
+            border: 1px solid #e4d8c8;
+            border-radius: 12px;
+            padding: 5px 8px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #0f172a;
+            text-transform: uppercase;
+            outline: none;
+            transition: all 0.18s ease;
+        }
+        .duo-handle-input:focus {
+            border-color: #9f1239;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(159, 18, 57, 0.10);
+        }
+        .duo-handle-input:disabled {
+            background: transparent;
+            border-color: transparent;
+            padding-inline: 2px;
+            cursor: default;
+        }
+
         .glass-card {
             background: rgba(245, 239, 230, 0.92);
             border-radius: 26px;
@@ -682,29 +709,16 @@
     <main class="w-full max-w-md mx-auto px-3.5 sm:px-4 py-3.5 flex-grow">
 
         <div id="viewHome" class="space-y-3.5">
-            <div id="miniIdentityCard" onclick="switchMainView('profile')" class="glass-card px-4 py-3 flex items-center justify-between cursor-pointer hover:border-[#d6c8b6] transition active:scale-[0.99]">
-                <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#fbf8f5] border border-[#e6dccd] px-3 py-1 rounded-full tabular-nums invisible" id="miniHeartsBadge">
-                    <svg class="w-3.5 h-3.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                    <span>0</span>
-                </span>
-                <div class="flex items-center gap-2 min-w-0">
-                    <span id="miniHandleDisplay" class="unified-field-text truncate">فعّل رمزك</span>
-                    <span id="miniActivatePill" class="hidden text-[10px] font-extrabold text-white bg-[#9f1239] px-2.5 py-0.5 rounded-full shrink-0">للبدء</span>
-                    <div id="miniUserAvatar" class="pulse-avatar-circle text-[#9f1239]">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <div id="duoBondCard" onclick="switchMainView('friends')" class="hidden glass-card px-3.5 py-3 cursor-pointer hover:border-[#d6c8b6] transition active:scale-[0.99]">
+            <div id="duoBondCard" class="glass-card px-3.5 py-3 space-y-2.5 transition active:scale-[0.995]">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <div id="duoMyAvatar" class="pulse-avatar-circle text-[#9f1239]"></div>
-                        <span id="duoMyHandle" class="text-[11px] font-black text-slate-900 truncate">---</span>
+                        <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] cursor-pointer"></div>
+                        <input id="duoMyHandleInput" type="text" dir="ltr" placeholder="MY_CODE" autocapitalize="characters" autocomplete="off"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault(); activateHandleFromBondCard();}"
+                               class="duo-handle-input text-left" />
                     </div>
-                    <div class="duo-bond-wrap">
+
+                    <div onclick="switchMainView('friends')" class="duo-bond-wrap cursor-pointer">
                         <div id="duoBondBridge" class="duo-bond-bridge" title="حالة ارتباط اليوم">
                             <svg class="duo-infinity-svg" viewBox="0 0 42 20" aria-hidden="true">
                                 <defs>
@@ -722,10 +736,24 @@
                             <span id="duoBondStreakValue">0</span>
                         </span>
                     </div>
+
                     <div class="flex items-center gap-2 min-w-0 flex-1 justify-end">
-                        <span id="duoPartnerHandle" class="text-[11px] font-black text-slate-900 truncate">---</span>
-                        <div id="duoPartnerAvatar" class="pulse-avatar-circle text-[#9f1239] font-mono text-[10px] font-black">?</div>
+                        <input id="duoPartnerHandleInput" type="text" dir="ltr" placeholder="PARTNER" autocapitalize="characters" autocomplete="off"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSoulmateRequestFromBondCard();}"
+                               class="duo-handle-input text-left" />
+                        <div id="duoPartnerAvatar" onclick="switchMainView('friends')" class="pulse-avatar-circle text-[#9f1239] font-mono text-[10px] font-black cursor-pointer">?</div>
                     </div>
+                </div>
+
+                <div id="duoBondActionsRow" class="flex items-center justify-between gap-2 pt-0.5">
+                    <button type="button" id="duoActivateBtn" onclick="activateHandleFromBondCard()"
+                            class="flex-1 py-1.5 px-3 rounded-xl bg-[#fbf8f5] hover:bg-[#efe7dc] text-[#9f1239] border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95">
+                        تفعيل الرمز
+                    </button>
+                    <button type="button" id="duoRequestBtn" onclick="sendSoulmateRequestFromBondCard()"
+                            class="flex-1 py-1.5 px-3 rounded-xl bg-[#9f1239] hover:bg-[#881337] text-white text-[10.5px] font-bold transition active:scale-95">
+                        إرسال طلب ∞
+                    </button>
                 </div>
             </div>
 
@@ -1445,28 +1473,97 @@
             pathEl.style.stroke = 'url(#duoInfinityGrad)';
         }
 
+        function activateHandleFromBondCard() {
+            const input = document.getElementById('duoMyHandleInput');
+            if (!input || input.disabled) return;
+            const handle = input.value.trim().toUpperCase();
+            if (!/^[A-Z0-9_]+$/.test(handle)) return showToast('حروف إنجليزية وأرقام فقط', 'error');
+            const profInput = document.getElementById('usernameInput');
+            if (profInput) profInput.value = handle;
+            registerHandle();
+        }
+
+        function sendSoulmateRequestFromBondCard() {
+            const partnerInput = document.getElementById('duoPartnerHandleInput');
+            const target = (partnerInput?.value || '').trim().toUpperCase();
+            if (!userHandle || !currentUser) return showToast('فعّل رمزك أولاً من اليمين', 'error');
+            if (!target) return showToast('أدخل رمز الشريك', 'error');
+            const legacyInput = document.getElementById('soulmateTargetInput');
+            if (legacyInput) legacyInput.value = target;
+            sendSoulmateRequest();
+        }
+
         function syncDuoBondCard() {
-            const singleCard = document.getElementById('miniIdentityCard'), duoCard = document.getElementById('duoBondCard');
-            if (!singleCard || !duoCard) return;
-            if (!linkedPartnerHandle) { duoCard.classList.add('hidden'); singleCard.classList.remove('hidden'); syncSummaryCard(); return; }
-            singleCard.classList.add('hidden'); duoCard.classList.remove('hidden');
-            const myHandleEl = document.getElementById('duoMyHandle'), partnerHandleEl = document.getElementById('duoPartnerHandle'), myAvEl = document.getElementById('duoMyAvatar'), partnerAvEl = document.getElementById('duoPartnerAvatar'), bridgeEl = document.getElementById('duoBondBridge'), streakValEl = document.getElementById('duoBondStreakValue');
-            if (myHandleEl) { myHandleEl.textContent = getPrimaryLabelForHandle(userHandle) || '---'; myHandleEl.title = userHandle || ''; }
-            if (partnerHandleEl) { partnerHandleEl.textContent = getPrimaryLabelForHandle(linkedPartnerHandle); partnerHandleEl.title = linkedPartnerHandle; }
-            if (linkedPartnerHandle && !getDisplayNameForHandle(linkedPartnerHandle)) fetchHandleDisplayNameFromCloud(linkedPartnerHandle, () => syncDuoBondCard());
+            const duoCard = document.getElementById('duoBondCard');
+            if (!duoCard) return;
+            const myInput = document.getElementById('duoMyHandleInput');
+            const partnerInput = document.getElementById('duoPartnerHandleInput');
+            const myAvEl = document.getElementById('duoMyAvatar');
+            const partnerAvEl = document.getElementById('duoPartnerAvatar');
+            const bridgeEl = document.getElementById('duoBondBridge');
+            const streakValEl = document.getElementById('duoBondStreakValue');
+            const actionsRow = document.getElementById('duoBondActionsRow');
+            const activateBtn = document.getElementById('duoActivateBtn');
+            const requestBtn = document.getElementById('duoRequestBtn');
+
+            if (myInput) {
+                if (userHandle) {
+                    myInput.value = getPrimaryLabelForHandle(userHandle) || userHandle;
+                    myInput.title = userHandle;
+                    myInput.disabled = true;
+                } else {
+                    myInput.disabled = false;
+                    if (document.activeElement !== myInput) myInput.value = '';
+                }
+            }
+
+            if (partnerInput) {
+                if (linkedPartnerHandle) {
+                    partnerInput.value = getPrimaryLabelForHandle(linkedPartnerHandle);
+                    partnerInput.title = linkedPartnerHandle;
+                    partnerInput.disabled = true;
+                } else {
+                    partnerInput.disabled = false;
+                    if (document.activeElement !== partnerInput && outgoingLinkTarget) partnerInput.value = outgoingLinkTarget;
+                }
+                if (linkedPartnerHandle && !getDisplayNameForHandle(linkedPartnerHandle)) fetchHandleDisplayNameFromCloud(linkedPartnerHandle, () => syncDuoBondCard());
+            }
+
+            if (actionsRow) {
+                if (userHandle && linkedPartnerHandle) {
+                    actionsRow.classList.add('hidden');
+                } else {
+                    actionsRow.classList.remove('hidden');
+                    if (activateBtn) {
+                        activateBtn.classList.toggle('hidden', Boolean(userHandle));
+                    }
+                    if (requestBtn) {
+                        if (outgoingLinkTarget) {
+                            requestBtn.textContent = 'بانتظار الموافقة';
+                            requestBtn.disabled = true;
+                        } else {
+                            requestBtn.textContent = 'إرسال طلب ∞';
+                            requestBtn.disabled = false;
+                        }
+                    }
+                }
+            }
+
             const myAv = getAvatarForHandle(userHandle);
             if (myAvEl) myAvEl.innerHTML = myAv ? `<img src="${myAv}" alt="${escapeHtml(userHandle || '')}" class="w-full h-full object-cover">` : ICONS.defaultUserSvg;
-            const partnerAv = getAvatarForHandle(linkedPartnerHandle);
+            const partnerHandle = linkedPartnerHandle || (partnerInput?.value || '').trim().toUpperCase();
+            const partnerAv = partnerHandle ? getAvatarForHandle(partnerHandle) : null;
             if (!partnerAv && linkedPartnerHandle) fetchHandleAvatarFromCloud(linkedPartnerHandle, () => syncDuoBondCard());
-            if (partnerAvEl) partnerAvEl.innerHTML = partnerAv ? `<img src="${partnerAv}" alt="${escapeHtml(linkedPartnerHandle)}" class="w-full h-full object-cover">` : escapeHtml(linkedPartnerHandle.charAt(0));
+            if (partnerAvEl) partnerAvEl.innerHTML = partnerAv ? `<img src="${partnerAv}" alt="${escapeHtml(partnerHandle)}" class="w-full h-full object-cover">` : (partnerHandle ? escapeHtml(partnerHandle.charAt(0)) : '?');
+
             const todayStr = new Date().toDateString();
-            const mySentLocal = sentPulses.some(p => (p.target || '').toUpperCase() === linkedPartnerHandle && p.senderHandle !== 'مجهول' && new Date(p.timestamp || 0).toDateString() === todayStr);
-            const partnerSentLocal = incomingPulses.some(p => (p.senderHandle || p.sender || '').toUpperCase() === linkedPartnerHandle && new Date(p.timestamp || 0).toDateString() === todayStr);
-            const myActive = Boolean((userHandle && sharedBondLastSent[userHandle] === todayStr) || mySentLocal);
-            const partnerActive = Boolean((linkedPartnerHandle && sharedBondLastSent[linkedPartnerHandle] === todayStr) || partnerSentLocal);
+            const mySentLocal = linkedPartnerHandle ? sentPulses.some(p => (p.target || '').toUpperCase() === linkedPartnerHandle && p.senderHandle !== 'مجهول' && new Date(p.timestamp || 0).toDateString() === todayStr) : false;
+            const partnerSentLocal = linkedPartnerHandle ? incomingPulses.some(p => (p.senderHandle || p.sender || '').toUpperCase() === linkedPartnerHandle && new Date(p.timestamp || 0).toDateString() === todayStr) : false;
+            const myActive = Boolean(linkedPartnerHandle && ((userHandle && sharedBondLastSent[userHandle] === todayStr) || mySentLocal));
+            const partnerActive = Boolean(linkedPartnerHandle && ((sharedBondLastSent[linkedPartnerHandle] === todayStr) || partnerSentLocal));
             applyInfinityGradientState(myActive, partnerActive);
-            if (streakValEl) streakValEl.textContent = String(activeStreaksCache[linkedPartnerHandle] || 0);
-            if (bridgeEl) bridgeEl.title = (myActive && partnerActive) ? 'أرسلتما نبضة اليوم' : (myActive ? 'أرسلت اليوم · بانتظار الشريك' : (partnerActive ? 'أرسل الشريك اليوم · بانتظار ردك' : 'بانتظار نبضة اليوم'));
+            if (streakValEl) streakValEl.textContent = String(linkedPartnerHandle ? (activeStreaksCache[linkedPartnerHandle] || 0) : 0);
+            if (bridgeEl) bridgeEl.title = !linkedPartnerHandle ? 'فعّل رمزك واربط شريكك' : ((myActive && partnerActive) ? 'أرسلتما نبضة اليوم' : (myActive ? 'أرسلت اليوم · بانتظار الشريك' : (partnerActive ? 'أرسل الشريك اليوم · بانتظار ردك' : 'بانتظار نبضة اليوم')));
             syncSummaryCard();
         }
 
@@ -1483,24 +1580,7 @@
 
         function sendPulseFromInviteCard() { if (!activeFriendHandle) return; setDefaultRecipient(activeFriendHandle); openSendPulseSheet(100); }
         function requestBondFromInviteCard() { if (!activeFriendHandle) return; if (!userHandle || !currentUser) { switchMainView('profile'); return showToast('فعّل رمزك أولاً لإرسال طلب ارتباط ∞', 'error'); } if (activeFriendLinkedPartner && activeFriendLinkedPartner !== userHandle) return showToast('هذا الحساب مرتبط بشريك آخر (∞)', 'error'); const input = document.getElementById('soulmateTargetInput'); if (input) input.value = activeFriendHandle; sendSoulmateRequest(); syncInviteCardActions(); }
-        function syncMiniIdentityCard() {
-            const card = document.getElementById('miniIdentityCard'), display = document.getElementById('miniHandleDisplay'), pill = document.getElementById('miniActivatePill'), heartsBadge = document.getElementById('miniHeartsBadge');
-            if (!card || !display || !pill) return;
-            if (userHandle) {
-                display.textContent = getPrimaryLabelForHandle(userHandle);
-                display.title = userHandle;
-                pill.classList.add('hidden');
-                heartsBadge?.classList.toggle('invisible', !showCounterSetting);
-                card.classList.remove('border-[#9f1239]');
-            } else {
-                display.textContent = 'فعّل رمزك';
-                display.title = '';
-                pill.classList.add('hidden');
-                heartsBadge?.classList.add('invisible');
-                card.classList.remove('border-[#9f1239]');
-            }
-            syncDuoBondCard(); syncInviteCardActions(); syncSummaryCard();
-        }
+        function syncMiniIdentityCard() { syncDuoBondCard(); syncInviteCardActions(); syncSummaryCard(); }
         function isLinkedWith(handle) { const clean = (handle || '').trim().toUpperCase(); return Boolean(linkedPartnerHandle && clean && clean === linkedPartnerHandle); }
 
         function applySoulmateUI() {
@@ -1519,7 +1599,7 @@
         function acceptSoulmateRequest(requesterHandle) { const cleanReq = requesterHandle.trim().toUpperCase(); db.ref('links/' + userHandle).set(cleanReq).then(() => db.ref('links/' + cleanReq).set(userHandle)).then(() => { db.ref('linkRequests/' + userHandle + '/' + cleanReq).remove().catch(() => {}); db.ref('linkRequests/' + cleanReq + '/' + userHandle).remove().catch(() => {}); linkedPartnerHandle = cleanReq; localStorage.setItem('feely_linked_partner', cleanReq); pinnedFriends = [cleanReq, ...pinnedFriends.filter(f => f !== cleanReq)]; localStorage.setItem('feely_pinned_friends', JSON.stringify(pinnedFriends)); const targetInput = document.getElementById('targetIdInput'); if (targetInput) targetInput.value = cleanReq; checkTargetStreak(cleanReq); applySoulmateUI(); showToast(`تم الارتباط (∞) مع (${cleanReq})`); }).catch(err => showToast(err.code === 'PERMISSION_DENIED' ? 'تعذر القبول: راجع صلاحيات قاعدة البيانات' : err.message, 'error')); }
         function declineSoulmateRequest(requesterHandle) { const cleanReq = requesterHandle.trim().toUpperCase(); db.ref('linkRequests/' + userHandle + '/' + cleanReq).remove().catch(() => {}); incomingLinkRequests = incomingLinkRequests.filter(h => h !== cleanReq); applySoulmateUI(); }
         function unlinkSoulmate() { const partner = linkedPartnerHandle, pairKey = getFirebasePairKey(userHandle, partner); db.ref('links/' + userHandle).remove().catch(() => {}); db.ref('links/' + partner).once('value', snap => { if (snap.val() === userHandle) db.ref('links/' + partner).remove().catch(() => {}); }); if (pairKey) db.ref('streaks/' + pairKey).remove().catch(() => {}); linkedPartnerHandle = null; sharedBondLastSent = {}; delete activeStreaksCache[partner]; delete streakDatesCache[partner]; localStorage.removeItem('feely_linked_partner'); applySoulmateUI(); showToast(`تم فك الارتباط عن (${partner})`); }
-        function applyProfileSettingsUI() { const setKnob = (btnId, knobId, val) => { const btn = document.getElementById(btnId), knob = document.getElementById(knobId); if (btn && knob) { btn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${val ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'}`; knob.style.transform = val ? 'translateX(0)' : 'translateX(-20px)'; } }; setKnob('toggleCounterVisibilityBtn', 'toggleCounterKnob', showCounterSetting); document.getElementById('profileCounterWrapper')?.classList.toggle('hidden', !showCounterSetting); document.getElementById('miniHeartsBadge')?.classList.toggle('invisible', !showCounterSetting || !userHandle); setKnob('toggleLinkBadgeBtn', 'toggleLinkBadgeKnob', showLinkBadgeSetting); setKnob('toggleAllowAnonBtn', 'toggleAllowAnonKnob', allowAnonymousSetting); applySoulmateUI(); }
+        function applyProfileSettingsUI() { const setKnob = (btnId, knobId, val) => { const btn = document.getElementById(btnId), knob = document.getElementById(knobId); if (btn && knob) { btn.className = `w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${val ? 'bg-[#9f1239]' : 'bg-[#dfd3c3]'}`; knob.style.transform = val ? 'translateX(0)' : 'translateX(-20px)'; } }; setKnob('toggleCounterVisibilityBtn', 'toggleCounterKnob', showCounterSetting); document.getElementById('profileCounterWrapper')?.classList.toggle('hidden', !showCounterSetting); setKnob('toggleLinkBadgeBtn', 'toggleLinkBadgeKnob', showLinkBadgeSetting); setKnob('toggleAllowAnonBtn', 'toggleAllowAnonKnob', allowAnonymousSetting); applySoulmateUI(); }
         function syncUserSettingsToCloud() { if (userHandle) db.ref('settings/' + userHandle).set({ showCounter: showCounterSetting, showLinkBadge: showLinkBadgeSetting, allowAnonymous: allowAnonymousSetting }).catch(() => {}); }
         function toggleCounterVisibilitySetting() { showCounterSetting = !showCounterSetting; localStorage.setItem('feely_show_counter', String(showCounterSetting)); applyProfileSettingsUI(); syncUserSettingsToCloud(); }
         function toggleLinkBadgeVisibilitySetting() { showLinkBadgeSetting = !showLinkBadgeSetting; localStorage.setItem('feely_show_link_badge', String(showLinkBadgeSetting)); applyProfileSettingsUI(); syncUserSettingsToCloud(); }
@@ -1528,7 +1608,7 @@
         function getAvatarForHandle(handle) { const clean = (handle || '').trim().toUpperCase(); return !clean ? null : (userHandle && clean === userHandle.toUpperCase() && myAvatarData ? myAvatarData : avatarsCache[clean] || null); }
         function cacheAvatarForHandle(handle, dataUrl) { const clean = (handle || '').trim().toUpperCase(); if (!clean || !dataUrl) return; delete avatarsCache[clean]; avatarsCache[clean] = dataUrl; trimAvatarsCache(); try { localStorage.setItem('feely_avatars_cache', JSON.stringify(avatarsCache)); } catch (e) { avatarsCache = { [clean]: dataUrl }; } }
         function fetchHandleAvatarFromCloud(handle, onLoaded) { const clean = (handle || '').trim().toUpperCase(); if (!clean || clean === 'مجهول') return; if (avatarsCache[clean]) return onLoaded?.(avatarsCache[clean]); db.ref('avatars/' + clean).once('value', snap => { const val = snap.val(); if (val && typeof val === 'string') { cacheAvatarForHandle(clean, val); onLoaded?.(val); } }); }
-        function refreshAllAvatarsUI() { const p = document.getElementById('profileAvatarPreview'); if (p) p.innerHTML = myAvatarData ? `<img src="${myAvatarData}" alt="Avatar" class="w-full h-full object-cover">` : ICONS.defaultHeartSvg; const m = document.getElementById('miniUserAvatar'); if (m) m.innerHTML = myAvatarData ? `<img src="${myAvatarData}" alt="Avatar" class="w-full h-full object-cover">` : ICONS.defaultUserSvg; const navAv = document.getElementById('navProfileAvatarContent'); if (navAv) navAv.innerHTML = myAvatarData ? `<img src="${myAvatarData}" alt="Profile" class="w-full h-full object-cover">` : ICONS.defaultUserSvg; syncDuoBondCard(); renderFriendsManagePage(); renderSheetFriendsList(); renderPulsesList(); }
+        function refreshAllAvatarsUI() { const p = document.getElementById('profileAvatarPreview'); if (p) p.innerHTML = myAvatarData ? `<img src="${myAvatarData}" alt="Avatar" class="w-full h-full object-cover">` : ICONS.defaultHeartSvg; const navAv = document.getElementById('navProfileAvatarContent'); if (navAv) navAv.innerHTML = myAvatarData ? `<img src="${myAvatarData}" alt="Profile" class="w-full h-full object-cover">` : ICONS.defaultUserSvg; syncDuoBondCard(); renderFriendsManagePage(); renderSheetFriendsList(); renderPulsesList(); }
         function handleAvatarFileChange(e) { const file = e?.target?.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = ev => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 160; const ctx = canvas.getContext('2d'), minSide = Math.min(img.width, img.height); ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 160, 160); const compressed = canvas.toDataURL('image/jpeg', 0.78); myAvatarData = compressed; localStorage.setItem('feely_user_avatar', compressed); if (userHandle) { cacheAvatarForHandle(userHandle, compressed); db.ref('avatars/' + userHandle).set(compressed).catch(() => {}); if (currentUser) db.ref('users/' + currentUser.uid + '/avatar').set(compressed).catch(() => {}); } refreshAllAvatarsUI(); showToast('تم تحديث الصورة الشخصية'); }; img.src = ev.target.result; }; reader.readAsDataURL(file); e.target.value = ''; }
 
         function commitPendingUndoRecord(record) { if (!record) return; if (record.isIncoming) { const key = record.firebaseKey; if (key) { recentlyDeletedIncomingKeys.add(key); setTimeout(() => recentlyDeletedIncomingKeys.delete(key), 8000); } if (key && userHandle) db.ref('pulses/' + userHandle + '/' + key).remove().catch(() => { if (!dismissedIncomingKeys.includes(key)) { dismissedIncomingKeys.push(key); localStorage.setItem('feely_dismissed_incoming', JSON.stringify(dismissedIncomingKeys)); } }); incomingPulses = incomingPulses.filter(p => p !== record.item && (!key || p._fbKey !== key)); updateIncomingUnopenedBadge(); } else { const removed = record.item, pid = removed?.pulseId || ''; if (pid) { recentlyDeletedSentPulseIds.add(pid); setTimeout(() => recentlyDeletedSentPulseIds.delete(pid), 8000); } if (pid && userHandle) db.ref(`sentPulses/${userHandle}/${pid}`).remove().catch(() => {}); sentPulses = sentPulses.filter(p => p !== removed && (!pid || p.pulseId !== pid)); localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses)); } syncDuoBondCard(); renderPulsesList(); }
@@ -1848,7 +1928,7 @@
         function acceptIncomingPulse(e, index, firebaseKey) { if (e) e.stopPropagation(); const item = incomingPulses[index]; if (!item || item.isOpened || item._unlocking) return; item._unlocking = true; const key = firebaseKey || item._fbKey; setTimeout(() => { const openedAt = Date.now(); item._unlocking = false; item.isOpened = true; item.openedAt = openedAt; recentlyRevealedKey = key || `idx_${index}_${item.timestamp || 0}`; if (userHandle && key) db.ref(`pulses/${userHandle}/${key}`).update({ isOpened: true, openedAt }).catch(() => {}); if (item.pulseId && item.senderHandle && item.senderHandle !== 'مجهول') { db.ref(`pulseAcks/${item.senderHandle}/${item.pulseId}`).set({ by: userHandle || '', openedAt }).catch(() => {}); db.ref(`sentPulses/${item.senderHandle}/${item.pulseId}`).update({ isOpened: true, openedAt }).catch(() => {}); } sentPulses = sentPulses.map(p => (p.pulseId === item.pulseId ? { ...p, isOpened: true, openedAt } : p)); localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses)); if (unreadPulsesCount > 0) { unreadPulsesCount = Math.max(0, unreadPulsesCount - 1); updateBellBadgeState(); } triggerFloatingHearts(16); playHeartbeatSound(); updateIncomingUnopenedBadge(); renderPulsesList(); setTimeout(() => { if (recentlyRevealedKey === (key || `idx_${index}_${item.timestamp || 0}`)) recentlyRevealedKey = null; }, 450); }, 60); }
         function mergeSentPulsesState() { const pendingItem = (pendingUndoRecord && !pendingUndoRecord.isIncoming) ? pendingUndoRecord.item : null; sentPulses = sentPulses.map(p => { if (isItemPendingUndo(p, false)) return p; const ack = p.pulseId ? latestPulseAcksMap[p.pulseId] : null; return (ack && !p.isOpened) ? { ...p, isOpened: true, openedAt: ack.openedAt || Date.now() } : p; }); if (pendingItem && !sentPulses.includes(pendingItem)) sentPulses.unshift(pendingItem); sentPulses.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)); localStorage.setItem('feely_sent_pulses', JSON.stringify(sentPulses)); syncDuoBondCard(); if (activeTab === 'sent') renderPulsesList(); }
         function listenForSentPulseAcks(handle) { const clean = handle.trim().toUpperCase(); db.ref(`sentPulses/${clean}`).on('value', snap => { const cloud = snap.val() || {}, map = new Map(); sentPulses.forEach(p => { if (p.pulseId && !recentlyDeletedSentPulseIds.has(p.pulseId)) map.set(p.pulseId, p); }); Object.keys(cloud).forEach(pid => { if (recentlyDeletedSentPulseIds.has(pid)) return; if (pendingUndoRecord && !pendingUndoRecord.isIncoming && pendingUndoRecord.item?.pulseId === pid) return; const c = cloud[pid]; if (c) map.set(pid, { ...(map.get(pid) || {}), ...c, pulseId: c.pulseId || pid, isOpened: Boolean(map.get(pid)?.isOpened || c.isOpened || latestPulseAcksMap[pid]) }); }); sentPulses = [...map.values(), ...sentPulses.filter(p => !p.pulseId && !isItemPendingUndo(p, false))]; mergeSentPulsesState(); }); db.ref(`pulseAcks/${clean}`).on('value', snap => { latestPulseAcksMap = snap.val() || {}; mergeSentPulsesState(); }); }
-        function listenForIncomingPulses(handle) { db.ref('pulses/' + handle).on('value', snap => { const prev = incomingPulses.length, pendingItem = (pendingUndoRecord && pendingUndoRecord.isIncoming) ? pendingUndoRecord.item : null; incomingPulses = []; const data = snap.val(); if (data) Object.keys(data).forEach(k => { if (dismissedIncomingKeys.includes(k) || recentlyDeletedIncomingKeys.has(k)) return; if (pendingUndoRecord && pendingUndoRecord.isIncoming && pendingUndoRecord.firebaseKey === k) return; const item = data[k]; if (!allowAnonymousSetting && (item.senderHandle === 'مجهول' || item.sender === 'مجهول')) return; incomingPulses.unshift({ ...item, _fbKey: k }); }); if (pendingItem && !incomingPulses.some(p => p === pendingItem || (pendingItem._fbKey && p._fbKey === pendingItem._fbKey))) incomingPulses.unshift(pendingItem); if (!isFirstPulseLoad && incomingPulses.length > prev) { if (document.visibilityState === 'visible') triggerFloatingHearts(10); else { unreadPulsesCount += incomingPulses.length - prev; updateBellBadgeState(); } } isFirstPulseLoad = false; const total = incomingPulses.length; document.getElementById('totalHeartsReceivedBadge').innerHTML = `${ICONS.heartMed} <span>${total}</span>`; document.getElementById('miniHeartsBadge').innerHTML = `${ICONS.heartFill} <span>${total}</span>`; updateIncomingUnopenedBadge(); syncDuoBondCard(); db.ref('stats/' + handle + '/receivedCount').set(total); renderPulsesList(); }); }
+        function listenForIncomingPulses(handle) { db.ref('pulses/' + handle).on('value', snap => { const prev = incomingPulses.length, pendingItem = (pendingUndoRecord && pendingUndoRecord.isIncoming) ? pendingUndoRecord.item : null; incomingPulses = []; const data = snap.val(); if (data) Object.keys(data).forEach(k => { if (dismissedIncomingKeys.includes(k) || recentlyDeletedIncomingKeys.has(k)) return; if (pendingUndoRecord && pendingUndoRecord.isIncoming && pendingUndoRecord.firebaseKey === k) return; const item = data[k]; if (!allowAnonymousSetting && (item.senderHandle === 'مجهول' || item.sender === 'مجهول')) return; incomingPulses.unshift({ ...item, _fbKey: k }); }); if (pendingItem && !incomingPulses.some(p => p === pendingItem || (pendingItem._fbKey && p._fbKey === pendingItem._fbKey))) incomingPulses.unshift(pendingItem); if (!isFirstPulseLoad && incomingPulses.length > prev) { if (document.visibilityState === 'visible') triggerFloatingHearts(10); else { unreadPulsesCount += incomingPulses.length - prev; updateBellBadgeState(); } } isFirstPulseLoad = false; const total = incomingPulses.length; document.getElementById('totalHeartsReceivedBadge').innerHTML = `${ICONS.heartMed} <span>${total}</span>`; updateIncomingUnopenedBadge(); syncDuoBondCard(); db.ref('stats/' + handle + '/receivedCount').set(total); renderPulsesList(); }); }
         function initPushNotifications(handle) { if ("Notification" in window && messaging && Notification.permission === 'granted' && 'serviceWorker' in navigator) navigator.serviceWorker.register('/firebase-messaging-sw.js').then(r => messaging.getToken({ serviceWorkerRegistration: r, vapidKey: 'BD8T3W-78T3W-EXAMPLE-VAPID-KEY' })).then(t => { if (t) db.ref('fcmTokens/' + handle).set(t); }).catch(() => {}); }
 
         function renderPulsesList() {
