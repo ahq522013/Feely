@@ -1949,7 +1949,73 @@
         function checkTargetStreak(target, cb) { const t = target.trim().toUpperCase(), k = getFirebasePairKey(userHandle, t); if (!k || !isLinkedWith(t)) return cb?.(0); db.ref('streaks/' + k).once('value', s => { const d = s.val() || { streak: 0, lastDate: '' }; activeStreaksCache[t] = d.streak || 0; streakDatesCache[t] = d.lastDate || ''; syncDuoBondCard(); cb?.(activeStreaksCache[t]); }); }
         function recordTargetStreakInCloud(sender, target, score = 100) { const cleanSender = (sender || '').trim().toUpperCase(), cleanTarget = (target || '').trim().toUpperCase(), k = getFirebasePairKey(cleanSender, cleanTarget); if (!k || !isLinkedWith(cleanTarget)) return; const today = new Date().toDateString(); sharedBondLastSent[cleanSender] = today; syncDuoBondCard(); db.ref(`streaks/${k}/lastSent/${cleanSender}`).set(today).catch(() => {}); if (Number(score) < 50) return; db.ref('streaks/' + k).once('value', s => { const d = s.val() || { streak: 0, lastDate: '' }, ns = d.lastDate === today ? (d.streak || 1) : (d.streak || 0) + 1; db.ref('streaks/' + k).update({ streak: ns, lastDate: today, updatedAt: Date.now() }).then(() => { activeStreaksCache[cleanTarget] = ns; streakDatesCache[cleanTarget] = today; syncDuoBondCard(); renderPulsesList(); }).catch(() => {}); }); }
 
-        function registerHandle() { const handle = document.getElementById('usernameInput').value.trim().toUpperCase(), alertBox = document.getElementById('handleStatusAlert'); if (!/^[a-zA-Z0-9_]+$/.test(handle)) { alertBox.textContent = "حروف إنجليزية وأرقام فقط"; return alertBox.classList.remove('hidden'); } clearTimeout(displayNameSaveTimer); const dnInput = document.getElementById('displayNameInput'); myDisplayName = normalizeDisplayName(dnInput ? dnInput.value : myDisplayName); localStorage.setItem('feely_display_name', myDisplayName); db.ref('handles/' + handle).set(currentUser.uid).then(() => { userHandle = handle; localStorage.setItem('feely_user_handle', handle); db.ref('users/' + currentUser.uid + '/handle').set(handle); if (myDisplayName) { cacheDisplayNameForHandle(handle, myDisplayName); db.ref('displayNames/' + handle).set(myDisplayName).catch(() => {}); db.ref('users/' + currentUser.uid + '/displayName').set(myDisplayName).catch(() => {}); } syncMiniIdentityCard(); syncUserSettingsToCloud(); listenForSoulmateState(handle); setHandleLockedState(handle); listenForIncomingPulses(handle); listenForSentPulseAcks(handle); showToast(`تم تفعيل (${handle})`); }).catch(e => { alertBox.textContent = e.message; alertBox.classList.remove('hidden'); }); }
+        async function registerHandle() {
+            const profileInput = document.getElementById('usernameInput');
+            const bondInput = document.getElementById('duoMyHandleInput');
+            const alertBox = document.getElementById('handleStatusAlert');
+
+            const rawHandle = (profileInput?.value || bondInput?.value || '').trim().toUpperCase();
+            const showStatus = (msg, isError = true) => {
+                if (alertBox) {
+                    alertBox.textContent = msg;
+                    alertBox.classList.remove('hidden');
+                }
+                showToast(msg, isError ? 'error' : 'success');
+            };
+
+            if (!rawHandle) return showStatus('أدخل رمزاً أولاً');
+            if (!/^[A-Z0-9_]+$/.test(rawHandle)) return showStatus('حروف إنجليزية وأرقام فقط');
+
+            let user = currentUser || auth.currentUser;
+            if (!user) {
+                try {
+                    const cred = await auth.signInAnonymously();
+                    user = cred.user;
+                    currentUser = user;
+                } catch (err) {
+                    return showStatus('تعذر إنشاء جلسة الدخول: ' + (err?.message || ''));
+                }
+            }
+
+            try {
+                const snap = await db.ref('handles/' + rawHandle).once('value');
+                if (snap.exists() && snap.val() !== user.uid) {
+                    return showStatus(`الرمز (${rawHandle}) مستخدم مسبقاً`);
+                }
+
+                clearTimeout(displayNameSaveTimer);
+                const dnInput = document.getElementById('displayNameInput');
+                myDisplayName = normalizeDisplayName(dnInput ? dnInput.value : myDisplayName);
+                localStorage.setItem('feely_display_name', myDisplayName);
+
+                await db.ref('handles/' + rawHandle).set(user.uid);
+                userHandle = rawHandle;
+                localStorage.setItem('feely_user_handle', rawHandle);
+
+                await db.ref('users/' + user.uid + '/handle').set(rawHandle);
+                if (myDisplayName) {
+                    cacheDisplayNameForHandle(rawHandle, myDisplayName);
+                    await Promise.all([
+                        db.ref('displayNames/' + rawHandle).set(myDisplayName).catch(() => {}),
+                        db.ref('users/' + user.uid + '/displayName').set(myDisplayName).catch(() => {})
+                    ]);
+                }
+
+                if (alertBox) alertBox.classList.add('hidden');
+                syncMiniIdentityCard();
+                syncUserSettingsToCloud();
+                listenForSoulmateState(rawHandle);
+                setHandleLockedState(rawHandle);
+                listenForIncomingPulses(rawHandle);
+                listenForSentPulseAcks(rawHandle);
+                showStatus(`تم تفعيل (${rawHandle})`, false);
+            } catch (e) {
+                const msg = e?.code === 'PERMISSION_DENIED'
+                    ? 'مرفوض من صلاحيات قاعدة البيانات (راجع Rules)'
+                    : (e?.message || 'تعذر تفعيل الرمز');
+                showStatus(msg);
+            }
+        }
         function setHandleLockedState(handle) { const i = document.getElementById('usernameInput'), b = document.getElementById('handleActionBtn'); i.value = handle; i.disabled = true; document.getElementById('profileAlertDot')?.classList.add('hidden'); b.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`; b.onclick = shareMyLink; b.className = "w-full bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-3.5 rounded-2xl text-xs shadow-lg inline-flex items-center justify-center gap-1.5"; }
         function getMyShareableLink() { return window.location.origin + window.location.pathname + '?u=' + userHandle; }
         function copyMyLink() { if (!userHandle) return showToast("فعّل رمزك أولاً", 'error'); navigator.clipboard.writeText(getMyShareableLink()); showToast("تم نسخ رابط الدعوة"); }
