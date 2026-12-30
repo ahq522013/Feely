@@ -96,18 +96,30 @@
             border: 1px solid #e4d8c8;
             border-radius: 9999px;
             padding: 3px 6px;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
         .handle-field-shell:focus-within {
             border-color: #9f1239;
             background: #ffffff;
             box-shadow: 0 0 0 2px rgba(159, 18, 57, 0.10);
         }
+        .handle-field-shell.is-valid { border-color: #15803d; }
+        .handle-field-shell.is-invalid { border-color: #881337; }
+        .handle-field-shell.is-checking::after {
+            content: "";
+            position: absolute;
+            inset-inline-start: 10px;
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: #a8a29e;
+        }
 
         .duo-handle-input {
             width: 100%;
             background: transparent;
             border: none;
-            padding: 4px 28px;
+            padding: 4px 28px 4px 18px;
             font-family: 'Readex Pro', sans-serif;
             font-size: 11px;
             font-weight: 600;
@@ -116,24 +128,7 @@
             text-align: center;
             outline: none;
         }
-        .duo-handle-input:disabled { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; }
-
-        .handle-status-dot {
-            position: absolute;
-            inset-inline-start: 6px;
-            width: 18px;
-            height: 18px;
-            border-radius: 9999px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            font-weight: 900;
-            pointer-events: none;
-        }
-        .handle-status-dot.is-valid { background: #15803d; color: #ffffff; }
-        .handle-status-dot.is-invalid { background: #881337; color: #ffffff; }
-        .handle-status-dot.is-checking { background: #e7ddd0; color: #57534e; }
+        .duo-handle-input:disabled { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 800; padding-inline: 10px; }
 
         .duo-icon-action {
             position: absolute;
@@ -157,6 +152,7 @@
         .sheet-note-box { background: #fbf8f5; border: 1px solid #e4d8c8; border-radius: 18px; }
         .sheet-note-box:focus-within { border-color: #9f1239; background: #ffffff; }
         .sheet-inline-send { width: 32px; height: 32px; border-radius: 12px; background: #9f1239; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .sheet-inline-send:disabled { opacity: 0.45; cursor: not-allowed; }
         .sheet-attach-btn { width: 28px; height: 28px; border-radius: 10px; background: #f5efe6; border: 1px solid #e4d8c8; color: #78716c; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .sheet-media-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 9999px; background: #fbf8f5; border: 1px solid #e4d8c8; color: #57534e; font-size: 9.5px; font-weight: 500; }
         .brand-logo-badge { width: 20px; height: 20px; border-radius: 9999px; background: #fbf8f5; border: 1px solid rgba(159, 18, 57, 0.35); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
@@ -274,8 +270,7 @@
                 </div>
 
                 <div id="duoBondSetupRow" class="pt-0.5">
-                    <div class="handle-field-shell">
-                        <span id="duoHandleAvailBadge" class="hidden handle-status-dot"></span>
+                    <div id="duoHandleShell" class="handle-field-shell">
                         <input id="duoMyHandleInput" type="text" dir="ltr" data-i18n-placeholder="chooseHandle" placeholder="اختر رمزك" autocapitalize="characters" autocomplete="off"
                                onkeydown="if(event.key==='Enter'){event.preventDefault(); activateHandleFromBondCard();}"
                                class="duo-handle-input" />
@@ -389,8 +384,7 @@
                     <div class="white-compact-box bg-[#f5efe6] px-2.5 py-1.5">
                         <input type="text" id="displayNameInput" maxlength="24" oninput="handleDisplayNameInput(this.value)" class="w-full bg-transparent text-start unified-field-text outline-none" data-i18n-placeholder="displayNamePh" placeholder="الاسم المستعار (اختياري)">
                     </div>
-                    <div class="handle-field-shell bg-[#f5efe6]">
-                        <span id="profileHandleAvailBadge" class="hidden handle-status-dot"></span>
+                    <div id="profileHandleShell" class="handle-field-shell bg-[#f5efe6]">
                         <input id="usernameInput" type="text" dir="ltr" data-i18n-placeholder="chooseHandle" placeholder="اكتب رمزك الخاص" class="duo-handle-input" />
                         <button type="button" onclick="copyMyLink()" class="duo-icon-action is-activate">📋</button>
                     </div>
@@ -663,12 +657,13 @@
         }
 
         function setHandleIndicatorState(state) {
-            ['duoHandleAvailBadge', 'profileHandleAvailBadge'].forEach(id => {
-                const b = document.getElementById(id); if (!b) return;
-                if (userHandle || state === 'idle') { b.className = 'hidden handle-status-dot'; b.textContent = ''; return; }
-                if (state === 'checking') { b.className = 'handle-status-dot is-checking'; b.textContent = '…'; }
-                else if (state === 'valid') { b.className = 'handle-status-dot is-valid'; b.textContent = '✓'; }
-                else { b.className = 'handle-status-dot is-invalid'; b.textContent = '✕'; }
+            ['duoHandleShell', 'profileHandleShell'].forEach(id => {
+                const shell = document.getElementById(id); if (!shell) return;
+                shell.classList.remove('is-valid', 'is-invalid', 'is-checking');
+                if (userHandle || state === 'idle') return;
+                if (state === 'checking') shell.classList.add('is-checking');
+                else if (state === 'valid') shell.classList.add('is-valid');
+                else shell.classList.add('is-invalid');
             });
         }
         function watchHandleAvailability(rawVal, sourceInput) {
@@ -677,7 +672,7 @@
             ['duoMyHandleInput', 'usernameInput'].forEach(id => { const el = document.getElementById(id); if (el && !el.disabled && el.value !== cleaned) el.value = cleaned; });
             clearTimeout(handleAvailTimer); const seq = ++handleAvailSeq;
             if (!cleaned) { lastCheckedHandleState = { handle: '', available: false, reason: 'empty' }; return setHandleIndicatorState('idle'); }
-            if (!/^[A-Z0-9_]{1,24}$/.test(cleaned)) { lastCheckedHandleState = { handle: cleaned, available: false, reason: 'invalid' }; return setHandleIndicatorState('invalid'); }
+            if (!/^[A-Z0-9_]{1,24}$/.test(cleaned)) return setHandleIndicatorState('invalid');
             setHandleIndicatorState('checking');
             handleAvailTimer = setTimeout(async () => {
                 try {
@@ -1021,8 +1016,8 @@
             document.getElementById('profileCounterWrapper')?.classList.toggle('hidden', !showCounterSetting);
             const dn = document.getElementById('displayNameInput'); if (dn && myDisplayName) dn.value = myDisplayName;
             applyAppLanguage();
-            const inviteCode = new URLSearchParams(window.location.search).get('u');
-            if (inviteCode && inviteCode.trim()) openFriendProfile(inviteCode.trim().toUpperCase());
+            const inviteCode = (new URLSearchParams(window.location.search).get('u') || '').trim().toUpperCase();
+            if (inviteCode && inviteCode !== 'UNDEFINED') openFriendProfile(inviteCode);
             auth.onAuthStateChanged(async user => {
                 currentUser = user || (await auth.signInAnonymously().catch(() => null))?.user || null;
                 if (!currentUser) return;
