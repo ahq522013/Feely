@@ -14,8 +14,8 @@
     <title>Feely</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700;800&display=swap');
-        
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Readex+Pro:wght@300;400;500;600;700;800&display=swap');
+
         :root {
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -34,6 +34,13 @@
         body {
             padding-top: var(--safe-top);
             padding-bottom: calc(var(--bottom-bar-height) + var(--safe-bottom) + 1rem);
+        }
+
+        .feely-wordmark {
+            font-family: 'Fraunces', 'Readex Pro', serif;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #9f1239;
         }
 
         .fixed-bottom-nav {
@@ -141,13 +148,13 @@
             content: "";
             position: absolute;
             top: 50%;
-            width: 14px;
+            width: 18px;
             height: 1.5px;
             background: #dfd3c3;
             transform: translateY(-50%);
         }
-        .duo-bond-bridge::before { right: -14px; }
-        .duo-bond-bridge::after { left: -14px; }
+        .duo-bond-bridge::before { right: -18px; }
+        .duo-bond-bridge::after { left: -18px; }
 
         .duo-bond-streak-pill {
             position: static;
@@ -177,6 +184,36 @@
             stroke-linecap: round;
             stroke-linejoin: round;
             transition: stroke 0.24s ease;
+        }
+
+        .handle-field-shell {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 230px;
+            margin-inline: auto;
+            background: #fbf8f5;
+            border: 1px solid #e4d8c8;
+            border-radius: 9999px;
+            padding: 3px 6px;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .handle-field-shell:focus-within {
+            border-color: #9f1239;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(159, 18, 57, 0.10);
+        }
+        .handle-field-shell.is-valid { border-color: #15803d; }
+        .handle-field-shell.is-invalid { border-color: #881337; }
+        .handle-field-shell.is-checking::after {
+            content: "";
+            position: absolute;
+            inset-inline-start: 10px;
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: #a8a29e;
         }
 
         .duo-handle-input {
@@ -540,7 +577,7 @@
             position: absolute;
             top: 2px;
             bottom: 2px;
-            right: 2px;
+            inset-inline-start: 2px;
             width: calc(50% - 2px);
             border-radius: 9999px;
             background: #9f1239;
@@ -548,7 +585,8 @@
             transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;
         }
-        .pulse-tabs-shell[data-active="sent"] .pulse-tab-thumb { transform: translateX(-100%); }
+        html[dir="rtl"] .pulse-tabs-shell[data-active="sent"] .pulse-tab-thumb { transform: translateX(-100%); }
+        html[dir="ltr"] .pulse-tabs-shell[data-active="sent"] .pulse-tab-thumb { transform: translateX(100%); }
 
         .pulse-note-well {
             background: #ffffff;
@@ -779,29 +817,20 @@
     </div>
 
     <header class="w-full max-w-md mx-auto px-3.5 sm:px-5 pt-4 sm:pt-5 flex justify-between items-center gap-2">
-        <div class="flex items-center gap-2">
-            <button type="button" id="navProfileBtn" onclick="switchMainView('profile')" title="ملفي"
-                    class="relative grid size-9 place-items-center rounded-full overflow-hidden bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#e4d8c8] shadow-2xs transition-all active:scale-90">
-                <span id="navProfileAvatarContent" class="w-full h-full flex items-center justify-center">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                    </svg>
-                </span>
-                <span id="profileAlertDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6] z-10"></span>
-            </button>
-        </div>
-
-        <div onclick="switchMainView('home')" class="flex items-center gap-2 cursor-pointer select-none group shrink-0">
-            <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-none">Feely</h1>
-            <div class="feely-brand-mark group-active:scale-95">
-                <img src="logo-v2.png" alt="Feely" class="w-6 h-6 rounded-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                <svg class="hidden w-5 h-5" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 20.4l-1.35-1.22C5.6 14.6 2.3 11.65 2.3 8.15 2.3 5.35 4.45 3.2 7.25 3.2c1.6 0 3.15.74 4.15 1.92 1-1.18 2.55-1.92 4.15-1.92 2.8 0 4.95 2.15 4.95 4.95 0 3.5-3.3 6.45-8.35 11.03L12 20.4z" fill="#9f1239" fill-opacity="0.14" stroke="#9f1239" stroke-width="1.7" stroke-linejoin="round"/>
-                    <path d="M6.2 12.2h2.4l1.3-2.6 2.1 5.1 1.6-3.2h3.8" stroke="#9f1239" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+        <button type="button" id="navProfileBtn" onclick="switchMainView('profile')" title="ملفي"
+                class="relative grid size-9 place-items-center rounded-full overflow-hidden bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#e4d8c8] shadow-2xs transition-all active:scale-90">
+            <span id="navProfileAvatarContent" class="w-full h-full flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
                 </svg>
-                <span id="headerBrandAlertDot" class="hidden absolute -bottom-0.5 -left-0.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#FBF8F5]"></span>
-            </div>
-        </div>
+            </span>
+            <span id="profileAlertDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6] z-10"></span>
+        </button>
+
+        <button type="button" id="langToggleBtn" onclick="toggleAppLanguage()"
+                class="px-3 py-1.5 rounded-full bg-[#f5efe6] hover:bg-[#efe7dc] text-[10.5px] font-black text-slate-700 border border-[#e4d8c8] transition active:scale-95">
+            EN
+        </button>
     </header>
 
     <main class="w-full max-w-md mx-auto px-3.5 sm:px-4 py-3.5 flex-grow">
@@ -809,7 +838,7 @@
         <div id="viewHome" class="space-y-3.5">
             <div id="duoBondCard" class="duo-bond-card is-unactivated glass-card px-3 py-2.5 space-y-2 transition">
                 <div class="flex items-center justify-between gap-1.5">
-                    <div class="duo-side-pill">
+                    <div id="duoHandleShell" class="duo-side-pill handle-field-shell">
                         <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] cursor-pointer"></div>
                         <div class="relative flex items-center min-w-0 flex-1">
                             <input id="duoMyHandleInput" type="text" dir="auto" placeholder="اختر رمزك" autocapitalize="characters" autocomplete="off"
@@ -1097,7 +1126,7 @@
                                placeholder="الاسم المستعار (اختياري - عربي أو إنجليزي)">
                     </div>
 
-                    <div class="white-compact-box bg-[#f5efe6] flex items-center justify-center gap-1.5 px-2 py-1.5">
+                    <div id="profileHandleShell" class="white-compact-box handle-field-shell bg-[#f5efe6] flex items-center justify-center gap-1.5 px-2 py-1.5">
                         <button type="button" id="copyBtn" onclick="copyMyLink()" class="size-7 rounded-xl bg-[#fbf8f5] hover:bg-[#e5dacb] text-[#9f1239] border border-[#e4d8c8] flex items-center justify-center shrink-0 transition-all active:scale-90">
                             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                         </button>
@@ -1446,6 +1475,7 @@
         let showCounterSetting = localStorage.getItem('feely_show_counter') !== 'false', showLinkBadgeSetting = localStorage.getItem('feely_show_link_badge') !== 'false', allowAnonymousSetting = localStorage.getItem('feely_allow_anonymous') === 'true';
         let linkedPartnerHandle = localStorage.getItem('feely_linked_partner') || null, outgoingLinkTarget = null, incomingLinkRequests = [];
         let activeTab = 'incoming', currentMainView = 'home', isSoundEnabled = localStorage.getItem('feely_sound_enabled') !== 'false';
+        let appLang = localStorage.getItem('feely_lang') === 'en' ? 'en' : 'ar';
         let activeFriendHandle = null, activeFriendLinkedPartner = null, activeFriendAllowsAnon = false;
         let liveSearchTimer = null, isSendingPulse = false, unreadPulsesCount = 0, pendingSoundOnFirstGesture = false;
         let highlightedIncomingKey = null, recentlyRevealedKey = null, friendsSortMode = localStorage.getItem('feely_friends_sort') || 'recent';
@@ -1458,43 +1488,29 @@
         let lastCheckedHandleState = { handle: '', available: false, reason: '' };
         const recentlyDeletedIncomingKeys = new Set(), recentlyDeletedSentPulseIds = new Set();
 
-        function ensureHandleStatusIndicator(inputEl, id) {
-            if (!inputEl || !inputEl.parentElement) return null;
-            let badge = document.getElementById(id);
-            if (!badge) {
-                inputEl.parentElement.classList.add('relative', 'flex', 'items-center');
-                badge = document.createElement('span');
-                badge.id = id;
-                badge.className = 'hidden shrink-0 size-5 rounded-full items-center justify-center text-[11px] font-black select-none pointer-events-none mr-1';
-                inputEl.parentElement.appendChild(badge);
-            }
-            return badge;
+        function applyAppLanguage() {
+            document.documentElement.lang = appLang;
+            document.documentElement.dir = appLang === 'ar' ? 'rtl' : 'ltr';
+            const btn = document.getElementById('langToggleBtn');
+            if (btn) btn.textContent = appLang === 'ar' ? 'EN' : 'AR';
+            syncDuoBondCard();
+        }
+        function toggleAppLanguage() {
+            appLang = appLang === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('feely_lang', appLang);
+            applyAppLanguage();
         }
 
         function setHandleIndicatorState(state, titleText = '') {
-            const targets = [
-                { input: document.getElementById('duoMyHandleInput'), id: 'duoHandleAvailBadge' },
-                { input: document.getElementById('usernameInput'), id: 'profileHandleAvailBadge' }
-            ];
-            targets.forEach(({ input, id }) => {
-                const badge = ensureHandleStatusIndicator(input, id);
-                if (!badge) return;
-                if (!input || input.disabled || Boolean(userHandle) || state === 'idle') {
-                    badge.className = 'hidden shrink-0 size-5 rounded-full items-center justify-center text-[11px] font-black select-none pointer-events-none mr-1';
-                    badge.textContent = '';
-                    return;
-                }
-                badge.title = titleText;
-                if (state === 'checking') {
-                    badge.className = 'inline-flex shrink-0 size-5 rounded-full items-center justify-center text-[10px] font-bold text-stone-400 bg-[#f5efe6] select-none pointer-events-none mr-1';
-                    badge.textContent = '…';
-                } else if (state === 'valid') {
-                    badge.className = 'inline-flex shrink-0 size-5 rounded-full items-center justify-center text-[11px] font-black text-emerald-700 bg-emerald-500/12 select-none pointer-events-none mr-1';
-                    badge.textContent = '✓';
-                } else {
-                    badge.className = 'inline-flex shrink-0 size-5 rounded-full items-center justify-center text-[11px] font-black text-[#9f1239] bg-[#9f1239]/12 select-none pointer-events-none mr-1';
-                    badge.textContent = '✕';
-                }
+            ['duoHandleShell', 'profileHandleShell'].forEach(id => {
+                const shell = document.getElementById(id);
+                if (!shell) return;
+                shell.classList.remove('is-valid', 'is-invalid', 'is-checking');
+                shell.title = titleText || '';
+                if (userHandle || state === 'idle') return;
+                if (state === 'checking') shell.classList.add('is-checking');
+                else if (state === 'valid') shell.classList.add('is-valid');
+                else shell.classList.add('is-invalid');
             });
         }
 
@@ -1645,6 +1661,7 @@
 
             const crimson = '#9f1239';
             const gray = '#a8a29e';
+            const isRtl = document.documentElement.dir === 'rtl';
 
             if (myActive && partnerActive) {
                 pathEl.setAttribute('stroke', crimson);
@@ -1658,20 +1675,21 @@
                 return;
             }
 
-            if (myActive) {
+            const rightActive = isRtl ? myActive : partnerActive;
+            if (rightActive) {
+                stopStart?.setAttribute('offset', '0%');
+                stopStart?.setAttribute('stop-color', gray);
+                stopMid?.setAttribute('offset', '46%');
+                stopMid?.setAttribute('stop-color', gray);
+                stopEnd?.setAttribute('offset', '58%');
+                stopEnd?.setAttribute('stop-color', crimson);
+            } else {
                 stopStart?.setAttribute('offset', '0%');
                 stopStart?.setAttribute('stop-color', crimson);
-                stopMid?.setAttribute('offset', '46%');
+                stopMid?.setAttribute('offset', '42%');
                 stopMid?.setAttribute('stop-color', crimson);
-                stopEnd?.setAttribute('offset', '56%');
+                stopEnd?.setAttribute('offset', '54%');
                 stopEnd?.setAttribute('stop-color', gray);
-            } else {
-                stopStart?.setAttribute('offset', '44%');
-                stopStart?.setAttribute('stop-color', gray);
-                stopMid?.setAttribute('offset', '54%');
-                stopMid?.setAttribute('stop-color', crimson);
-                stopEnd?.setAttribute('offset', '100%');
-                stopEnd?.setAttribute('stop-color', crimson);
             }
 
             pathEl.setAttribute('stroke', 'url(#duoInfinityGrad)');
@@ -2052,10 +2070,11 @@
         function focusIncomingPulsesWithCue(playSound = true) { switchMainView('home'); switchPulseTab('incoming'); if (incomingPulses[0]?._fbKey) { highlightedIncomingKey = incomingPulses[0]._fbKey; renderPulsesList(); setTimeout(() => { highlightedIncomingKey = null; }, 1700); } triggerFloatingHearts(14); if (playSound) playHeartbeatSound(); }
 
         window.addEventListener('DOMContentLoaded', () => {
-            const params = new URLSearchParams(window.location.search), u = params.get('u'), p = params.get('pulse');
-            if (u) openFriendProfile(u.toUpperCase()); else if (p === 'incoming') { switchMainView('home'); switchPulseTab('incoming'); }
+            const params = new URLSearchParams(window.location.search), u = (params.get('u') || '').trim().toUpperCase(), p = params.get('pulse');
+            if (u && u !== 'UNDEFINED') openFriendProfile(u); else if (p === 'incoming') { switchMainView('home'); switchPulseTab('incoming'); }
             if (!userHandle) document.getElementById('profileAlertDot').classList.remove('hidden');
             const dnInput = document.getElementById('displayNameInput'); if (dnInput && myDisplayName) dnInput.value = myDisplayName;
+            applyAppLanguage();
             trimAvatarsCache(); initConnectionMonitor(); bindLiveHandleValidation(); syncMiniIdentityCard(); checkIosInstallHint(); updateSoundUI(); applyProfileSettingsUI(); updateAccountLinkedStatusUI(null); applyDisguiseHeartAppearance(); refreshAllAvatarsUI(); updateLoveMeterUI(0, false); updateBellBadgeState(); renderPulsesList(); renderFriendsManagePage(); renderRecentSearches(); startRelativeTimeTicker();
         });
 
@@ -2146,7 +2165,6 @@
             } catch (err) { if (btn) { btn.disabled = false; btn.textContent = 'نعم، احذف كل شيء'; } showToast('تعذر إكمال الحذف بالكامل: ' + (err?.message || ''), 'error'); }
         }
 
-        function getFirebasePairKey(a, b) { return (!a || !b) ? null : [a.trim().toUpperCase(), b.trim().toUpperCase()].sort().join('_'); }
         function checkTargetStreak(target, cb) { const t = target.trim().toUpperCase(), k = getFirebasePairKey(userHandle, t); if (!k || !isLinkedWith(t)) return cb?.(0); db.ref('streaks/' + k).once('value', s => { const d = s.val() || { streak: 0, lastDate: '' }; activeStreaksCache[t] = d.streak || 0; streakDatesCache[t] = d.lastDate || ''; syncDuoBondCard(); cb?.(activeStreaksCache[t]); }); }
         function recordTargetStreakInCloud(sender, target, score = 100) { const cleanSender = (sender || '').trim().toUpperCase(), cleanTarget = (target || '').trim().toUpperCase(), k = getFirebasePairKey(cleanSender, cleanTarget); if (!k || !isLinkedWith(cleanTarget)) return; const today = new Date().toDateString(); sharedBondLastSent[cleanSender] = today; syncDuoBondCard(); db.ref(`streaks/${k}/lastSent/${cleanSender}`).set(today).catch(() => {}); if (Number(score) < 50) return; db.ref('streaks/' + k).once('value', s => { const d = s.val() || { streak: 0, lastDate: '' }, ns = d.lastDate === today ? (d.streak || 1) : (d.streak || 0) + 1; db.ref('streaks/' + k).update({ streak: ns, lastDate: today, updatedAt: Date.now() }).then(() => { activeStreaksCache[cleanTarget] = ns; streakDatesCache[cleanTarget] = today; syncDuoBondCard(); renderPulsesList(); }).catch(() => {}); }); }
 
