@@ -827,6 +827,13 @@
             <span id="profileAlertDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6] z-10"></span>
         </button>
 
+        <button type="button" onclick="switchMainView('home')" class="inline-flex items-center gap-2 cursor-pointer select-none shrink-0">
+            <svg class="w-5 h-5 text-[#9f1239]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span class="feely-wordmark text-lg sm:text-xl leading-none">Feely</span>
+        </button>
+
         <button type="button" id="langToggleBtn" onclick="toggleAppLanguage()"
                 class="px-3 py-1.5 rounded-full bg-[#f5efe6] hover:bg-[#efe7dc] text-[10.5px] font-black text-slate-700 border border-[#e4d8c8] transition active:scale-95">
             EN
@@ -1342,6 +1349,11 @@
         try { messaging = firebase.messaging(); } catch (e) {}
 
         function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s])); }
+
+        function getFirebasePairKey(a, b) {
+            if (!a || !b) return null;
+            return [a.trim().toUpperCase(), b.trim().toUpperCase()].sort().join('_');
+        }
 
         const MEDIA_PLATFORMS = {
             youtube: { label: 'YouTube', slug: 'youtube', hosts: ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'] },
@@ -2123,7 +2135,7 @@
         function onTargetInputChange(val) { const clean = val.trim().toUpperCase(); if (isLinkedWith(clean)) checkTargetStreak(clean); renderFriendsManagePage(); }
         function updateSoundUI() { const icon = document.getElementById('soundIcon'), label = document.getElementById('soundLabelText'); if (icon) icon.innerHTML = isSoundEnabled ? ICONS.soundOn : ICONS.soundOff; if (label) label.textContent = isSoundEnabled ? 'مفعّل' : 'مكتوم'; }
         function toggleSoundEffect() { isSoundEnabled = !isSoundEnabled; localStorage.setItem('feely_sound_enabled', isSoundEnabled); updateSoundUI(); }
-        function playHeartbeatSound() { if (!isSoundEnabled) return; try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const beat = (d, f, dur) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(f, ctx.currentTime + d); o.frequency.exponentialRampToValueAtTime(35, ctx.currentTime + d + dur); g.gain.setValueAtTime(0.32, ctx.currentTime + d); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + dur); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + dur + 0.02); }; beat(0, 125, 0.16); beat(0.20, 105, 0.22); } catch (e) { pendingSoundOnFirstGesture = true; } }
+        function playHeartbeatSound() { if (!isSoundEnabled) return; try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const beat = (d, f, dur) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(f, ctx.currentTime + d); g.gain.setValueAtTime(0.32, ctx.currentTime + d); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + dur); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + dur + 0.02); }; beat(0, 125, 0.16); beat(0.20, 105, 0.22); } catch (e) { pendingSoundOnFirstGesture = true; } }
         function triggerFloatingHearts(count = 16) { const colors = ['#9f1239', '#be123c', '#881337', '#b91c3c']; for (let i = 0; i < count; i++) setTimeout(() => { const h = document.createElement('span'); h.className = 'floating-heart'; const c = colors[i % colors.length], s = Math.random() * 16 + 16, d = Math.random() * 1.4 + 1.8; h.innerHTML = `<svg style="width:${s}px;height:${s}px;fill:${c};" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`; h.style.left = (Math.random() * 86 + 7) + 'vw'; h.style.setProperty('--dur', d + 's'); h.style.setProperty('--rot', (Math.random() * 50 - 25) + 'deg'); document.body.appendChild(h); setTimeout(() => h.remove(), d * 1000 + 100); }, i * 50); }
 
         auth.onAuthStateChanged(user => {
