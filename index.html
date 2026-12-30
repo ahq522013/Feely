@@ -40,11 +40,6 @@
             border-top: 1px solid #e4d8c8; padding-bottom: var(--safe-bottom); z-index: 35;
         }
 
-        .feely-brand-mark {
-            width: 34px; height: 34px; border-radius: 9999px; background: #f5efe6; border: 1px solid #e4d8c8;
-            box-shadow: 0 6px 16px -8px rgba(159, 18, 57, 0.25); display: grid; place-items: center; position: relative;
-        }
-
         .duo-bond-row { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; gap: 0; }
         .duo-avatar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; min-width: 54px; max-width: 84px; }
         .duo-side-label { font-size: 9.5px; font-weight: 700; color: #334155; max-width: 84px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; line-height: 1.2; }
@@ -147,27 +142,20 @@
     </div>
 
     <header class="w-full max-w-md mx-auto px-3.5 sm:px-5 pt-4 sm:pt-5 flex justify-between items-center gap-2">
-        <div class="flex items-center gap-2">
-            <button type="button" id="navProfileBtn" onclick="switchMainView('profile')" data-i18n-title="profileTitle" title="ملفي"
-                    class="relative grid size-9 place-items-center rounded-full overflow-hidden bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#e4d8c8] transition active:scale-90">
-                <span id="navProfileAvatarContent" class="w-full h-full flex items-center justify-center"></span>
-                <span id="profileAlertDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6]"></span>
-            </button>
-            <button type="button" onclick="switchMainView('search')" data-i18n-title="searchTitle" title="بحث"
-                    class="grid size-9 place-items-center rounded-full bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#e4d8c8] transition active:scale-90">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            </button>
-            <button type="button" id="langToggleBtn" onclick="toggleAppLanguage()" class="px-2.5 py-1 rounded-full bg-[#f5efe6] hover:bg-[#efe7dc] text-[10px] font-black text-slate-700 border border-[#e4d8c8] transition active:scale-95">EN</button>
-        </div>
+        <button type="button" id="navProfileBtn" onclick="switchMainView('profile')" data-i18n-title="profileTitle" title="ملفي"
+                class="relative grid size-9 place-items-center rounded-full overflow-hidden bg-[#f5efe6] text-slate-600 hover:text-[#9f1239] border border-[#e4d8c8] transition active:scale-90">
+            <span id="navProfileAvatarContent" class="w-full h-full flex items-center justify-center text-xs font-black text-[#9f1239]">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+            </span>
+            <span id="profileAlertDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6]"></span>
+        </button>
 
-        <div onclick="switchMainView('home')" class="flex items-center gap-2 cursor-pointer select-none shrink-0">
-            <h1 class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-none">Feely</h1>
-            <div class="feely-brand-mark">
-                <img src="logo-v2.png" alt="Feely" class="w-6 h-6 rounded-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                <span class="hidden text-xs font-black text-[#9f1239]">∞</span>
-                <span id="headerBrandAlertDot" class="hidden absolute -bottom-0.5 -left-0.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#FBF8F5]"></span>
-            </div>
-        </div>
+        <button type="button" id="langToggleBtn" onclick="toggleAppLanguage()"
+                class="px-3 py-1.5 rounded-full bg-[#f5efe6] hover:bg-[#efe7dc] text-[10.5px] font-black text-slate-700 border border-[#e4d8c8] transition active:scale-95">
+            EN
+        </button>
     </header>
 
     <main class="w-full max-w-md mx-auto px-3.5 sm:px-4 py-3.5 flex-grow">
@@ -309,23 +297,6 @@
                     <input type="text" id="friendsFilterInput" dir="ltr" data-i18n-placeholder="filterFriends" placeholder="تصفية الأصدقاء بالرمز" oninput="renderFriendsManagePage()" class="w-full bg-transparent text-start unified-field-text tracking-wider outline-none uppercase">
                 </div>
                 <div id="friendsManageList" class="space-y-2 max-h-96 overflow-y-auto"></div>
-            </section>
-        </div>
-
-        <div id="viewSearch" class="hidden space-y-4">
-            <section class="glass-card p-5 sm:p-6 space-y-3.5">
-                <form onsubmit="executeFriendSearch(event)" class="white-compact-box flex items-center gap-1.5 px-2 py-1.5">
-                    <button type="submit" class="size-7 rounded-xl bg-[#f5efe6] text-[#9f1239] border border-[#e4d8c8] flex items-center justify-center shrink-0">🔍</button>
-                    <input type="text" id="searchFriendInput" dir="ltr" required data-i18n-placeholder="searchPh" placeholder="ابحث برمز الصديق" class="w-full bg-transparent text-start unified-field-text tracking-wider outline-none uppercase px-1">
-                </form>
-                <div id="searchResultBox" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#e6dccd] p-4 text-center space-y-2.5">
-                    <div id="searchResultHandle" class="font-mono text-xl font-black text-slate-900 uppercase">---</div>
-                    <div class="flex gap-2">
-                        <button type="button" id="searchSendPulseBtn" class="flex-1 bg-[#9f1239] text-white font-bold py-2.5 rounded-2xl text-xs" data-i18n="sendPulse">إرسال نبضة</button>
-                        <button type="button" id="searchCopyLinkBtn" class="px-3 py-2.5 rounded-2xl bg-[#f5efe6] border border-[#e4d8c8] text-xs font-bold" data-i18n="copyBtn">نسخ</button>
-                    </div>
-                </div>
-                <p id="searchErrorMsg" class="hidden text-center text-xs font-bold text-[#9f1239]"></p>
             </section>
         </div>
 
@@ -476,14 +447,14 @@
 
         const I18N = {
             ar: {
-                langBtn: 'EN', offlineWait: 'بانتظار الاتصال بالشبكة', profileTitle: 'ملفي', searchTitle: 'بحث',
+                langBtn: 'EN', offlineWait: 'بانتظار الاتصال بالشبكة', profileTitle: 'ملفي',
                 chooseHandle: 'اختر رمزك', partnerHandle: 'رمز الشريك', bondTodayTitle: 'حالة ارتباط اليوم',
                 bondStreakTitle: 'ستريك الارتباط', heartHint: 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة',
                 incomingTab: 'الواردة', sentTab: 'المرسلة', summaryTitle: 'نبضة واحدة يومياً تحافظ على الستريك',
                 summarySub: 'إرفاق تلقائي لروابط SoundCloud وYouTube وTikTok', shareCta: 'مشاركة',
                 closeFriends: 'المقربون', sortRecent: 'الترتيب: الأحدث', sortStreak: 'الترتيب: الستريك',
                 unlinkBtn: 'فك الارتباط', streakReminder: 'ستريك الارتباط بانتظار نبضة اليوم',
-                addFriendCode: 'أضف رمز صديق', filterFriends: 'تصفية الأصدقاء بالرمز', searchPh: 'ابحث برمز الصديق',
+                addFriendCode: 'أضف رمز صديق', filterFriends: 'تصفية الأصدقاء بالرمز',
                 avatarBtn: 'صورة شخصية', displayNamePh: 'الاسم المستعار (اختياري)', saveActivate: 'حفظ وتفعيل',
                 shareLink: 'مشاركة الرابط', notePh: 'أضف رسالة قصيرة...', sendAnon: 'إرسال كمجهول',
                 sendPulse: 'إرسال نبضة', copyBtn: 'نسخ', showCounter: 'إظهار عدّاد القلوب',
@@ -495,14 +466,14 @@
                 errGeneric: 'تعذر إرسال النبضة حالياً', undo: 'تراجع', delete: 'حذف', pin: 'تثبيت'
             },
             en: {
-                langBtn: 'AR', offlineWait: 'Waiting for network connection', profileTitle: 'Profile', searchTitle: 'Search',
+                langBtn: 'AR', offlineWait: 'Waiting for network connection', profileTitle: 'Profile',
                 chooseHandle: 'Your code', partnerHandle: 'Partner code', bondTodayTitle: 'Today bond status',
                 bondStreakTitle: 'Bond streak', heartHint: 'Double-tap for 100% · Hold to set intensity',
                 incomingTab: 'Incoming', sentTab: 'Sent', summaryTitle: 'One daily pulse keeps the streak alive',
                 summarySub: 'Auto-attach SoundCloud, YouTube, and TikTok links', shareCta: 'Share',
                 closeFriends: 'Close friends', sortRecent: 'Sort: Recent', sortStreak: 'Sort: Streak',
                 unlinkBtn: 'Unlink', streakReminder: 'Bond streak awaits today’s pulse',
-                addFriendCode: 'Add friend code', filterFriends: 'Filter by code', searchPh: 'Search friend code',
+                addFriendCode: 'Add friend code', filterFriends: 'Filter by code',
                 avatarBtn: 'Avatar', displayNamePh: 'Display name (optional)', saveActivate: 'Save & activate',
                 shareLink: 'Share link', notePh: 'Add a short note...', sendAnon: 'Anonymous',
                 sendPulse: 'Send pulse', copyBtn: 'Copy', showCounter: 'Show heart counter',
@@ -540,7 +511,7 @@
         let avatarsCache = JSON.parse(localStorage.getItem('feely_avatars_cache') || '{}');
         let linkedPartnerHandle = localStorage.getItem('feely_linked_partner') || null;
         let outgoingLinkTarget = null, incomingLinkRequests = [], activeFriendHandle = null;
-        let activeTab = 'incoming', isSendingPulse = false, friendsSortMode = 'recent', unreadPulsesCount = 0;
+        let activeTab = 'incoming', isSendingPulse = false, friendsSortMode = 'recent';
         let incomingPulses = [], sentPulses = JSON.parse(localStorage.getItem('feely_sent_pulses') || '[]'), latestPulseAcksMap = {};
         let pinnedFriends = JSON.parse(localStorage.getItem('feely_pinned_friends') || '[]'), favoriteFriends = JSON.parse(localStorage.getItem('feely_favorite_friends') || '[]');
         let activeStreaksCache = {}, streakDatesCache = {}, sharedBondLastSent = {}, bondListenerRef = null, bondStreakListenerRef = null;
@@ -780,17 +751,6 @@
         function closeFriendProfile() { activeFriendHandle = null; document.getElementById('friendProfileCard').classList.add('hidden'); }
         function copyFriendLink() { if (activeFriendHandle) { navigator.clipboard?.writeText(`${location.origin}${location.pathname}?u=${activeFriendHandle}`); showToast(t('copyBtn')); } }
 
-        function executeFriendSearch(e) {
-            e.preventDefault(); const code = (document.getElementById('searchFriendInput')?.value || '').trim().toUpperCase(); if (!code) return;
-            db.ref('handles/' + code).once('value', snap => {
-                const box = document.getElementById('searchResultBox'), err = document.getElementById('searchErrorMsg');
-                if (!snap.exists()) { box.classList.add('hidden'); err.textContent = t('errNotFound'); err.classList.remove('hidden'); return; }
-                err.classList.add('hidden'); box.classList.remove('hidden'); document.getElementById('searchResultHandle').textContent = code;
-                document.getElementById('searchSendPulseBtn').onclick = () => { selectedRecipientsInSheet = [code]; openSendPulseSheet(100); };
-                document.getElementById('searchCopyLinkBtn').onclick = () => { navigator.clipboard?.writeText(`${location.origin}${location.pathname}?u=${code}`); showToast(t('copyBtn')); };
-            });
-        }
-
         function toggleAnonymousMode() { isAnonymousMode = !isAnonymousMode; const p = document.getElementById('anonMiniPill'); if (p) { p.classList.toggle('hidden', !isAnonymousMode); p.firstElementChild.textContent = isAnonymousMode ? t('sendAnon') : ''; } }
         function toggleAllowAnonymousSetting() { allowAnonymousSetting = !allowAnonymousSetting; localStorage.setItem('feely_allow_anonymous', String(allowAnonymousSetting)); document.getElementById('toggleAllowAnonBtn').textContent = allowAnonymousSetting ? 'ON' : 'OFF'; }
         function toggleCounterVisibilitySetting() { showCounterSetting = !showCounterSetting; localStorage.setItem('feely_show_counter', String(showCounterSetting)); document.getElementById('toggleCounterBtn').textContent = showCounterSetting ? 'ON' : 'OFF'; document.getElementById('profileCounterWrapper')?.classList.toggle('hidden', !showCounterSetting); }
@@ -958,7 +918,7 @@
             localStorage.clear(); location.reload();
         }
 
-        function switchMainView(view) { ['home', 'friends', 'search', 'profile'].forEach(v => document.getElementById('view' + v[0].toUpperCase() + v.slice(1))?.classList.toggle('hidden', v !== view)); if (view === 'friends') renderFriendsManagePage(); }
+        function switchMainView(view) { ['home', 'friends', 'profile'].forEach(v => document.getElementById('view' + v[0].toUpperCase() + v.slice(1))?.classList.toggle('hidden', v !== view)); if (view === 'friends') renderFriendsManagePage(); }
         function handleBellClick() { switchMainView('home'); switchPulseTab('incoming'); triggerFloatingHearts(8); }
         function showToast(msg, type = 'success') { const box = document.getElementById('toastContainer'); if (!box) return; box.innerHTML = `<div class="toast-enter w-full px-4 py-3 rounded-2xl bg-[#f5efe6] border ${type === 'error' ? 'border-[#9f1239]' : 'border-[#e4d8c8]'} text-xs font-bold text-center">${escapeHtml(msg)}</div>`; setTimeout(() => { box.innerHTML = ''; }, 2400); }
 
