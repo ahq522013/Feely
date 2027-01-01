@@ -57,27 +57,64 @@
             z-index: 35;
         }
 
-        .duo-bond-reveal {
+        .duo-bond-clip {
             overflow: hidden;
-            max-height: 240px;
+            width: 100%;
+        }
+
+        .duo-bond-reveal {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
             opacity: 1;
-            transform: translateY(0);
+            transform: translate3d(0, 0, 0);
+            will-change: transform, opacity;
             transition:
-                max-height 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.55s ease,
-                transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+                transform 0.56s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.42s ease;
+        }
+
+        .duo-bond-reveal .duo-bond-row,
+        .duo-bond-reveal .duo-partner-row {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+            will-change: transform, opacity;
+            transition:
+                transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+                opacity 0.38s ease;
+        }
+
+        .duo-bond-reveal .duo-partner-row {
+            transition-delay: 0.11s;
+        }
+
+        .duo-bond-card.is-unactivated .duo-bond-clip {
+            display: none;
         }
 
         .duo-bond-card.is-unactivated .duo-bond-reveal {
-            max-height: 0;
             opacity: 0;
-            transform: translateY(-10px);
             pointer-events: none;
         }
 
+        html[dir="rtl"] .duo-bond-card.is-unactivated .duo-bond-reveal,
+        html[dir="rtl"] .duo-bond-card.is-unactivated .duo-bond-reveal .duo-bond-row,
+        html[dir="rtl"] .duo-bond-card.is-unactivated .duo-bond-reveal .duo-partner-row {
+            transform: translate3d(26px, 0, 0);
+        }
+
+        html[dir="ltr"] .duo-bond-card.is-unactivated .duo-bond-reveal,
+        html[dir="ltr"] .duo-bond-card.is-unactivated .duo-bond-reveal .duo-bond-row,
+        html[dir="ltr"] .duo-bond-card.is-unactivated .duo-bond-reveal .duo-partner-row {
+            transform: translate3d(-26px, 0, 0);
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            .duo-bond-reveal {
+            .duo-bond-reveal,
+            .duo-bond-reveal .duo-bond-row,
+            .duo-bond-reveal .duo-partner-row {
                 transition: none;
+                transition-delay: 0s;
             }
         }
 
@@ -188,13 +225,45 @@
             transition: stroke 0.28s ease;
         }
 
+        .handle-dot-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .handle-status-dot {
+            position: absolute;
+            inset-inline-start: 11px;
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: #b8a38a;
+            pointer-events: none;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .handle-status-dot.is-checking {
+            background: #a89279;
+            transform: scale(0.85);
+        }
+
+        .handle-status-dot.is-valid {
+            background: #15803d;
+        }
+
+        .handle-status-dot.is-invalid {
+            background: #9f1239;
+        }
+
         .duo-handle-input {
             width: 100%;
             min-width: 0;
             background: #fbf8f5;
             border: 1px solid #e4d8c8;
             border-radius: 9999px;
-            padding: 7px 14px;
+            padding: 7px 14px 7px 26px;
             font-family: 'Readex Pro', sans-serif;
             font-size: 11px;
             font-weight: 600;
@@ -233,24 +302,10 @@
             color: #9f1239;
         }
 
-        .duo-icon-action.is-activate:hover {
+        .duo-icon-action.is-activate:hover:not(:disabled) {
             background: #9f1239;
             border-color: #9f1239;
             color: #ffffff;
-        }
-
-        .duo-icon-action.is-request {
-            background: #9f1239;
-            border: 1px solid #9f1239;
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: 900;
-            line-height: 1;
-        }
-
-        .duo-icon-action.is-request:hover:not(:disabled) {
-            background: #881337;
-            border-color: #881337;
         }
 
         .duo-icon-action:disabled {
@@ -869,15 +924,19 @@
         <div id="viewHome" class="space-y-3.5">
             <div id="duoBondCard" class="duo-bond-card is-unactivated glass-card px-3.5 py-3 space-y-2.5 transition">
                 <div id="duoBondSetupRow" class="flex items-center gap-2 w-full">
-                    <input id="duoMyHandleInput"
-                           type="text"
-                           dir="ltr"
-                           data-i18n-placeholder="chooseHandle"
-                           placeholder="اختر رمزك"
-                           autocapitalize="characters"
-                           autocomplete="off"
-                           onkeydown="if(event.key==='Enter'){event.preventDefault(); activateHandleFromBondCard();}"
-                           class="duo-handle-input flex-1" />
+                    <div class="handle-dot-wrap">
+                        <span id="duoMyStatusDot" class="handle-status-dot" aria-hidden="true"></span>
+                        <input id="duoMyHandleInput"
+                               type="text"
+                               dir="ltr"
+                               data-i18n-placeholder="chooseHandle"
+                               placeholder="اختر رمزك"
+                               autocapitalize="characters"
+                               autocomplete="off"
+                               oninput="watchMyHandleAvailability(this.value)"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault(); activateHandleFromBondCard();}"
+                               class="duo-handle-input w-full" />
+                    </div>
                     <button type="button"
                             id="duoActivateBtn"
                             onclick="activateHandleFromBondCard()"
@@ -891,63 +950,70 @@
                     </button>
                 </div>
 
-                <div class="duo-bond-reveal space-y-2.5">
-                    <div class="duo-bond-row">
-                        <div class="duo-avatar-col">
-                            <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer"></div>
-                            <span id="duoMyLabel" class="duo-side-label">---</span>
-                        </div>
-
-                        <div class="duo-connector-segment"><span class="duo-side-line" aria-hidden="true"></span></div>
-
-                        <div onclick="switchMainView('friends')" class="duo-bond-wrap cursor-pointer">
-                            <div id="duoBondBridge" class="duo-bond-bridge" data-i18n-title="bondTodayTitle" title="حالة ارتباط اليوم">
-                                <svg class="duo-infinity-svg" viewBox="0 0 42 20" aria-hidden="true">
-                                    <defs>
-                                        <linearGradient id="duoInfinityGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="42" y2="0">
-                                            <stop id="duoGradStopStart" offset="0%" stop-color="#a8a29e" />
-                                            <stop id="duoGradStopMid" offset="50%" stop-color="#a8a29e" />
-                                            <stop id="duoGradStopEnd" offset="100%" stop-color="#a8a29e" />
-                                        </linearGradient>
-                                    </defs>
-                                    <path id="duoInfinityPath"
-                                          class="duo-infinity-path"
-                                          d="M12.2 15.5c-3.8 0-6.7-2.4-6.7-5.5S8.4 4.5 12.2 4.5c5.4 0 12.2 11 17.6 11 3.8 0 6.7-2.4 6.7-5.5s-2.9-5.5-6.7-5.5c-5.4 0-12.2 11-17.6 11z" />
-                                </svg>
+                <div class="duo-bond-clip">
+                    <div class="duo-bond-reveal">
+                        <div class="duo-bond-row">
+                            <div class="duo-avatar-col">
+                                <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer"></div>
+                                <span id="duoMyLabel" class="duo-side-label">---</span>
                             </div>
-                            <span id="duoBondStreakPill" class="hidden duo-bond-streak-pill tabular-nums" data-i18n-title="bondStreakTitle" title="ستريك الارتباط">
-                                <span id="duoBondStreakValue">0</span>
-                            </span>
+
+                            <div class="duo-connector-segment"><span class="duo-side-line" aria-hidden="true"></span></div>
+
+                            <div onclick="switchMainView('friends')" class="duo-bond-wrap cursor-pointer">
+                                <div id="duoBondBridge" class="duo-bond-bridge" data-i18n-title="bondTodayTitle" title="حالة ارتباط اليوم">
+                                    <svg class="duo-infinity-svg" viewBox="0 0 42 20" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="duoInfinityGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="42" y2="0">
+                                                <stop id="duoGradStopStart" offset="0%" stop-color="#a8a29e" />
+                                                <stop id="duoGradStopMid" offset="50%" stop-color="#a8a29e" />
+                                                <stop id="duoGradStopEnd" offset="100%" stop-color="#a8a29e" />
+                                            </linearGradient>
+                                        </defs>
+                                        <path id="duoInfinityPath"
+                                              class="duo-infinity-path"
+                                              d="M12.2 15.5c-3.8 0-6.7-2.4-6.7-5.5S8.4 4.5 12.2 4.5c5.4 0 12.2 11 17.6 11 3.8 0 6.7-2.4 6.7-5.5s-2.9-5.5-6.7-5.5c-5.4 0-12.2 11-17.6 11z" />
+                                    </svg>
+                                </div>
+                                <span id="duoBondStreakPill" class="hidden duo-bond-streak-pill tabular-nums" data-i18n-title="bondStreakTitle" title="ستريك الارتباط">
+                                    <span id="duoBondStreakValue">0</span>
+                                </span>
+                            </div>
+
+                            <div class="duo-connector-segment"><span class="duo-side-line" aria-hidden="true"></span></div>
+
+                            <div class="duo-avatar-col">
+                                <div id="duoPartnerAvatar" onclick="switchMainView('friends')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer">?</div>
+                                <span id="duoPartnerLabel" class="duo-side-label" data-i18n="partnerHandle">رمز الشريك</span>
+                            </div>
                         </div>
 
-                        <div class="duo-connector-segment"><span class="duo-side-line" aria-hidden="true"></span></div>
-
-                        <div class="duo-avatar-col">
-                            <div id="duoPartnerAvatar" onclick="switchMainView('friends')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer">?</div>
-                            <span id="duoPartnerLabel" class="duo-side-label" data-i18n="partnerHandle">رمز الشريك</span>
+                        <div id="duoBondRequestRow" class="duo-partner-row flex items-center gap-2 w-full">
+                            <div class="handle-dot-wrap">
+                                <span id="duoPartnerStatusDot" class="handle-status-dot" aria-hidden="true"></span>
+                                <input id="duoPartnerHandleInput"
+                                       type="text"
+                                       dir="ltr"
+                                       data-i18n-placeholder="partnerHandle"
+                                       placeholder="رمز الشريك"
+                                       autocapitalize="characters"
+                                       autocomplete="off"
+                                       oninput="watchPartnerAvailability(this.value)"
+                                       onkeydown="if(event.key==='Enter'){event.preventDefault(); savePartnerFromBondCard();}"
+                                       class="duo-handle-input w-full" />
+                            </div>
+                            <button type="button"
+                                    id="duoPartnerSaveBtn"
+                                    onclick="savePartnerFromBondCard()"
+                                    data-i18n-title="savePartnerTitle"
+                                    title="حفظ رمز الشريك"
+                                    aria-label="حفظ رمز الشريك"
+                                    class="duo-icon-action is-activate active:scale-90">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 6 9 17l-5-5"/>
+                                </svg>
+                            </button>
                         </div>
-                    </div>
-
-                    <div id="duoBondRequestRow" class="flex flex-col items-center gap-2">
-                        <input id="duoPartnerHandleInput"
-                               type="text"
-                               dir="ltr"
-                               data-i18n-placeholder="partnerHandle"
-                               placeholder="رمز الشريك"
-                               autocapitalize="characters"
-                               autocomplete="off"
-                               onkeydown="if(event.key==='Enter'){event.preventDefault(); sendSoulmateRequestFromBondCard();}"
-                               class="duo-handle-input w-full" />
-                        <button type="button"
-                                id="duoRequestBtn"
-                                onclick="sendSoulmateRequestFromBondCard()"
-                               data-i18n-title="requestTitle"
-                               title="إرسال طلب ارتباط ∞"
-                               aria-label="إرسال طلب ارتباط ∞"
-                               disabled
-                               class="duo-icon-action is-request active:scale-90">
-                            <span>∞</span>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -1083,7 +1149,7 @@
             <section class="glass-card p-5 sm:p-6 space-y-3.5">
                 <div class="flex items-center justify-between px-1">
                     <div class="flex items-center gap-1.5">
-                        <button type="button" id="friendsSortToggleBtn" onclick="toggleFriendsSortMode()" class="px-2.5 py-1 rounded-full bg-[#fbf8f5] hover:bg-[#efe7dc] text-[10px] font-bold text-stone-600 border border-[#e4d8c8] transition active:scale-95" data-i18n="sortRecent">الترتيب: الأحدث</button>
+                        <button type="button" id="friendsSortToggleBtn" onclick="toggleFriendsSortMode()" class="px-2.5 py-1 rounded-full bg-[#fbf8f5] hover:bg-[#efe7dc] text-[10px] font-bold text-stone-600 border border-[#e4d8c8] transition active:scale-95">الترتيب: الأحدث</button>
                         <span id="targetStreakIndicator" class="hidden inline-flex items-center gap-1 text-[10px] font-black text-[#9f1239] bg-[#fbf8f5] border border-[#e4d8c8] px-2.5 py-0.5 rounded-full tabular-nums">
                             <svg class="w-2.5 h-2.5 fill-[#9f1239]" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
                             <span>0</span>
@@ -1098,7 +1164,7 @@
                         <div class="flex items-center gap-1.5 min-w-0"><span id="activeSoulmateText" class="text-[11px] font-black text-slate-900 truncate"></span><span class="text-xs font-black text-[#9f1239] shrink-0">∞</span></div>
                     </div>
                     <div id="requestSoulmateRow" class="flex items-center gap-1.5">
-                        <button type="button" onclick="sendSoulmateRequest()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95 shrink-0 inline-flex items-center gap-1"><span>طلب ارتباط</span><span class="font-black">∞</span></button>
+                        <button type="button" onclick="sendSoulmateRequest()" class="px-3 py-1.5 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#e4d8c8] text-[10.5px] font-bold transition active:scale-95 shrink-0 inline-flex items-center gap-1"><span>✓</span></button>
                         <input type="text" id="soulmateTargetInput" placeholder="رمز الشريك للارتباط (∞)" autocapitalize="characters" autocomplete="off" class="w-full bg-[#f5efe6] border border-[#e7ddd0] rounded-xl px-2.5 py-1.5 text-right unified-field-text tracking-wider outline-none uppercase">
                     </div>
                     <div id="outgoingSoulmatePending" class="hidden text-[10px] font-bold text-stone-500 text-right"></div>
@@ -1113,12 +1179,12 @@
                     <button type="button" onclick="confirmAddRecipient()" title="إضافة" class="size-7 rounded-xl bg-[#f5efe6] hover:bg-[#9f1239] text-[#9f1239] hover:text-white border border-[#e4d8c8] flex items-center justify-center shrink-0 transition-all active:scale-90">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     </button>
-                    <input type="text" id="targetIdInput" data-i18n-placeholder="addFriendCode" placeholder="أضف رمز صديق" autocapitalize="characters" autocomplete="off" oninput="onTargetInputChange(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); confirmAddRecipient();}" class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase pr-1">
+                    <input type="text" id="targetIdInput" placeholder="أضف رمز صديق" autocapitalize="characters" autocomplete="off" oninput="onTargetInputChange(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); confirmAddRecipient();}" class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase pr-1">
                 </div>
 
                 <div class="white-compact-box bg-[#ffffff] flex items-center gap-1.5 px-2.5 py-1">
                     <svg class="w-3.5 h-3.5 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="friendsFilterInput" data-i18n-placeholder="filterFriends" placeholder="تصفية الأصدقاء بالرمز" autocapitalize="characters" autocomplete="off" oninput="renderFriendsManagePage()" class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase">
+                    <input type="text" id="friendsFilterInput" placeholder="تصفية الأصدقاء بالرمز" autocapitalize="characters" autocomplete="off" oninput="renderFriendsManagePage()" class="w-full bg-transparent text-right unified-field-text tracking-wider outline-none uppercase">
                 </div>
 
                 <div id="friendsManageList" class="smooth-scroll-list space-y-2 max-h-96 overflow-y-auto px-0.5 py-0.5">
@@ -1442,55 +1508,25 @@
 
         const I18N = {
             ar: {
-                langBtn: 'EN',
-                langLabel: 'اللغة / Language',
-                offlineWait: 'بانتظار الاتصال بالشبكة',
-                chooseHandle: 'اختر رمزك',
-                partnerHandle: 'رمز الشريك',
-                activateTitle: 'تفعيل رمزك',
-                requestTitle: 'إرسال طلب ارتباط ∞',
-                bondTodayTitle: 'حالة ارتباط اليوم',
-                bondStreakTitle: 'ستريك الارتباط',
-                heartHint: 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة',
-                incomingTab: 'الواردة',
-                sentTab: 'المرسلة',
-                summaryTitle: 'نبضة واحدة يومياً تحافظ على الستريك',
-                summarySub: 'إرفاق تلقائي لروابط SoundCloud وYouTube وTikTok',
-                shareCta: 'مشاركة',
-                closeFriends: 'المقربون',
-                sortRecent: 'الترتيب: الأحدث',
-                sortStreak: 'الترتيب: الستريك',
-                unlinkBtn: 'فك الارتباط',
-                addFriendCode: 'أضف رمز صديق',
-                filterFriends: 'تصفية الأصدقاء بالرمز',
-                avatarBtn: 'صورة شخصية',
-                sendPulse: 'إرسال نبضة',
+                langBtn: 'EN', langLabel: 'اللغة / Language', offlineWait: 'بانتظار الاتصال بالشبكة',
+                chooseHandle: 'اختر رمزك', partnerHandle: 'رمز الشريك', activateTitle: 'تفعيل رمزك',
+                savePartnerTitle: 'حفظ رمز الشريك', bondTodayTitle: 'حالة ارتباط اليوم', bondStreakTitle: 'ستريك الارتباط',
+                heartHint: 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة', incomingTab: 'الواردة', sentTab: 'المرسلة',
+                summaryTitle: 'نبضة واحدة يومياً تحافظ على الستريك', summarySub: 'إرفاق تلقائي لروابط SoundCloud وYouTube وTikTok',
+                shareCta: 'مشاركة', closeFriends: 'المقربون', sortRecent: 'الترتيب: الأحدث', sortStreak: 'الترتيب: الستريك',
+                unlinkBtn: 'فك الارتباط', addFriendCode: 'أضف رمز صديق', filterFriends: 'تصفية الأصدقاء بالرمز',
+                avatarBtn: 'صورة شخصية', sendPulse: 'إرسال نبضة',
                 inviteHint: 'يمكنك إرسال نبضة أولى فوراً، وفعّل رمزك من الإعدادات لإرسال طلب ارتباط ∞ ومتابعة الردود.'
             },
             en: {
-                langBtn: 'AR',
-                langLabel: 'Language / اللغة',
-                offlineWait: 'Waiting for network connection',
-                chooseHandle: 'Your code',
-                partnerHandle: 'Partner code',
-                activateTitle: 'Activate code',
-                requestTitle: 'Send ∞ bond request',
-                bondTodayTitle: 'Today bond status',
-                bondStreakTitle: 'Bond streak',
-                heartHint: 'Double-tap for 100% · Hold to set intensity',
-                incomingTab: 'Incoming',
-                sentTab: 'Sent',
-                summaryTitle: 'One daily pulse keeps the streak alive',
-                summarySub: 'Auto-attach SoundCloud, YouTube, and TikTok links',
-                shareCta: 'Share',
-                closeFriends: 'Close friends',
-                sortRecent: 'Sort: Recent',
-                sortStreak: 'Sort: Streak',
-                unlinkBtn: 'Unlink',
-                addFriendCode: 'Add friend code',
-                filterFriends: 'Filter by code',
-                avatarBtn: 'Avatar',
-                sendPulse: 'Send pulse',
+                langBtn: 'AR', langLabel: 'Language / اللغة', offlineWait: 'Waiting for network connection',
+                chooseHandle: 'Your code', partnerHandle: 'Partner code', activateTitle: 'Activate code',
+                savePartnerTitle: 'Save partner code', bondTodayTitle: 'Today bond status', bondStreakTitle: 'Bond streak',
+                heartHint: 'Double-tap for 100% · Hold to set intensity', incomingTab: 'Incoming', sentTab: 'Sent',
+                summaryTitle: 'One daily pulse keeps the streak alive', summarySub: 'Auto-attach SoundCloud, YouTube, and TikTok links',
+                shareCta: 'Share', closeFriends: 'Close friends', sortRecent: 'Sort: Recent', sortStreak: 'Sort: Streak',
+                unlinkBtn: 'Unlink', addFriendCode: 'Add friend code', filterFriends: 'Filter by code',
+                avatarBtn: 'Avatar', sendPulse: 'Send pulse',
                 inviteHint: 'You can send a pulse right away; activate your code in Settings to send ∞ requests and track replies.'
             }
         };
@@ -1515,6 +1551,60 @@
             appLang = appLang === 'ar' ? 'en' : 'ar';
             localStorage.setItem('feely_lang', appLang);
             applyAppLanguage();
+        }
+
+        function setFieldStatusDot(dotId, state) {
+            const dot = document.getElementById(dotId);
+            if (!dot) return;
+            dot.classList.remove('is-checking', 'is-valid', 'is-invalid');
+            if (state === 'checking') dot.classList.add('is-checking');
+            else if (state === 'valid') dot.classList.add('is-valid');
+            else if (state === 'invalid') dot.classList.add('is-invalid');
+        }
+
+        let myAvailTimer = null, myAvailSeq = 0, partnerAvailTimer = null, partnerAvailSeq = 0;
+
+        function watchMyHandleAvailability(rawVal) {
+            const input = document.getElementById('duoMyHandleInput');
+            const cleaned = String(rawVal || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+            if (input && input.value !== cleaned) input.value = cleaned;
+            clearTimeout(myAvailTimer);
+            const seq = ++myAvailSeq;
+            if (!cleaned) return setFieldStatusDot('duoMyStatusDot', 'idle');
+            if (!/^[A-Z0-9_]{1,24}$/.test(cleaned)) return setFieldStatusDot('duoMyStatusDot', 'invalid');
+            setFieldStatusDot('duoMyStatusDot', 'checking');
+            myAvailTimer = setTimeout(async () => {
+                try {
+                    const uid = currentUser?.uid || auth.currentUser?.uid || null;
+                    const snap = await db.ref('handles/' + cleaned).once('value');
+                    if (seq !== myAvailSeq) return;
+                    const free = !snap.exists() || (uid && snap.val() === uid);
+                    setFieldStatusDot('duoMyStatusDot', free ? 'valid' : 'invalid');
+                } catch {
+                    if (seq === myAvailSeq) setFieldStatusDot('duoMyStatusDot', 'invalid');
+                }
+            }, 280);
+        }
+
+        function watchPartnerAvailability(rawVal) {
+            const input = document.getElementById('duoPartnerHandleInput');
+            const cleaned = String(rawVal || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+            if (input && input.value !== cleaned) input.value = cleaned;
+            clearTimeout(partnerAvailTimer);
+            const seq = ++partnerAvailSeq;
+            if (!cleaned) return setFieldStatusDot('duoPartnerStatusDot', 'idle');
+            if (!/^[A-Z0-9_]{1,24}$/.test(cleaned)) return setFieldStatusDot('duoPartnerStatusDot', 'invalid');
+            setFieldStatusDot('duoPartnerStatusDot', 'checking');
+            partnerAvailTimer = setTimeout(async () => {
+                try {
+                    if (userHandle && cleaned === userHandle) return setFieldStatusDot('duoPartnerStatusDot', 'invalid');
+                    const snap = await db.ref('handles/' + cleaned).once('value');
+                    if (seq !== partnerAvailSeq) return;
+                    setFieldStatusDot('duoPartnerStatusDot', snap.exists() ? 'valid' : 'invalid');
+                } catch {
+                    if (seq === partnerAvailSeq) setFieldStatusDot('duoPartnerStatusDot', 'invalid');
+                }
+            }, 280);
         }
 
         function extractFirstHttpsUrl(rawText) {
@@ -1775,7 +1865,7 @@
             registerHandle();
         }
 
-        function sendSoulmateRequestFromBondCard() {
+        function savePartnerFromBondCard() {
             if (!userHandle || !currentUser) {
                 switchMainView('profile');
                 return showToast('فعّل رمزك أولاً', 'error');
@@ -1792,6 +1882,7 @@
             const duoCard = document.getElementById('duoBondCard');
             if (!duoCard) return;
             duoCard.classList.toggle('is-unactivated', !userHandle);
+            document.getElementById('duoBondSetupRow')?.classList.toggle('hidden', Boolean(userHandle));
 
             const myAvEl = document.getElementById('duoMyAvatar');
             const myLblEl = document.getElementById('duoMyLabel');
@@ -1802,7 +1893,6 @@
             const streakPillEl = document.getElementById('duoBondStreakPill');
             const streakValEl = document.getElementById('duoBondStreakValue');
             const reqRow = document.getElementById('duoBondRequestRow');
-            const reqBtn = document.getElementById('duoRequestBtn');
 
             const myAv = getAvatarForHandle(userHandle);
             if (myAvEl) myAvEl.innerHTML = myAv ? `<img src="${myAv}" alt="${escapeHtml(userHandle || '')}" class="w-full h-full object-cover">` : (userHandle ? escapeHtml(userHandle.charAt(0)) : ICONS.defaultUserSvg);
@@ -1820,10 +1910,6 @@
                 if (partnerLblEl) partnerLblEl.textContent = outgoingLinkTarget || t('partnerHandle');
                 reqRow?.classList.remove('hidden');
                 if (partnerInput && document.activeElement !== partnerInput && outgoingLinkTarget) partnerInput.value = outgoingLinkTarget;
-                if (reqBtn) {
-                    reqBtn.disabled = !userHandle || Boolean(outgoingLinkTarget);
-                    reqBtn.title = !userHandle ? 'فعّل رمزك أولاً' : (outgoingLinkTarget ? 'بانتظار الموافقة' : t('requestTitle'));
-                }
             }
 
             const todayStr = new Date().toDateString();
@@ -2195,7 +2281,7 @@
                 showStatus(`تم تفعيل (${rawHandle})`, false);
             } catch (e) { showStatus(e?.code === 'PERMISSION_DENIED' ? 'مرفوض من صلاحيات قاعدة البيانات (راجع Rules)' : (e?.message || 'تعذر تفعيل الرمز')); }
         }
-        function setHandleLockedState(handle) { const i = document.getElementById('usernameInput'), b = document.getElementById('handleActionBtn'), duoActivateBtn = document.getElementById('duoActivateBtn'); i.value = handle; i.disabled = true; document.getElementById('profileAlertDot')?.classList.add('hidden'); if (duoActivateBtn) duoActivateBtn.classList.add('hidden'); b.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`; b.onclick = shareMyLink; b.className = "w-full bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-3.5 rounded-2xl text-xs shadow-lg inline-flex items-center justify-center gap-1.5"; }
+        function setHandleLockedState(handle) { const i = document.getElementById('usernameInput'), b = document.getElementById('handleActionBtn'); if (i) { i.value = handle; i.disabled = true; } document.getElementById('profileAlertDot')?.classList.add('hidden'); if (b) { b.innerHTML = `${ICONS.share} <span>مشاركة الرابط</span>`; b.onclick = shareMyLink; b.className = "w-full bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-3.5 rounded-2xl text-xs shadow-lg inline-flex items-center justify-center gap-1.5"; } }
         function getMyShareableLink() { return window.location.origin + window.location.pathname + '?u=' + userHandle; }
         function copyMyLink() { if (!userHandle) return showToast("فعّل رمزك أولاً", 'error'); navigator.clipboard.writeText(getMyShareableLink()); showToast("تم نسخ رابط الدعوة"); }
         function shareMyLink() { if (!userHandle) return showToast("فعّل رمزك أولاً", 'error'); if (navigator.share) navigator.share({ title: 'Feely', url: getMyShareableLink() }).catch(() => {}); else copyMyLink(); }
@@ -2232,7 +2318,6 @@
             const list = document.getElementById('pulsesList'); list.innerHTML = '';
             const isIncoming = activeTab === 'incoming', currentData = isIncoming ? incomingPulses : sentPulses;
             if (!currentData.length) { list.innerHTML = buildPulsesEmptyStateHTML(isIncoming); syncSummaryCard(); return; }
-
             currentData.forEach((item, idx) => {
                 const relativeTime = formatFeelyRelativeTime(item.timestamp), exactTitle = formatEnglishExactDateTime(item.timestamp);
                 const isLockedIncoming = isIncoming && !item.isOpened;
@@ -2247,19 +2332,13 @@
                 if (!isAnonSender && !displayName && targetOrSender) fetchHandleDisplayNameFromCloud(targetOrSender, () => renderPulsesList());
                 const labelText = isAnonSender ? item.sender : (displayName || targetOrSender);
                 const labelFontClass = (!isAnonSender && displayName) ? 'text-[11.5px] font-bold' : 'font-mono text-[11px] font-black uppercase';
-
-                const rawMediaCheck = validateMediaAttachment(item.mediaUrl);
-                const resolvedPlatform = rawMediaCheck.mediaPlatform || item.mediaPlatform;
+                const rawMediaCheck = validateMediaAttachment(item.mediaUrl), resolvedPlatform = rawMediaCheck.mediaPlatform || item.mediaPlatform;
                 const hasMedia = Boolean(rawMediaCheck.ok && rawMediaCheck.mediaUrl && resolvedPlatform && MEDIA_PLATFORMS[resolvedPlatform]);
                 let mediaSlotHTML = '';
                 if (hasMedia) {
                     if (isLockedIncoming) mediaSlotHTML = `<span class="pulse-action-cell"><span class="pulse-media-locked" aria-hidden="true">${ICONS.paperclipMini}</span></span>`;
-                    else {
-                        const cfg = MEDIA_PLATFORMS[resolvedPlatform];
-                        mediaSlotHTML = `<span class="pulse-action-cell"><a href="${escapeHtml(rawMediaCheck.mediaUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(item.mediaTitle || cfg.label)}" aria-label="${escapeHtml(cfg.label)}" class="pulse-media-link">${buildBrandLogoImgHTML(resolvedPlatform, cfg.label)}</a></span>`;
-                    }
+                    else { const cfg = MEDIA_PLATFORMS[resolvedPlatform]; mediaSlotHTML = `<span class="pulse-action-cell"><a href="${escapeHtml(rawMediaCheck.mediaUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${escapeHtml(item.mediaTitle || cfg.label)}" aria-label="${escapeHtml(cfg.label)}" class="pulse-media-link">${buildBrandLogoImgHTML(resolvedPlatform, cfg.label)}</a></span>`; }
                 }
-
                 const avatarHTML = isAnonSender ? `<div class="pulse-avatar-circle">${ICONS.incognitoIcon}</div>` : `<div class="pulse-avatar-circle font-mono text-[10px] font-black text-stone-700">${avatarUrl ? `<img src="${avatarUrl}" alt="${escapeHtml(targetOrSender)}" class="w-full h-full object-cover">` : escapeHtml(targetOrSender.charAt(0))}</div>`;
                 const senderNameClass = isLockedIncoming ? 'pulse-meta-sharp-fade' : (isRevealedNow ? 'text-stone-800 pulse-soft-reveal' : 'text-stone-800');
                 const dateTimeClass = isLockedIncoming ? 'pulse-meta-sharp-fade' : (isRevealedNow ? 'pulse-soft-reveal' : '');
@@ -2270,7 +2349,6 @@
                 const heartNode = isLockedIncoming ? `<div class="pulse-locked-heart-dim">${buildAccurateHeartFill(0, `${cardKey}_locked`, 'w-5 h-5', '#dfd3c3')}</div>` : `<div class="${isRevealedNow ? 'pulse-unlocking-heart' : ''}">${buildAccurateHeartFill(item.score, cardKey, 'w-5 h-5', isIncoming ? '#9f1239' : (isSentOpened ? '#9f1239' : '#dfd3c3'))}</div>`;
                 const actionBtnHTML = `<button type="button" onclick="handlePulseActionButton(event, ${isIncoming}, ${idx}, '${fbKeySafe}')" title="${isUndoArmed ? 'تراجع' : 'حذف'}" class="pulse-inline-action ${isUndoArmed ? 'is-undo-armed' : ''}">${isUndoArmed ? ICONS.undoMini : ICONS.trashMini}</button>`;
                 const partnerBorderClass = (isIncoming && !isLockedIncoming && isPartnerPulse) ? 'is-partner-opened' : '';
-
                 const pulseCard = document.createElement('div');
                 pulseCard.className = `pulse-item-card px-3 py-2.5 text-right ${isLockedIncoming ? 'cursor-pointer active:scale-[0.99] is-locked-dim' : partnerBorderClass} ${isFresh ? 'pulse-fresh-arrive' : ''} ${isUndoArmed ? 'is-pending-delete' : ''}`;
                 if (isIncoming) pulseCard.setAttribute('data-incoming-key', cardSelectorKey);
