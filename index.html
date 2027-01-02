@@ -18,9 +18,10 @@
         :root {
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --bottom-bar-height: 62px;
             --bond-line-color: #dfd3c3;
-            --bond-top-color: #a8a29e;
-            --bond-bottom-color: #a8a29e;
+            --bond-top-color: #dfd3c3;
+            --bond-bottom-color: #dfd3c3;
             --top-half-grad: linear-gradient(180deg, #FBF8F5 0%, #F5EFE6 100%);
             --bottom-half-grad: linear-gradient(180deg, #F3EAE0 0%, #EAE0D5 100%);
         }
@@ -37,7 +38,7 @@
 
         body {
             padding-top: var(--safe-top);
-            padding-bottom: calc(1.5rem + var(--safe-bottom));
+            padding-bottom: calc(var(--bottom-bar-height) + var(--safe-bottom) + 1rem);
         }
 
         .feely-wordmark {
@@ -47,50 +48,20 @@
             color: #9f1239;
         }
 
-        /* شريط الأيقونات العمودي في منتصف الشاشة (يمين للعربي / يسار للإنجليزي) */
-        .vertical-side-rail {
+        .fixed-bottom-nav {
             position: fixed;
-            top: 50%;
-            inset-inline-start: 10px;
-            transform: translateY(-50%);
-            z-index: 40;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 6px;
-            border-radius: 9999px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
             background: rgba(245, 239, 230, 0.94);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid #e4d8c8;
-            box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.25);
+            border-top: 1px solid #e4d8c8;
+            padding-bottom: var(--safe-bottom);
+            z-index: 40;
         }
 
-        .rail-nav-btn {
-            position: relative;
-            width: 38px;
-            height: 38px;
-            border-radius: 9999px;
-            display: grid;
-            place-items: center;
-            color: #78716c;
-            background: transparent;
-            transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .rail-nav-btn:hover {
-            color: #9f1239;
-            background: rgba(159, 18, 57, 0.08);
-        }
-
-        .rail-nav-btn.is-active {
-            color: #ffffff;
-            background: #9f1239;
-            box-shadow: 0 6px 14px -6px rgba(159, 18, 57, 0.55);
-        }
-
-        /* الشاشة المقسومة أفقياً كما في السكتش */
         .split-bond-shell {
             position: relative;
             display: flex;
@@ -103,17 +74,17 @@
 
         .split-half-top {
             background: var(--top-half-grad);
-            padding: 18px 18px 12px;
+            padding: 18px 18px 0;
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
         .split-half-bottom {
             background: var(--bottom-half-grad);
-            padding: 12px 18px 18px;
+            padding: 0 18px 18px;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -150,14 +121,12 @@
             color: #57534e;
         }
 
-        /* الجسر العمودي ∞ الممتد بخطين بين صورتك وصورة الشريك */
         .duo-vertical-bond {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             width: 100%;
-            padding: 2px 0;
         }
 
         .duo-vertical-bridge-wrap {
@@ -166,14 +135,14 @@
             flex-direction: column;
             align-items: center;
             width: 84px;
-            height: 176px;
+            height: 184px;
             cursor: pointer;
         }
 
         .duo-vertical-rail-line {
             width: 2.2px;
             flex: 1 1 0;
-            min-height: 14px;
+            min-height: 10px;
             transition: background-color 0.28s ease;
         }
 
@@ -235,62 +204,6 @@
             text-align: center;
         }
 
-        .duo-bond-clip {
-            overflow: hidden;
-            width: 100%;
-        }
-
-        .duo-bond-reveal {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            opacity: 1;
-            transform: translate3d(0, 0, 0);
-            will-change: transform, opacity;
-            transition: transform 0.56s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.42s ease;
-        }
-
-        .duo-bond-card.is-unactivated .duo-bond-clip {
-            display: none;
-        }
-
-        .duo-bond-card.is-unactivated .duo-bond-reveal {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        html[dir="rtl"] .duo-bond-card.is-unactivated .duo-bond-reveal {
-            transform: translate3d(26px, 0, 0);
-        }
-
-        html[dir="ltr"] .duo-bond-card.is-unactivated .duo-bond-reveal {
-            transform: translate3d(-26px, 0, 0);
-        }
-
-        .handle-dot-wrap {
-            position: relative;
-            display: flex;
-            align-items: center;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .handle-status-dot {
-            position: absolute;
-            inset-inline-start: 11px;
-            width: 8px;
-            height: 8px;
-            border-radius: 9999px;
-            background: #b8a38a;
-            pointer-events: none;
-            transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .handle-status-dot.is-checking {
-            background: #a89279;
-            transform: scale(0.85);
-        }
-
         .handle-status-dot.is-valid {
             background: #22c55e;
             box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.16);
@@ -299,48 +212,6 @@
         .handle-status-dot.is-invalid {
             background: #ef4444;
             box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
-        }
-
-        .duo-handle-input {
-            width: 100%;
-            min-width: 0;
-            background: #fbf8f5;
-            border: 1px solid #e4d8c8;
-            border-radius: 9999px;
-            padding: 7px 14px 7px 26px;
-            font-family: 'Readex Pro', sans-serif;
-            font-size: 11px;
-            font-weight: 600;
-            color: #0f172a;
-            text-transform: uppercase;
-            text-align: center;
-            outline: none;
-            transition: all 0.18s ease;
-        }
-
-        .duo-handle-input:focus {
-            background: #ffffff;
-            border-color: #9f1239;
-            box-shadow: 0 0 0 2px rgba(159, 18, 57, 0.10);
-        }
-
-        .duo-icon-action {
-            width: 34px;
-            height: 34px;
-            border-radius: 9999px;
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-            transition: all 0.16s ease;
-            background: #fbf8f5;
-            border: 1px solid #e4d8c8;
-            color: #9f1239;
-        }
-
-        .duo-icon-action:hover:not(:disabled) {
-            background: #9f1239;
-            border-color: #9f1239;
-            color: #ffffff;
         }
 
         .glass-card {
@@ -368,11 +239,11 @@
         .story-ring { background: linear-gradient(135deg, #b91c3c 0%, #881337 100%); padding: 2px; border-radius: 9999px; }
 
         .pulse-avatar-circle {
-            width: 46px;
-            height: 46px;
+            width: 48px;
+            height: 48px;
             border-radius: 9999px;
             background: #fbf8f5;
-            border: 1.5px solid var(--bond-line-color, #e4d8c8);
+            border: 2px solid var(--bond-line-color, #e4d8c8);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -448,96 +319,51 @@
         </button>
     </header>
 
-    <aside class="vertical-side-rail" aria-label="التنقل الجانبي">
-        <button type="button" id="navHomeBtn" onclick="switchMainView('home')" title="الرئيسية" aria-label="الرئيسية" class="rail-nav-btn is-active active:scale-90">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
-        </button>
-        <button type="button" id="navSearchBtn" onclick="switchMainView('search')" title="بحث رمز" aria-label="بحث رمز" class="rail-nav-btn active:scale-90">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </button>
-        <button id="notificationBellBtn" onclick="handleBellClick()" title="الجرس" aria-label="الجرس" class="rail-nav-btn active:scale-90">
-            <svg id="bellSvgIcon" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-            <span id="bellBadge" class="hidden absolute right-1.5 top-1.5 flex size-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span><span class="relative inline-flex rounded-full size-2.5 bg-[#9f1239] ring-2 ring-[#f5efe6]"></span></span>
-        </button>
-        <button type="button" id="navProfileBtn" onclick="switchMainView('profile')" title="الإعدادات" aria-label="الإعدادات" class="rail-nav-btn active:scale-90">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span id="profileAlertDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6]"></span>
-        </button>
-    </aside>
-
     <main class="w-full max-w-md mx-auto px-3.5 sm:px-4 py-3.5 flex-grow">
 
         <div id="viewHome" class="space-y-3.5">
-            <!-- بطاقة التفعيل وحفظ الشريك (تختفي بعد الارتباط) -->
-            <div id="duoBondCard" class="duo-bond-card is-unactivated glass-card px-3.5 py-3 space-y-2.5 transition">
-                <div id="duoBondSetupRow" class="flex items-center gap-2 w-full">
-                    <div class="handle-dot-wrap">
-                        <span id="duoMyStatusDot" class="handle-status-dot" aria-hidden="true"></span>
-                        <input id="duoMyHandleInput" type="text" dir="ltr" data-i18n-placeholder="chooseHandle" placeholder="اختر رمزك" autocapitalize="characters" autocomplete="off" oninput="watchMyHandleAvailability(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); activateHandleFromBondCard();}" class="duo-handle-input w-full" />
-                    </div>
-                    <button type="button" id="duoActivateBtn" onclick="activateHandleFromBondCard()" title="تفعيل رمزك" aria-label="تفعيل رمزك" class="duo-icon-action active:scale-90">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                    </button>
-                </div>
-
-                <div class="duo-bond-clip">
-                    <div id="duoBondRequestRow" class="duo-bond-reveal flex items-center gap-2 w-full">
-                        <div class="handle-dot-wrap">
-                            <span id="duoPartnerStatusDot" class="handle-status-dot" aria-hidden="true"></span>
-                            <input id="duoPartnerHandleInput" type="text" dir="ltr" data-i18n-placeholder="partnerHandle" placeholder="رمز الشريك" autocapitalize="characters" autocomplete="off" oninput="watchPartnerAvailability(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); savePartnerFromBondCard();}" class="duo-handle-input w-full" />
-                        </div>
-                        <button type="button" id="duoPartnerSaveBtn" onclick="savePartnerFromBondCard()" title="حفظ رمز الشريك" aria-label="حفظ رمز الشريك" class="duo-icon-action active:scale-90">
-                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- الشاشة المقسومة الكاملة حسب السكتش -->
             <section id="splitBondCanvas" class="split-bond-shell">
-                <!-- النصف العلوي: أنا -->
+                <!-- النصف العلوي: اسم المرسل فوق صورة العرض، ثم النبضة والخط المتصل بالجسر -->
                 <div class="split-half-top">
                     <div class="centered-identity-col">
-                        <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer"></div>
                         <span id="duoMyLabel" class="centered-identity-label">---</span>
+                        <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer"></div>
                     </div>
 
                     <div id="topPulseHeartWrap" class="flex items-center justify-center gap-2"></div>
                     <div id="topPulseTimeText" class="text-[10px] font-semibold text-stone-500"></div>
                     <div id="topLatestPulseBox" class="sketch-note-card text-center text-[11px] font-semibold text-slate-700 break-words"></div>
                     <div id="topPulseReadState" class="sketch-status-row"></div>
-                </div>
 
-                <!-- الجسر العمودي ∞ الممتد بخطين بين الطرفين -->
-                <div id="duoVerticalBond" class="duo-vertical-bond">
-                    <div class="duo-vertical-bridge-wrap" onclick="switchMainView('friends')">
-                        <span id="duoBondTopLine" class="duo-vertical-rail-line" style="background: var(--bond-top-color);" aria-hidden="true"></span>
-                        <svg class="duo-vertical-infinity-svg" viewBox="0 0 76 152" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="duoVerticalInfinityGrad" gradientUnits="userSpaceOnUse" x1="38" y1="6" x2="38" y2="146">
-                                    <stop id="duoVGradTop" offset="0%" stop-color="#a8a29e" />
-                                    <stop id="duoVGradMid" offset="50%" stop-color="#a8a29e" />
-                                    <stop id="duoVGradBottom" offset="100%" stop-color="#a8a29e" />
-                                </linearGradient>
-                            </defs>
-                            <path id="duoVerticalInfinityPath" class="duo-vertical-infinity-path" stroke="url(#duoVerticalInfinityGrad)" d="M38 14C20 14 14 34 24 54C30 66 35 72 38 76C41 80 46 86 52 98C62 118 56 138 38 138C20 138 14 118 24 98C30 86 35 80 38 76C41 72 46 66 52 54C62 34 56 14 38 14Z" />
-                        </svg>
-                        <button type="button" id="duoBondStreakPill" onclick="event.stopPropagation(); focusStreakLookup();" title="بحث ومتابعة الستريك" aria-label="بحث ومتابعة الستريك" class="hidden duo-vertical-streak-pill tabular-nums">
-                            <span>♥</span>
-                            <span id="duoBondStreakValue">0</span>
-                        </button>
-                        <span id="duoBondBottomLine" class="duo-vertical-rail-line" style="background: var(--bond-bottom-color);" aria-hidden="true"></span>
+                    <div id="duoVerticalBond" class="duo-vertical-bond">
+                        <div class="duo-vertical-bridge-wrap" onclick="switchMainView('friends')">
+                            <span id="duoBondTopLine" class="duo-vertical-rail-line" style="background: var(--bond-top-color);" aria-hidden="true"></span>
+                            <svg class="duo-vertical-infinity-svg" viewBox="0 0 76 152" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="duoVerticalInfinityGrad" gradientUnits="userSpaceOnUse" x1="38" y1="6" x2="38" y2="146">
+                                        <stop id="duoVGradTop" offset="0%" stop-color="#a8a29e" />
+                                        <stop id="duoVGradMid" offset="50%" stop-color="#a8a29e" />
+                                        <stop id="duoVGradBottom" offset="100%" stop-color="#a8a29e" />
+                                    </linearGradient>
+                                </defs>
+                                <path id="duoVerticalInfinityPath" class="duo-vertical-infinity-path" stroke="url(#duoVerticalInfinityGrad)" d="M38 14C20 14 14 34 24 54C30 66 35 72 38 76C41 80 46 86 52 98C62 118 56 138 38 138C20 138 14 118 24 98C30 86 35 80 38 76C41 72 46 66 52 54C62 34 56 14 38 14Z" />
+                            </svg>
+                            <button type="button" id="duoBondStreakPill" onclick="event.stopPropagation(); focusStreakLookup();" title="بحث ومتابعة الستريك" aria-label="بحث ومتابعة الستريك" class="hidden duo-vertical-streak-pill tabular-nums">
+                                <span>♥</span>
+                                <span id="duoBondStreakValue">0</span>
+                            </button>
+                            <span id="duoBondBottomLine" class="duo-vertical-rail-line" style="background: var(--bond-bottom-color);" aria-hidden="true"></span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- النصف السفلي: الشريك + زر القلب والتخفي في منطقة الإبهام -->
+                <!-- النصف السفلي: صورة الشريك متصلة بالخط ثم الاسم تحتها -->
                 <div class="split-half-bottom">
                     <div class="centered-identity-col">
                         <div id="duoPartnerAvatar" onclick="switchMainView('friends')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer">?</div>
                         <span id="duoPartnerLabel" class="centered-identity-label" data-i18n="partnerHandle">رمز الشريك</span>
                     </div>
 
-                    <div id="bottomPulseHeartWrap" class="flex items-center justify-center gap-2"></div>
                     <div id="bottomPulseTimeText" class="text-[10px] font-semibold text-stone-500"></div>
                     <div id="bottomLatestPulseBox" onclick="unlockBottomLatestPulse()" class="sketch-note-card text-center text-[11px] font-semibold text-slate-700 break-words"></div>
 
@@ -565,25 +391,6 @@
                 </div>
             </section>
 
-            <section id="friendProfileCard" class="hidden glass-card p-4 sm:p-5 relative overflow-hidden space-y-3 border border-[#9f1239]/55">
-                <div class="flex items-center justify-between gap-2">
-                    <button type="button" onclick="closeFriendProfile()" class="grid size-7 place-items-center text-slate-600 bg-[#fbf8f5] rounded-full border border-[#e4d8c8]">✕</button>
-                    <span id="friendProfileAnonBadge" class="hidden inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#e4d8c8] bg-[#fbf8f5] text-stone-600"></span>
-                </div>
-                <div class="flex items-center justify-between gap-2 bg-[#fbf8f5] rounded-2xl px-3.5 py-3 border border-[#e6dccd]">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-black text-[#9f1239] bg-[#f5efe6] border border-[#e4d8c8] px-3 py-1.5 rounded-full tabular-nums" id="friendHeartsReceivedBadge">0</span>
-                    <div class="flex items-center gap-2 min-w-0">
-                        <div id="friendProfileAvatar" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black">?</div>
-                        <span id="friendProfileHandle" class="font-mono text-xl font-black tracking-[0.22em] text-slate-900 uppercase truncate">---</span>
-                        <button type="button" onclick="copyFriendLink()" class="p-1.5 text-slate-600 rounded-xl">📋</button>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <button type="button" id="inviteSendPulseBtn" onclick="sendPulseFromInviteCard()" class="flex-1 bg-gradient-to-l from-[#881337] to-[#be123c] text-white font-bold py-2.5 rounded-2xl text-xs" data-i18n="sendPulse">إرسال نبضة</button>
-                    <button type="button" id="inviteBondRequestBtn" onclick="requestBondFromInviteCard()" class="px-3.5 py-2.5 rounded-2xl bg-[#fbf8f5] text-[#9f1239] border border-[#e4d8c8] font-bold text-xs">طلب ارتباط ∞</button>
-                </div>
-            </section>
-
             <section id="pulsesFeedSection" class="hidden glass-card p-4 sm:p-5 space-y-3">
                 <div id="pulseTabsTrack" data-active="incoming" class="pulse-tabs-shell">
                     <span class="pulse-tab-thumb" aria-hidden="true"></span>
@@ -596,16 +403,6 @@
                     </button>
                 </div>
                 <div id="pulsesList" class="smooth-scroll-list space-y-2.5 max-h-60 overflow-y-auto px-0.5 py-0.5"></div>
-            </section>
-
-            <section id="feelySummaryCard" class="hidden glass-card px-4 py-3 flex items-center justify-between gap-3">
-                <div class="text-right min-w-0">
-                    <p id="feelySummaryTitle" class="text-[11px] font-bold text-slate-800 truncate" data-i18n="summaryTitle">نبضة واحدة يومياً تحافظ على الستريك</p>
-                    <p id="feelySummarySub" class="text-[9.5px] text-stone-500 truncate" data-i18n="summarySub">إرفاق تلقائي لروابط SoundCloud وYouTube وTikTok</p>
-                </div>
-                <button type="button" onclick="userHandle ? shareMyLink() : switchMainView('profile')" class="px-3 py-1.5 rounded-full bg-[#9f1239] text-white text-[10px] font-bold transition active:scale-95 shrink-0">
-                    <span id="feelySummaryCta" data-i18n="shareCta">مشاركة</span>
-                </button>
             </section>
         </div>
 
@@ -726,6 +523,26 @@
         </div>
     </main>
 
+    <!-- الشريط السفلي الثابت -->
+    <nav class="fixed-bottom-nav" aria-label="التنقل السفلي">
+        <div class="w-full max-w-md mx-auto h-[62px] px-4 flex items-center justify-around">
+            <button type="button" id="navHomeBtn" onclick="switchMainView('home')" title="الرئيسية" aria-label="الرئيسية" class="relative grid size-10 place-items-center rounded-2xl bg-[#9f1239]/12 text-[#9f1239] transition-all active:scale-90">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+            </button>
+            <button type="button" id="navSearchBtn" onclick="switchMainView('search')" title="بحث رمز" aria-label="بحث رمز" class="relative grid size-10 place-items-center rounded-2xl text-stone-500 hover:text-[#9f1239] hover:bg-[#9f1239]/6 transition-all active:scale-90">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button id="notificationBellBtn" onclick="handleBellClick()" title="الجرس" aria-label="الجرس" class="relative grid size-10 place-items-center rounded-2xl text-stone-500 hover:text-[#9f1239] hover:bg-[#9f1239]/6 transition-all active:scale-90">
+                <svg id="bellSvgIcon" class="w-4 h-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                <span id="bellBadge" class="hidden absolute right-1.5 top-1.5 flex size-2.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span><span class="relative inline-flex rounded-full size-2.5 bg-[#9f1239] ring-2 ring-[#f5efe6]"></span></span>
+            </button>
+            <button type="button" id="navProfileBtn" onclick="switchMainView('profile')" title="الإعدادات" aria-label="الإعدادات" class="relative grid size-10 place-items-center rounded-2xl text-stone-500 hover:text-[#9f1239] hover:bg-[#9f1239]/6 transition-all active:scale-90">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span id="profileAlertDot" class="hidden absolute right-1.5 top-1.5 size-2 rounded-full bg-[#9f1239] ring-2 ring-[#f5efe6]"></span>
+            </button>
+        </div>
+    </nav>
+
     <div id="sendPulseSheetModal" onclick="if(event.target===this)closeSendPulseSheet()" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
         <div class="sheet-pop-in bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 space-y-3.5 border border-[#e6dccd] shadow-2xl text-right">
             <div class="flex items-center justify-between gap-2">
@@ -821,19 +638,15 @@
         const I18N = {
             ar: {
                 langBtn: 'EN', langLabel: 'اللغة / Language', offlineWait: 'بانتظار الاتصال بالشبكة',
-                chooseHandle: 'اختر رمزك', partnerHandle: 'رمز الشريك',
-                heartHint: 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة', incomingTab: 'الواردة', sentTab: 'المرسلة',
-                summaryTitle: 'نبضة واحدة يومياً تحافظ على الستريك', summarySub: 'إرفاق تلقائي لروابط SoundCloud وYouTube وTikTok',
-                shareCta: 'مشاركة', unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية', sendPulse: 'إرسال نبضة',
-                openedText: 'تمت قراءتها', pendingText: 'لم تُفتح بعد', lockedNoteText: 'نبضة جديدة مقفلة · اضغط للفتح'
+                partnerHandle: 'رمز الشريك', heartHint: 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة',
+                incomingTab: 'الواردة', sentTab: 'المرسلة', unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية',
+                openedText: 'تمت قراءتها', lockedNoteText: 'نبضة جديدة مقفلة · اضغط للفتح'
             },
             en: {
                 langBtn: 'AR', langLabel: 'Language / اللغة', offlineWait: 'Waiting for network connection',
-                chooseHandle: 'Your code', partnerHandle: 'Partner code',
-                heartHint: 'Double-tap for 100% · Hold to set intensity', incomingTab: 'Incoming', sentTab: 'Sent',
-                summaryTitle: 'One daily pulse keeps the streak alive', summarySub: 'Auto-attach SoundCloud, YouTube, and TikTok links',
-                shareCta: 'Share', unlinkBtn: 'Unlink', avatarBtn: 'Avatar', sendPulse: 'Send pulse',
-                openedText: 'Opened', pendingText: 'Not opened yet', lockedNoteText: 'New pulse locked · Tap to unlock'
+                partnerHandle: 'Partner code', heartHint: 'Double-tap for 100% · Hold to set intensity',
+                incomingTab: 'Incoming', sentTab: 'Sent', unlinkBtn: 'Unlink', avatarBtn: 'Avatar',
+                openedText: 'Opened', lockedNoteText: 'New pulse locked · Tap to unlock'
             }
         };
 
@@ -846,7 +659,6 @@
             const btn = document.getElementById('settingsLangToggleBtn');
             if (btn) btn.textContent = t('langBtn');
             document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
             syncDuoBondCard();
             renderPulsesList();
         }
@@ -855,56 +667,6 @@
             appLang = appLang === 'ar' ? 'en' : 'ar';
             localStorage.setItem('feely_lang', appLang);
             applyAppLanguage();
-        }
-
-        function setFieldStatusDot(dotId, state) {
-            const dot = document.getElementById(dotId);
-            if (!dot) return;
-            dot.classList.remove('is-checking', 'is-valid', 'is-invalid');
-            if (state === 'checking') dot.classList.add('is-checking');
-            else if (state === 'valid') dot.classList.add('is-valid');
-            else if (state === 'invalid') dot.classList.add('is-invalid');
-        }
-
-        let myAvailTimer = null, myAvailSeq = 0, partnerAvailTimer = null, partnerAvailSeq = 0;
-
-        function watchMyHandleAvailability(rawVal) {
-            const input = document.getElementById('duoMyHandleInput');
-            const cleaned = String(rawVal || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
-            if (input && input.value !== cleaned) input.value = cleaned;
-            clearTimeout(myAvailTimer);
-            const seq = ++myAvailSeq;
-            if (!cleaned) return setFieldStatusDot('duoMyStatusDot', 'idle');
-            if (!/^[A-Z0-9_]{1,24}$/.test(cleaned)) return setFieldStatusDot('duoMyStatusDot', 'invalid');
-            setFieldStatusDot('duoMyStatusDot', 'checking');
-            myAvailTimer = setTimeout(async () => {
-                try {
-                    const uid = currentUser?.uid || auth.currentUser?.uid || null;
-                    const snap = await db.ref('handles/' + cleaned).once('value');
-                    if (seq !== myAvailSeq) return;
-                    const free = !snap.exists() || (uid && snap.val() === uid);
-                    setFieldStatusDot('duoMyStatusDot', free ? 'valid' : 'invalid');
-                } catch { if (seq === myAvailSeq) setFieldStatusDot('duoMyStatusDot', 'invalid'); }
-            }, 280);
-        }
-
-        function watchPartnerAvailability(rawVal) {
-            const input = document.getElementById('duoPartnerHandleInput');
-            const cleaned = String(rawVal || '').trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
-            if (input && input.value !== cleaned) input.value = cleaned;
-            clearTimeout(partnerAvailTimer);
-            const seq = ++partnerAvailSeq;
-            if (!cleaned) return setFieldStatusDot('duoPartnerStatusDot', 'idle');
-            if (!/^[A-Z0-9_]{1,24}$/.test(cleaned)) return setFieldStatusDot('duoPartnerStatusDot', 'invalid');
-            setFieldStatusDot('duoPartnerStatusDot', 'checking');
-            partnerAvailTimer = setTimeout(async () => {
-                try {
-                    if (userHandle && cleaned === userHandle) return setFieldStatusDot('duoPartnerStatusDot', 'invalid');
-                    const snap = await db.ref('handles/' + cleaned).once('value');
-                    if (seq !== partnerAvailSeq) return;
-                    setFieldStatusDot('duoPartnerStatusDot', snap.exists() ? 'valid' : 'invalid');
-                } catch { if (seq === partnerAvailSeq) setFieldStatusDot('duoPartnerStatusDot', 'invalid'); }
-            }, 280);
         }
 
         let currentLoveValue = 0, pendingPulseScore = 0, selectedRecipientsInSheet = [], attachedMedia = null, isMediaDrawerOpen = false;
@@ -969,9 +731,14 @@
             if (!wrap || !topStop || !midStop || !bottomStop) return;
 
             const active = '#9f1239', idle = '#a8a29e', lineIdle = '#dfd3c3';
-            wrap.style.setProperty('--bond-top-color', mySentToday ? active : lineIdle);
-            wrap.style.setProperty('--bond-bottom-color', partnerSentToday ? active : lineIdle);
-            if (canvas) canvas.style.setProperty('--bond-line-color', (mySentToday && partnerSentToday) ? active : lineIdle);
+            const topLineColor = mySentToday ? active : lineIdle;
+            const bottomLineColor = partnerSentToday ? active : lineIdle;
+
+            wrap.style.setProperty('--bond-top-color', topLineColor);
+            wrap.style.setProperty('--bond-bottom-color', bottomLineColor);
+            if (canvas) {
+                canvas.style.setProperty('--bond-line-color', (mySentToday && partnerSentToday) ? active : lineIdle);
+            }
 
             topStop.setAttribute('stop-color', mySentToday ? active : idle);
             bottomStop.setAttribute('stop-color', partnerSentToday ? active : idle);
@@ -988,9 +755,6 @@
         }
 
         function syncDuoBondCard() {
-            const card = document.getElementById('duoBondCard');
-            if (card) card.classList.toggle('is-unactivated', !userHandle);
-
             const myAv = getAvatarForHandle(userHandle);
             const myAvEl = document.getElementById('duoMyAvatar');
             const myLblEl = document.getElementById('duoMyLabel');
@@ -1026,10 +790,10 @@
             const topReadEl = document.getElementById('topPulseReadState');
             if (latestSent) {
                 const sc = latestSent.score || 100;
-                if (topHeartWrap) topHeartWrap.innerHTML = `${buildAccurateHeartFill(sc, 'top_latest')}<span class="text-xs font-black text-[#9f1239] tabular-nums">${sc}%</span>`;
+                if (topHeartWrap) topHeartWrap.innerHTML = sc === 100 ? '' : `${buildAccurateHeartFill(sc, 'top_latest')}<span class="text-xs font-black text-[#9f1239] tabular-nums">${sc}%</span>`;
                 if (topTimeEl) topTimeEl.textContent = formatRelativeTime(latestSent.timestamp);
                 if (topBox) { topBox.textContent = latestSent.note || '♥'; topBox.classList.remove('is-locked'); }
-                if (topReadEl) topReadEl.innerHTML = `<span class="pulse-read-dot ${latestSent.isOpened ? 'is-opened' : 'is-pending'}"></span><span>${latestSent.isOpened ? t('openedText') : t('pendingText')}</span>`;
+                if (topReadEl) topReadEl.innerHTML = latestSent.isOpened ? `<span class="pulse-read-dot is-opened"></span><span>${t('openedText')}</span>` : '';
             } else {
                 if (topHeartWrap) topHeartWrap.innerHTML = '';
                 if (topTimeEl) topTimeEl.textContent = '';
@@ -1038,50 +802,27 @@
             }
 
             const latestInc = incomingPulses[0];
-            const botHeartWrap = document.getElementById('bottomPulseHeartWrap');
             const botTimeEl = document.getElementById('bottomPulseTimeText');
             const botBox = document.getElementById('bottomLatestPulseBox');
             if (latestInc) {
                 const locked = !latestInc.isOpened;
                 const sc = latestInc.score || 100;
-                if (botHeartWrap) botHeartWrap.innerHTML = locked ? `<span class="text-xs text-stone-400">🔒</span>` : `${buildAccurateHeartFill(sc, 'bot_latest')}<span class="text-xs font-black text-[#9f1239] tabular-nums">${sc}%</span>`;
                 if (botTimeEl) botTimeEl.textContent = formatRelativeTime(latestInc.timestamp);
                 if (botBox) {
-                    botBox.textContent = locked ? t('lockedNoteText') : (latestInc.note || '♥');
+                    botBox.textContent = locked ? t('lockedNoteText') : (latestInc.note || `${sc}%`);
                     botBox.classList.toggle('is-locked', locked);
                     botBox.classList.toggle('cursor-pointer', locked);
                 }
             } else {
-                if (botHeartWrap) botHeartWrap.innerHTML = '';
                 if (botTimeEl) botTimeEl.textContent = '';
                 if (botBox) { botBox.textContent = '—'; botBox.classList.remove('is-locked', 'cursor-pointer'); }
             }
 
             document.getElementById('pulsesFeedSection')?.classList.toggle('hidden', !userHandle && !(incomingPulses.length + sentPulses.length));
-            document.getElementById('feelySummaryCard')?.classList.toggle('hidden', !userHandle);
-            if (userHandle) {
-                document.getElementById('feelySummaryTitle').textContent = linkedPartnerHandle ? `∞ ${getPrimaryLabelForHandle(linkedPartnerHandle)}` : userHandle;
-                document.getElementById('feelySummarySub').textContent = `${t('incomingTab')} ${incomingPulses.length} · ${t('sentTab')} ${sentPulses.length}`;
-            }
-        }
-
-        function activateHandleFromBondCard() {
-            const raw = (document.getElementById('duoMyHandleInput')?.value || '').trim().toUpperCase();
-            if (!/^[A-Z0-9_]{1,24}$/.test(raw)) return showToast('A-Z / 0-9', 'error');
-            const prof = document.getElementById('usernameInput'); if (prof) prof.value = raw;
-            registerHandle();
-        }
-
-        function savePartnerFromBondCard() {
-            const target = (document.getElementById('duoPartnerHandleInput')?.value || '').trim().toUpperCase();
-            if (!userHandle || !currentUser) { switchMainView('profile'); return showToast('فعّل رمزك أولاً', 'error'); }
-            if (!target || target === userHandle) return showToast('رمز غير صالح', 'error');
-            const legacy = document.getElementById('soulmateTargetInput'); if (legacy) legacy.value = target;
-            sendSoulmateRequest();
         }
 
         async function registerHandle() {
-            const raw = (document.getElementById('usernameInput')?.value || document.getElementById('duoMyHandleInput')?.value || '').trim().toUpperCase();
+            const raw = (document.getElementById('usernameInput')?.value || '').trim().toUpperCase();
             if (!/^[A-Z0-9_]{1,24}$/.test(raw)) return showToast('A-Z / 0-9', 'error');
             const user = currentUser || auth.currentUser || (await auth.signInAnonymously().catch(() => null))?.user;
             if (!user) return;
@@ -1091,7 +832,6 @@
                 await db.ref('handles/' + raw).set(user.uid);
                 await db.ref('users/' + user.uid + '/handle').set(raw);
                 userHandle = raw; localStorage.setItem('feely_user_handle', raw);
-                document.getElementById('duoBondSetupRow')?.classList.add('hidden');
                 const uInp = document.getElementById('usernameInput'); if (uInp) { uInp.value = raw; uInp.disabled = true; }
                 listenForSoulmateState(raw); listenForIncomingPulses(raw); listenForSentPulseAcks(raw);
                 syncDuoBondCard(); showToast(raw);
@@ -1159,7 +899,7 @@
         }
 
         function sendSoulmateRequest() {
-            const target = (document.getElementById('soulmateTargetInput')?.value || document.getElementById('duoPartnerHandleInput')?.value || '').trim().toUpperCase();
+            const target = (document.getElementById('soulmateTargetInput')?.value || '').trim().toUpperCase();
             if (!userHandle || !currentUser || !target || target === userHandle) return;
             db.ref('handles/' + target).once('value', s => {
                 if (!s.exists()) return showToast(target, 'error');
@@ -1294,13 +1034,8 @@
         function renderRecentSearches() { const s = document.getElementById('recentSearchesSection'), l = document.getElementById('recentSearchesList'); if (!s || !l) return; s.classList.toggle('hidden', !recentSearches.length); l.innerHTML = recentSearches.map(c => `<button type="button" onclick="document.getElementById('searchFriendInput').value='${c}';performFriendLookup('${c}',false)" class="font-mono text-xs font-bold bg-[#fbf8f5] border border-[#e4d8c8] px-3 py-1 rounded-full">${c}</button>`).join(''); }
         function clearRecentSearches() { recentSearches = []; localStorage.removeItem('feely_recent_searches'); renderRecentSearches(); }
 
-        function openFriendProfile(handle) { const clean = handle.trim().toUpperCase(); db.ref('handles/' + clean).once('value', s => { if (!s.exists()) return; activeFriendHandle = clean; document.getElementById('friendProfileHandle').textContent = clean; document.getElementById('friendProfileCard').classList.remove('hidden'); switchMainView('home'); }); }
-        function closeFriendProfile() { activeFriendHandle = null; document.getElementById('friendProfileCard').classList.add('hidden'); }
-        function copyFriendLink() { if (activeFriendHandle) { navigator.clipboard.writeText(`${location.origin}${location.pathname}?u=${activeFriendHandle}`); showToast(activeFriendHandle); } }
-        function sendPulseFromInviteCard() { if (activeFriendHandle) { selectedRecipientsInSheet = [activeFriendHandle]; openSendPulseSheet(100); } }
-        function requestBondFromInviteCard() { if (!activeFriendHandle || !userHandle) return; const i = document.getElementById('soulmateTargetInput'); if (i) i.value = activeFriendHandle; sendSoulmateRequest(); }
+        function openFriendProfile(handle) { const clean = handle.trim().toUpperCase(); db.ref('handles/' + clean).once('value', s => { if (!s.exists()) return; activeFriendHandle = clean; switchMainView('home'); }); }
         function copyMyLink() { if (userHandle) { navigator.clipboard.writeText(`${location.origin}${location.pathname}?u=${userHandle}`); showToast(userHandle); } }
-        function shareMyLink() { if (userHandle && navigator.share) navigator.share({ title: 'Feely', url: `${location.origin}${location.pathname}?u=${userHandle}` }).catch(() => {}); else copyMyLink(); }
         function handleBellClick() { if (incomingLinkRequests.length) switchMainView('friends'); else if (unreadPulsesCount) { unreadPulsesCount = 0; switchMainView('home'); } }
 
         function toggleAnonymousMode() { isAnonymousMode = !isAnonymousMode; const p = document.getElementById('anonMiniPill'); if (p) { p.classList.toggle('hidden', !isAnonymousMode); p.firstElementChild.textContent = isAnonymousMode ? '100%' : ''; } clearTimeout(anonMiniPillTimer); if (isAnonymousMode) anonMiniPillTimer = setTimeout(() => p?.classList.add('hidden'), 2200); }
@@ -1349,8 +1084,13 @@
         function switchMainView(view) {
             currentMainView = view;
             ['home', 'friends', 'search', 'profile'].forEach(v => document.getElementById('view' + v[0].toUpperCase() + v.slice(1))?.classList.toggle('hidden', v !== view));
+            const activeCls = 'relative grid size-10 place-items-center rounded-2xl bg-[#9f1239]/12 text-[#9f1239] transition-all active:scale-90';
+            const idleCls = 'relative grid size-10 place-items-center rounded-2xl text-stone-500 hover:text-[#9f1239] hover:bg-[#9f1239]/6 transition-all active:scale-90';
             const map = { home: 'navHomeBtn', search: 'navSearchBtn', profile: 'navProfileBtn' };
-            Object.entries(map).forEach(([v, id]) => document.getElementById(id)?.classList.toggle('is-active', v === view));
+            Object.entries(map).forEach(([v, id]) => {
+                const el = document.getElementById(id);
+                if (el) el.className = v === view ? activeCls : idleCls;
+            });
         }
 
         function showToast(msg, type = 'success') { const box = document.getElementById('toastContainer'); if (!box) return; box.innerHTML = `<div class="toast-enter w-full px-4 py-3 rounded-2xl bg-[#f5efe6] border ${type === 'error' ? 'border-[#9f1239]' : 'border-[#e4d8c8]'} text-xs font-bold text-center">${escapeHtml(msg)}</div>`; setTimeout(() => { box.innerHTML = ''; }, 2400); }
@@ -1369,7 +1109,6 @@
                 const h = (snap?.val() || userHandle || '').trim().toUpperCase();
                 if (h) {
                     userHandle = h; localStorage.setItem('feely_user_handle', h);
-                    document.getElementById('duoBondSetupRow')?.classList.add('hidden');
                     const uInp = document.getElementById('usernameInput'); if (uInp) { uInp.value = h; uInp.disabled = true; }
                     listenForSoulmateState(h); listenForIncomingPulses(h); listenForSentPulseAcks(h);
                 }
