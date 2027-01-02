@@ -60,14 +60,14 @@
             z-index: 40;
         }
 
-        /* بوكسا المرسل والشريك بدون حدود خارجية ويلتقيان على حد واحد في منتصف الجسر */
+        /* إطار خارجي واحد فقط بدون أي حد داخلي يتقاطع مع الجسر */
         .split-bond-shell {
             position: relative;
             display: flex;
             flex-direction: column;
-            border: none;
-            border-radius: 0;
-            box-shadow: none;
+            border-radius: 30px;
+            border: 1px solid #e4d8c8;
+            box-shadow: 0 14px 32px -20px rgba(159, 18, 57, 0.16);
             overflow: visible;
             background: transparent;
         }
@@ -80,28 +80,43 @@
             flex-direction: column;
             align-items: center;
             gap: 8px;
+            border-top-left-radius: 29px;
+            border-top-right-radius: 29px;
         }
 
         .split-mid-seam {
             position: relative;
             width: 100%;
-            height: 1.5px;
-            background: var(--bond-rail-color);
+            height: 0;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: visible;
-            z-index: 12;
+            z-index: 15;
         }
 
         .split-half-bottom {
             background: var(--bottom-half-grad);
-            padding: 104px 18px 18px;
+            padding: 104px 18px 22px;
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 10px;
+            border-bottom-left-radius: 29px;
+            border-bottom-right-radius: 29px;
+        }
+
+        /* زر إرسال النبضة في منتصف الشاشة على الخط الفاصل بين الجسر على اليمين */
+        .seam-send-orb-slot {
+            position: absolute;
+            top: 50%;
+            inset-inline-start: 14px;
+            transform: translateY(-50%);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .sketch-note-card {
@@ -133,7 +148,6 @@
             color: #57534e;
         }
 
-        /* الجسر العمودي متمركز مباشرة فوق نقطة التقاء المرسل والشريك */
         .duo-vertical-bond {
             position: absolute;
             top: 50%;
@@ -143,7 +157,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            z-index: 15;
+            z-index: 16;
             pointer-events: auto;
         }
 
@@ -354,7 +368,7 @@
 
         <div id="viewHome" class="space-y-3.5">
             <section id="splitBondCanvas" class="split-bond-shell">
-                <!-- بوكس المرسل -->
+                <!-- بطاقة المرسل -->
                 <div class="split-half-top">
                     <div class="centered-identity-col">
                         <span id="duoMyLabel" class="centered-identity-label">---</span>
@@ -365,8 +379,25 @@
                     <div id="topPulseReadState" class="sketch-status-row"></div>
                 </div>
 
-                <!-- نقطة التقاء المرسل والشريك مع الجسر العمودي في المنتصف تماماً -->
+                <!-- الخط الفاصل بدون حد مرئي: الجسر في المنتصف وزر إرسال النبضة على اليمين -->
                 <div class="split-mid-seam">
+                    <div class="seam-send-orb-slot">
+                        <button type="button" id="mainHeartOrb" onpointerdown="startHeartCharge(event)" oncontextmenu="return false;" title="إرسال نبضة" aria-label="إرسال نبضة" class="heart-send-btn relative inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] shadow-md cursor-pointer select-none transition-all duration-150 shrink-0">
+                            <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100">
+                                <defs>
+                                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#be123c"/><stop offset="50%" stop-color="#9f1239"/><stop offset="100%" stop-color="#881337"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#e5dacb" stroke-width="5.5"/>
+                                <circle id="circularChargeRing" cx="50" cy="50" r="45" fill="none" stroke="url(#ringGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
+                            </svg>
+                            <svg id="dynamicHeartSvg" style="transform: scale(0.68);" class="w-7 h-7 transition-transform duration-75 drop-shadow-sm pointer-events-none relative z-10" viewBox="0 0 24 24">
+                                <path id="dynamicHeartMainPath" fill="#9f1239" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </button>
+                    </div>
+
                     <div id="duoVerticalBond" class="duo-vertical-bond">
                         <div class="duo-vertical-bridge-wrap" onclick="switchMainView('friends')">
                             <span class="duo-vertical-rail-line" aria-hidden="true"></span>
@@ -393,7 +424,7 @@
                     </div>
                 </div>
 
-                <!-- بوكس الشريك -->
+                <!-- بطاقة الشريك -->
                 <div class="split-half-bottom">
                     <div class="centered-identity-col">
                         <div id="duoPartnerAvatar" onclick="switchMainView('friends')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer">?</div>
@@ -402,28 +433,6 @@
 
                     <div id="bottomPulseTimeText" class="text-[10px] font-semibold text-stone-500"></div>
                     <div id="bottomLatestPulseBox" onclick="unlockBottomLatestPulse()" class="hidden sketch-note-card text-center text-[11px] font-semibold text-slate-700 break-words"></div>
-
-                    <div class="flex items-center justify-center gap-3 pt-1">
-                        <button type="button" id="mainHeartOrb" onpointerdown="startHeartCharge(event)" oncontextmenu="return false;" class="heart-send-btn relative inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] shadow-md cursor-pointer select-none transition-all duration-150 shrink-0">
-                            <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100">
-                                <defs>
-                                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#be123c"/><stop offset="50%" stop-color="#9f1239"/><stop offset="100%" stop-color="#881337"/>
-                                    </linearGradient>
-                                </defs>
-                                <circle cx="50" cy="50" r="45" fill="none" stroke="#e5dacb" stroke-width="5.5"/>
-                                <circle id="circularChargeRing" cx="50" cy="50" r="45" fill="none" stroke="url(#ringGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
-                            </svg>
-                            <svg id="dynamicHeartSvg" style="transform: scale(0.68);" class="w-9 h-9 transition-transform duration-75 drop-shadow-sm pointer-events-none relative z-10" viewBox="0 0 24 24">
-                                <path id="dynamicHeartMainPath" fill="#9f1239" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                            </svg>
-                        </button>
-                        <button type="button" id="anonymousToggleBtn" onclick="toggleAnonymousMode()" title="التصفح الخفي" class="grid size-8 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 border border-[#e4d8c8] hover:border-[#9f1239]/50 transition-all active:scale-90 shrink-0">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11h18"/><path d="M5 11l2-6c.3-.9 1.1-1.5 2-1.5h6c.9 0 1.7.6 2 1.5l2 6"/><circle cx="7.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M10 16.5h4"/></svg>
-                        </button>
-                    </div>
-                    <p id="heartGuideHint" class="text-[10px] font-medium text-stone-500 text-center" data-i18n="heartHint">لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة</p>
-                    <div id="anonMiniPill" class="hidden mini-pill-pop px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#e4d8c8]"><span id="anonMiniPillText" class="text-[10px] font-bold text-[#9f1239]"></span></div>
                 </div>
             </section>
 
@@ -582,13 +591,19 @@
         <div class="sheet-pop-in bg-[#f5efe6] rounded-3xl max-w-sm w-full p-5 space-y-3.5 border border-[#e6dccd] shadow-2xl text-right">
             <div class="flex items-center justify-between gap-2">
                 <button type="button" onclick="closeSendPulseSheet()" class="grid size-7 place-items-center rounded-full text-slate-600 bg-[#fbf8f5] border border-[#e4d8c8]">✕</button>
-                <span id="sheetSenderIdentityBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] text-[10px] font-bold text-stone-600 truncate"></span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="sheetSenderIdentityBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] text-[10px] font-bold text-stone-600 truncate"></span>
+                    <button type="button" id="anonymousToggleBtn" onclick="toggleAnonymousMode()" title="التصفح الخفي" aria-label="التصفح الخفي" class="grid size-7 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 border border-[#e4d8c8] hover:border-[#9f1239]/50 transition-all active:scale-90 shrink-0">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11h18"/><path d="M5 11l2-6c.3-.9 1.1-1.5 2-1.5h6c.9 0 1.7.6 2 1.5l2 6"/><circle cx="7.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/><path d="M10 16.5h4"/></svg>
+                    </button>
+                </div>
             </div>
             <div class="flex items-center justify-center gap-2">
                 <div id="sheetPulseScoreHeart"></div>
                 <span id="sheetNotePercentLabel" class="text-sm font-bold text-[#9f1239] tabular-nums">0%</span>
                 <span id="sheetAnonLockBadge" class="hidden text-[#9f1239]">🔒</span>
             </div>
+            <div id="anonMiniPill" class="hidden mini-pill-pop px-2.5 py-1 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] mx-auto w-fit"><span id="anonMiniPillText" class="text-[10px] font-bold text-[#9f1239]"></span></div>
             <div id="sheetFriendsContainer" class="smooth-scroll-list flex gap-2.5 overflow-x-auto pb-0.5 pt-0.5 px-1 hide-scrollbar"></div>
             <div id="sheetMediaChipRow" class="hidden"><div class="sheet-media-chip"><span id="sheetMediaChipLogo" class="brand-logo-badge"></span><span id="sheetMediaChipTitle" class="truncate max-w-[210px]"></span><button type="button" onclick="clearSheetMediaAttachment()">✕</button></div></div>
             <div id="sheetMediaDrawer" class="hidden rounded-2xl bg-[#fbf8f5] border border-[#e6dccd] p-2.5 space-y-2">
@@ -673,14 +688,14 @@
         const I18N = {
             ar: {
                 langBtn: 'EN', langLabel: 'اللغة / Language', offlineWait: 'بانتظار الاتصال بالشبكة',
-                partnerHandle: 'رمز الشريك', heartHint: 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة',
-                incomingTab: 'الواردة', sentTab: 'المرسلة', unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية',
+                partnerHandle: 'رمز الشريك', incomingTab: 'الواردة', sentTab: 'المرسلة',
+                unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية',
                 openedText: 'تمت قراءتها', lockedNoteText: 'نبضة جديدة مقفلة · اضغط للفتح'
             },
             en: {
                 langBtn: 'AR', langLabel: 'Language / اللغة', offlineWait: 'Waiting for network connection',
-                partnerHandle: 'Partner code', heartHint: 'Double-tap for 100% · Hold to set intensity',
-                incomingTab: 'Incoming', sentTab: 'Sent', unlinkBtn: 'Unlink', avatarBtn: 'Avatar',
+                partnerHandle: 'Partner code', incomingTab: 'Incoming', sentTab: 'Sent',
+                unlinkBtn: 'Unlink', avatarBtn: 'Avatar',
                 openedText: 'Opened', lockedNoteText: 'New pulse locked · Tap to unlock'
             }
         };
@@ -988,7 +1003,35 @@
         function toggleSheetMediaDrawer() { isMediaDrawerOpen = !isMediaDrawerOpen; document.getElementById('sheetMediaDrawer')?.classList.toggle('hidden', !isMediaDrawerOpen); }
         function onMediaUrlInputChange(raw) { const m = String(raw || '').match(/https:\/\/[^\s<>)"']+/i); if (!m) return; try { const u = new URL(m[0]), p = Object.entries(MEDIA_PLATFORMS).find(([, c]) => c.hosts.includes(u.hostname.toLowerCase())); if (!p) return; attachedMedia = { mediaPlatform: p[0], mediaUrl: u.toString(), mediaTitle: p[1].label }; document.getElementById('sheetMediaChipLogo').innerHTML = `<img src="https://cdn.simpleicons.org/${p[1].slug}/9f1239" alt="">`; document.getElementById('sheetMediaChipTitle').textContent = p[1].label; document.getElementById('sheetMediaChipRow')?.classList.remove('hidden'); isMediaDrawerOpen = false; document.getElementById('sheetMediaDrawer')?.classList.add('hidden'); } catch {} }
         function clearSheetMediaAttachment() { attachedMedia = null; document.getElementById('sheetMediaChipRow')?.classList.add('hidden'); }
-        function openSendPulseSheet(score) { const isAnon = isAnonymousMode || !userHandle; pendingPulseScore = isAnon ? 100 : score; document.getElementById('sheetNotePercentLabel').textContent = `${pendingPulseScore}%`; document.getElementById('sheetPulseScoreHeart').innerHTML = buildAccurateHeartFill(pendingPulseScore, `sh_${Date.now()}`); document.getElementById('sheetSenderIdentityBadge').textContent = isAnon ? 'Anon' : getPrimaryLabelForHandle(userHandle); const targets = linkedPartnerHandle ? [linkedPartnerHandle] : (activeFriendHandle ? [activeFriendHandle] : []); selectedRecipientsInSheet = targets; const c = document.getElementById('sheetFriendsContainer'); if (c) c.innerHTML = targets.map(h => `<span class="px-3 py-1.5 rounded-full border border-[#9f1239]/40 bg-[#fbf8f5] font-mono text-[10px] font-black text-[#9f1239]">∞ ${escapeHtml(getPrimaryLabelForHandle(h))}</span>`).join(''); document.getElementById('sendPulseSheetModal')?.classList.remove('hidden'); }
+        function syncAnonSheetUI() {
+            const btn = document.getElementById('anonymousToggleBtn');
+            const lock = document.getElementById('sheetAnonLockBadge');
+            const pill = document.getElementById('anonMiniPill');
+            if (btn) {
+                btn.className = isAnonymousMode
+                    ? 'grid size-7 place-items-center rounded-full bg-slate-900 text-white border border-slate-800 transition-all active:scale-90 shrink-0'
+                    : 'grid size-7 place-items-center rounded-full bg-[#fbf8f5] text-slate-600 border border-[#e4d8c8] hover:border-[#9f1239]/50 transition-all active:scale-90 shrink-0';
+            }
+            if (lock) lock.classList.toggle('hidden', !isAnonymousMode && Boolean(userHandle));
+            if (pill) {
+                pill.classList.toggle('hidden', !isAnonymousMode);
+                if (isAnonymousMode && pill.firstElementChild) pill.firstElementChild.textContent = '100%';
+            }
+            const badge = document.getElementById('sheetSenderIdentityBadge');
+            if (badge) badge.textContent = (isAnonymousMode || !userHandle) ? 'Anon' : getPrimaryLabelForHandle(userHandle);
+        }
+        function openSendPulseSheet(score) {
+            const isAnon = isAnonymousMode || !userHandle;
+            pendingPulseScore = isAnon ? 100 : score;
+            document.getElementById('sheetNotePercentLabel').textContent = `${pendingPulseScore}%`;
+            document.getElementById('sheetPulseScoreHeart').innerHTML = buildAccurateHeartFill(pendingPulseScore, `sh_${Date.now()}`);
+            syncAnonSheetUI();
+            const targets = linkedPartnerHandle ? [linkedPartnerHandle] : (activeFriendHandle ? [activeFriendHandle] : []);
+            selectedRecipientsInSheet = targets;
+            const c = document.getElementById('sheetFriendsContainer');
+            if (c) c.innerHTML = targets.map(h => `<span class="px-3 py-1.5 rounded-full border border-[#9f1239]/40 bg-[#fbf8f5] font-mono text-[10px] font-black text-[#9f1239]">∞ ${escapeHtml(getPrimaryLabelForHandle(h))}</span>`).join('');
+            document.getElementById('sendPulseSheetModal')?.classList.remove('hidden');
+        }
         function closeSendPulseSheet() { document.getElementById('sendPulseSheetModal')?.classList.add('hidden'); clearSheetMediaAttachment(); }
 
         function submitSheetPulse() {
@@ -1052,7 +1095,12 @@
         function copyMyLink() { if (userHandle) { navigator.clipboard.writeText(`${location.origin}${location.pathname}?u=${userHandle}`); showToast(userHandle); } }
         function handleBellClick() { if (incomingLinkRequests.length) switchMainView('friends'); else if (unreadPulsesCount) { unreadPulsesCount = 0; switchMainView('home'); } }
 
-        function toggleAnonymousMode() { isAnonymousMode = !isAnonymousMode; const p = document.getElementById('anonMiniPill'); if (p) { p.classList.toggle('hidden', !isAnonymousMode); p.firstElementChild.textContent = isAnonymousMode ? '100%' : ''; } clearTimeout(anonMiniPillTimer); if (isAnonymousMode) anonMiniPillTimer = setTimeout(() => p?.classList.add('hidden'), 2200); }
+        function toggleAnonymousMode() {
+            isAnonymousMode = !isAnonymousMode;
+            syncAnonSheetUI();
+            clearTimeout(anonMiniPillTimer);
+            if (isAnonymousMode) anonMiniPillTimer = setTimeout(() => document.getElementById('anonMiniPill')?.classList.add('hidden'), 2200);
+        }
         function spawnChargeNumberPulse(val) { const st = document.getElementById('chargeNumbersStage'), orb = document.getElementById('mainHeartOrb'); if (!st || !orb) return; const r = orb.getBoundingClientRect(), el = document.createElement('span'); el.className = 'charge-number-pop'; el.style.left = (activePointerCoords.x || (r.left + r.width / 2)) + 'px'; el.style.top = (activePointerCoords.y || (r.top + r.height / 2)) + 'px'; el.textContent = val + '%'; st.appendChild(el); setTimeout(() => el.remove(), 1100); }
         function updateLoveMeterUI(val, emit = false) { currentLoveValue = Math.max(0, Math.min(100, Math.round(val))); const svg = document.getElementById('dynamicHeartSvg'); if (svg) svg.style.transform = `scale(${(0.68 + currentLoveValue * 0.0074).toFixed(3)})`; const ring = document.getElementById('circularChargeRing'); if (ring) ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - currentLoveValue / 100)).toFixed(2); if (emit && isChargingHeart && !isChargeCancelArmed) spawnChargeNumberPulse(currentLoveValue); }
         function handleGlobalPointerMove(e) { if (!isChargingHeart) return; activePointerCoords = { x: e.clientX, y: e.clientY }; isChargeCancelArmed = Math.hypot(e.clientX - chargeOriginCoords.x, e.clientY - chargeOriginCoords.y) > 72; document.getElementById('mainHeartOrb')?.classList.toggle('heart-cancel-armed', isChargeCancelArmed); }
@@ -1110,7 +1158,7 @@
         function showToast(msg, type = 'success') { const box = document.getElementById('toastContainer'); if (!box) return; box.innerHTML = `<div class="toast-enter w-full px-4 py-3 rounded-2xl bg-[#f5efe6] border ${type === 'error' ? 'border-[#9f1239]' : 'border-[#e4d8c8]'} text-xs font-bold text-center">${escapeHtml(msg)}</div>`; setTimeout(() => { box.innerHTML = ''; }, 2400); }
 
         window.addEventListener('DOMContentLoaded', () => {
-            applyAppLanguage(); updateSoundUI(); applyProfileSettingsUI(); refreshAllAvatarsUI(); renderRecentSearches();
+            applyAppLanguage(); updateSoundUI(); applyProfileSettingsUI(); refreshAllAvatarsUI(); renderRecentSearches(); syncAnonSheetUI();
             const dn = document.getElementById('displayNameInput'); if (dn && myDisplayName) dn.value = myDisplayName;
             const u = (new URLSearchParams(location.search).get('u') || '').trim().toUpperCase();
             if (u && u !== 'UNDEFINED') openFriendProfile(u);
