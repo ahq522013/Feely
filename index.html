@@ -74,12 +74,12 @@
 
         .split-half-top {
             background: var(--top-half-grad);
-            padding: 18px 18px 118px;
+            padding: 18px 18px 126px;
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 0;
             border-top-left-radius: 29px;
             border-top-right-radius: 29px;
         }
@@ -97,17 +97,17 @@
 
         .split-half-bottom {
             background: var(--bottom-half-grad);
-            padding: 118px 18px 22px;
+            padding: 126px 18px 22px;
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 0;
             border-bottom-left-radius: 29px;
             border-bottom-right-radius: 29px;
         }
 
-        /* زر إرسال النبضة في منتصف الشاشة على الخط الفاصل بين الجسر على اليمين */
+        /* زر إرسال النبضة (الخيار 4) متوافق مع الخط الأوسط */
         .seam-send-orb-slot {
             position: absolute;
             top: 50%;
@@ -119,6 +119,36 @@
             justify-content: center;
         }
 
+        .orb-option-4-ring {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 72px;
+            height: 72px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #9f1239 0%, #9f1239 50%, #dfd3c3 50%, #dfd3c3 100%);
+            padding: 4px;
+            box-shadow: 0 10px 24px -10px rgba(159, 18, 57, 0.35);
+            cursor: pointer;
+            user-select: none;
+            touch-action: manipulation;
+            transition: transform 0.16s ease, box-shadow 0.2s ease;
+        }
+
+        .orb-option-4-core {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 30%, #ffffff 0%, #fbf8f5 68%, #f3eae0 100%);
+            border: 1px solid #e6dccd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 14px rgba(159, 18, 57, 0.10);
+        }
+
         .sketch-note-card {
             width: 100%;
             max-width: 280px;
@@ -127,6 +157,7 @@
             border-radius: 16px;
             padding: 9px 12px;
             box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.12);
+            margin-top: 10px;
         }
 
         .sketch-note-card.is-locked {
@@ -146,9 +177,10 @@
             font-size: 10px;
             font-weight: 700;
             color: #57534e;
+            margin-top: 8px;
         }
 
-        /* جسر 6B العمودي المزدوج المقسوم في المنتصف */
+        /* جسر 6B العمودي بدون خطوط عرضية وبخطوط طولية متصلة مباشرة بصورتي العرض */
         .duo-vertical-bond {
             position: absolute;
             top: 50%;
@@ -165,11 +197,21 @@
         .duo-6b-wrap {
             position: relative;
             width: 106px;
-            height: 222px;
+            height: 292px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+        }
+
+        .duo-6b-rail-top,
+        .duo-6b-rail-bottom {
+            width: 2px;
+            flex: 1 1 0;
+            min-height: 12px;
+            background: var(--bond-rail-color);
+            transition: background-color 0.28s ease;
         }
 
         .duo-6b-svg {
@@ -177,13 +219,7 @@
             height: 222px;
             overflow: visible;
             display: block;
-        }
-
-        .duo-6b-rail {
-            fill: none;
-            stroke: var(--bond-rail-color);
-            stroke-width: 2;
-            stroke-linecap: round;
+            flex-shrink: 0;
         }
 
         .duo-6b-loop-top,
@@ -193,18 +229,6 @@
             stroke-linecap: round;
             stroke-linejoin: round;
             transition: stroke 0.28s ease;
-        }
-
-        .duo-6b-midline {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 78px;
-            height: 2px;
-            background: #e4d8c8;
-            z-index: 2;
-            pointer-events: none;
         }
 
         .duo-vertical-streak-pill {
@@ -246,16 +270,6 @@
             overflow: hidden;
             text-overflow: ellipsis;
             text-align: center;
-        }
-
-        .handle-status-dot.is-valid {
-            background: #22c55e;
-            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.16);
-        }
-
-        .handle-status-dot.is-invalid {
-            background: #ef4444;
-            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
         }
 
         .glass-card {
@@ -318,10 +332,10 @@
         .pulse-note-locked-text { filter: blur(2.5px); opacity: 0.65; white-space: nowrap; overflow: hidden; }
         .pulse-meta-sharp-fade { color: #57534e; opacity: 0.72; }
 
-        @keyframes heartHalo { 0% { box-shadow: 0 0 0 0 rgba(159, 18, 57, 0.25); } 70% { box-shadow: 0 0 0 12px rgba(159, 18, 57, 0); } 100% { box-shadow: 0 0 0 0 rgba(159, 18, 57, 0); } }
-        .heart-send-btn { animation: heartHalo 2.2s infinite; user-select: none; touch-action: manipulation; }
-        .heart-charging { animation: none !important; box-shadow: 0 0 0 10px rgba(159, 18, 57, 0.14), 0 12px 24px -6px rgba(136, 19, 55, 0.35); transform: scale(1.06); }
-        .heart-cancel-armed { animation: none !important; border-color: #78716c !important; transform: scale(0.94) !important; }
+        @keyframes heartHalo { 0% { box-shadow: 0 0 0 0 rgba(159, 18, 57, 0.22); } 70% { box-shadow: 0 0 0 10px rgba(159, 18, 57, 0); } 100% { box-shadow: 0 0 0 0 rgba(159, 18, 57, 0); } }
+        .heart-send-btn { animation: heartHalo 2.4s infinite; }
+        .heart-charging { animation: none !important; box-shadow: 0 0 0 10px rgba(159, 18, 57, 0.16), 0 12px 24px -6px rgba(136, 19, 55, 0.38); transform: translateY(-50%) scale(1.06); }
+        .heart-cancel-armed { animation: none !important; opacity: 0.7; transform: translateY(-50%) scale(0.94); }
         @keyframes chargeNumberDriftFade { 0% { opacity: 1; transform: translate(-50%, -44px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -96px) scale(1.45); } }
         .charge-number-pop { position: fixed; z-index: 9998; pointer-events: none; color: #9f1239; font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; animation: chargeNumberDriftFade 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         @keyframes floatHeartUp { 0% { transform: translateY(0) scale(0.5) rotate(0deg); opacity: 1; } 100% { transform: translateY(-88dvh) scale(1.4) rotate(var(--rot, 20deg)); opacity: 0; } }
@@ -377,37 +391,33 @@
                     <div id="topPulseReadState" class="sketch-status-row"></div>
                 </div>
 
-                <!-- الخط الفاصل بدون حد مرئي: الجسر 6B في المنتصف وزر إرسال النبضة على اليمين -->
+                <!-- الخط الفاصل بدون حد مرئي: الجسر 6B في المنتصف وزر إرسال النبضة (الخيار 4) على اليمين -->
                 <div class="split-mid-seam">
                     <div class="seam-send-orb-slot">
-                        <button type="button" id="mainHeartOrb" onpointerdown="startHeartCharge(event)" oncontextmenu="return false;" title="إرسال نبضة" aria-label="إرسال نبضة" class="heart-send-btn relative inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] shadow-md cursor-pointer select-none transition-all duration-150 shrink-0">
-                            <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100">
-                                <defs>
-                                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#be123c"/><stop offset="50%" stop-color="#9f1239"/><stop offset="100%" stop-color="#881337"/>
-                                    </linearGradient>
-                                </defs>
-                                <circle cx="50" cy="50" r="45" fill="none" stroke="#e5dacb" stroke-width="5.5"/>
-                                <circle id="circularChargeRing" cx="50" cy="50" r="45" fill="none" stroke="url(#ringGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
-                            </svg>
-                            <svg id="dynamicHeartSvg" style="transform: scale(0.68);" class="w-7 h-7 transition-transform duration-75 drop-shadow-sm pointer-events-none relative z-10" viewBox="0 0 24 24">
-                                <path id="dynamicHeartMainPath" fill="#9f1239" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                            </svg>
+                        <button type="button" id="mainHeartOrb" onpointerdown="startHeartCharge(event)" oncontextmenu="return false;" title="إرسال نبضة" aria-label="إرسال نبضة" class="orb-option-4-ring heart-send-btn">
+                            <span class="orb-option-4-core">
+                                <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#e5dacb" stroke-width="5"/>
+                                    <circle id="circularChargeRing" cx="50" cy="50" r="45" fill="none" stroke="#9f1239" stroke-width="5" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
+                                </svg>
+                                <svg id="dynamicHeartSvg" style="transform: scale(0.72);" class="w-7 h-7 transition-transform duration-75 drop-shadow-xs pointer-events-none relative z-10" viewBox="0 0 24 24">
+                                    <path id="dynamicHeartMainPath" fill="#9f1239" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </svg>
+                            </span>
                         </button>
                     </div>
 
                     <div id="duoVerticalBond" class="duo-vertical-bond">
                         <div class="duo-6b-wrap" onclick="switchMainView('friends')">
+                            <span class="duo-6b-rail-top" aria-hidden="true"></span>
                             <svg class="duo-6b-svg" viewBox="0 0 106 222" aria-hidden="true">
-                                <line x1="53" y1="0" x2="53" y2="28" class="duo-6b-rail" />
-                                <line x1="53" y1="194" x2="53" y2="222" class="duo-6b-rail" />
                                 <path id="duo6bLoopTop" class="duo-6b-loop-top" stroke="#a8a29e" d="M53 106 C20 96, 17 34, 53 34 C89 34, 86 96, 53 106 Z" />
                                 <path id="duo6bLoopBottom" class="duo-6b-loop-bottom" stroke="#a8a29e" d="M53 116 C20 126, 17 188, 53 188 C89 188, 86 126, 53 116 Z" />
                             </svg>
-                            <span class="duo-6b-midline" aria-hidden="true"></span>
                             <button type="button" id="duoBondStreakPill" onclick="event.stopPropagation(); focusStreakLookup();" title="بحث ومتابعة الستريك" aria-label="بحث ومتابعة الستريك" class="hidden duo-vertical-streak-pill tabular-nums">
                                 <span id="duoBondStreakValue">0</span>
                             </button>
+                            <span class="duo-6b-rail-bottom" aria-hidden="true"></span>
                         </div>
                     </div>
                 </div>
@@ -419,7 +429,7 @@
                         <span id="duoPartnerLabel" class="centered-identity-label" data-i18n="partnerHandle">رمز الشريك</span>
                     </div>
 
-                    <div id="bottomPulseTimeText" class="text-[10px] font-semibold text-stone-500"></div>
+                    <div id="bottomPulseTimeText" class="text-[10px] font-semibold text-stone-500 mt-2"></div>
                     <div id="bottomLatestPulseBox" onclick="unlockBottomLatestPulse()" class="hidden sketch-note-card text-center text-[11px] font-semibold text-slate-700 break-words"></div>
                 </div>
             </section>
@@ -676,14 +686,14 @@
         const I18N = {
             ar: {
                 langBtn: 'EN', langLabel: 'اللغة / Language', offlineWait: 'بانتظار الاتصال بالشبكة',
-                partnerHandle: 'رمز الشريك', heartHint: 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة',
-                incomingTab: 'الواردة', sentTab: 'المرسلة', unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية',
+                partnerHandle: 'رمز الشريك', incomingTab: 'الواردة', sentTab: 'المرسلة',
+                unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية',
                 openedText: 'تمت قراءتها', lockedNoteText: 'نبضة جديدة مقفلة · اضغط للفتح'
             },
             en: {
                 langBtn: 'AR', langLabel: 'Language / اللغة', offlineWait: 'Waiting for network connection',
-                partnerHandle: 'Partner code', heartHint: 'Double-tap for 100% · Hold to set intensity',
-                incomingTab: 'Incoming', sentTab: 'Sent', unlinkBtn: 'Unlink', avatarBtn: 'Avatar',
+                partnerHandle: 'Partner code', incomingTab: 'Incoming', sentTab: 'Sent',
+                unlinkBtn: 'Unlink', avatarBtn: 'Avatar',
                 openedText: 'Opened', lockedNoteText: 'New pulse locked · Tap to unlock'
             }
         };
@@ -750,7 +760,6 @@
             }
         }
 
-        /* تحديث ألوان جسر 6B: نصف علوي للمرسل ونصف سفلي للشريك */
         function apply6bBondColors(mySentToday, partnerSentToday) {
             const topLoop = document.getElementById('duo6bLoopTop');
             const botLoop = document.getElementById('duo6bLoopBottom');
@@ -1085,7 +1094,7 @@
             if (isAnonymousMode) anonMiniPillTimer = setTimeout(() => document.getElementById('anonMiniPill')?.classList.add('hidden'), 2200);
         }
         function spawnChargeNumberPulse(val) { const st = document.getElementById('chargeNumbersStage'), orb = document.getElementById('mainHeartOrb'); if (!st || !orb) return; const r = orb.getBoundingClientRect(), el = document.createElement('span'); el.className = 'charge-number-pop'; el.style.left = (activePointerCoords.x || (r.left + r.width / 2)) + 'px'; el.style.top = (activePointerCoords.y || (r.top + r.height / 2)) + 'px'; el.textContent = val + '%'; st.appendChild(el); setTimeout(() => el.remove(), 1100); }
-        function updateLoveMeterUI(val, emit = false) { currentLoveValue = Math.max(0, Math.min(100, Math.round(val))); const svg = document.getElementById('dynamicHeartSvg'); if (svg) svg.style.transform = `scale(${(0.68 + currentLoveValue * 0.0074).toFixed(3)})`; const ring = document.getElementById('circularChargeRing'); if (ring) ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - currentLoveValue / 100)).toFixed(2); if (emit && isChargingHeart && !isChargeCancelArmed) spawnChargeNumberPulse(currentLoveValue); }
+        function updateLoveMeterUI(val, emit = false) { currentLoveValue = Math.max(0, Math.min(100, Math.round(val))); const svg = document.getElementById('dynamicHeartSvg'); if (svg) svg.style.transform = `scale(${(0.72 + currentLoveValue * 0.0068).toFixed(3)})`; const ring = document.getElementById('circularChargeRing'); if (ring) ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - currentLoveValue / 100)).toFixed(2); if (emit && isChargingHeart && !isChargeCancelArmed) spawnChargeNumberPulse(currentLoveValue); }
         function handleGlobalPointerMove(e) { if (!isChargingHeart) return; activePointerCoords = { x: e.clientX, y: e.clientY }; isChargeCancelArmed = Math.hypot(e.clientX - chargeOriginCoords.x, e.clientY - chargeOriginCoords.y) > 72; document.getElementById('mainHeartOrb')?.classList.toggle('heart-cancel-armed', isChargeCancelArmed); }
         function handleGlobalPointerUp() { clearTimeout(chargeDelayTimer); clearInterval(chargeStepTimer); window.removeEventListener('pointermove', handleGlobalPointerMove); window.removeEventListener('pointerup', handleGlobalPointerUp); if (isChargingHeart) { const cancel = isChargeCancelArmed; isChargingHeart = false; isChargeCancelArmed = false; document.getElementById('mainHeartOrb')?.classList.remove('heart-charging', 'heart-cancel-armed'); const score = currentLoveValue || 100; updateLoveMeterUI(0, false); if (!cancel) openSendPulseSheet(score); } }
         function startHeartCharge(e) { e.preventDefault(); if (isSendingPulse || isChargingHeart) return; const now = Date.now(), r = document.getElementById('mainHeartOrb')?.getBoundingClientRect(); chargeOriginCoords = activePointerCoords = { x: e.clientX || (r ? r.left + r.width / 2 : 0), y: e.clientY || (r ? r.top + r.height / 2 : 0) }; if (lastHeartTapTimestamp && (now - lastHeartTapTimestamp) <= 270) { lastHeartTapTimestamp = 0; return openSendPulseSheet(100); } lastHeartTapTimestamp = now; window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true }); window.addEventListener('pointerup', handleGlobalPointerUp); chargeDelayTimer = setTimeout(() => { isChargingHeart = true; document.getElementById('mainHeartOrb')?.classList.add('heart-charging'); let v = 1; updateLoveMeterUI(v, true); chargeStepTimer = setInterval(() => { if (v < 100 && !isChargeCancelArmed) updateLoveMeterUI(++v, true); }, 95); }, 240); }
