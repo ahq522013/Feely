@@ -74,7 +74,7 @@
 
         .split-half-top {
             background: var(--top-half-grad);
-            padding: 18px 18px 104px;
+            padding: 18px 18px 118px;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -97,7 +97,7 @@
 
         .split-half-bottom {
             background: var(--bottom-half-grad);
-            padding: 104px 18px 22px;
+            padding: 118px 18px 22px;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -148,6 +148,7 @@
             color: #57534e;
         }
 
+        /* جسر 6B العمودي المزدوج المقسوم في المنتصف */
         .duo-vertical-bond {
             position: absolute;
             top: 50%;
@@ -161,52 +162,49 @@
             pointer-events: auto;
         }
 
-        .duo-vertical-bridge-wrap {
+        .duo-6b-wrap {
             position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 104px;
-            height: 204px;
-            cursor: pointer;
-        }
-
-        .duo-vertical-rail-line {
-            width: 2px;
-            flex: 1 1 0;
-            min-height: 10px;
-            background: var(--bond-rail-color);
-            flex-shrink: 0;
-        }
-
-        .duo-bridge-capsule {
-            position: relative;
-            width: 96px;
-            height: 168px;
-            border-radius: 9999px;
-            background: #fbf8f5;
-            border: 2px solid var(--bond-rail-color);
+            width: 106px;
+            height: 222px;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 6px;
-            box-shadow: 0 8px 22px -14px rgba(15, 23, 42, 0.22);
-            flex-shrink: 0;
+            cursor: pointer;
         }
 
-        .duo-vertical-infinity-svg {
-            width: 82px;
-            height: 152px;
+        .duo-6b-svg {
+            width: 106px;
+            height: 222px;
             overflow: visible;
             display: block;
         }
 
-        .duo-vertical-infinity-path {
+        .duo-6b-rail {
             fill: none;
-            stroke-width: 2.75;
+            stroke: var(--bond-rail-color);
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+
+        .duo-6b-loop-top,
+        .duo-6b-loop-bottom {
+            fill: none;
+            stroke-width: 14;
             stroke-linecap: round;
             stroke-linejoin: round;
             transition: stroke 0.28s ease;
+        }
+
+        .duo-6b-midline {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 78px;
+            height: 2px;
+            background: #e4d8c8;
+            z-index: 2;
+            pointer-events: none;
         }
 
         .duo-vertical-streak-pill {
@@ -214,21 +212,21 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            z-index: 3;
-            min-width: 26px;
-            height: 18px;
-            padding: 0 6px;
+            z-index: 4;
+            min-width: 30px;
+            height: 22px;
+            padding: 0 7px;
             border-radius: 9999px;
             background: #9f1239;
-            border: 1px solid #fbf8f5;
+            border: 2px solid #fbf8f5;
             color: #ffffff;
-            font-size: 8.5px;
-            font-weight: 800;
+            font-size: 9.5px;
+            font-weight: 900;
             line-height: 1;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 3px 8px -2px rgba(159, 18, 57, 0.4);
+            box-shadow: 0 4px 10px -3px rgba(159, 18, 57, 0.45);
         }
 
         .centered-identity-col {
@@ -379,7 +377,7 @@
                     <div id="topPulseReadState" class="sketch-status-row"></div>
                 </div>
 
-                <!-- الخط الفاصل بدون حد مرئي: الجسر في المنتصف وزر إرسال النبضة على اليمين -->
+                <!-- الخط الفاصل بدون حد مرئي: الجسر 6B في المنتصف وزر إرسال النبضة على اليمين -->
                 <div class="split-mid-seam">
                     <div class="seam-send-orb-slot">
                         <button type="button" id="mainHeartOrb" onpointerdown="startHeartCharge(event)" oncontextmenu="return false;" title="إرسال نبضة" aria-label="إرسال نبضة" class="heart-send-btn relative inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#fbf8f5] border border-[#e4d8c8] shadow-md cursor-pointer select-none transition-all duration-150 shrink-0">
@@ -399,27 +397,17 @@
                     </div>
 
                     <div id="duoVerticalBond" class="duo-vertical-bond">
-                        <div class="duo-vertical-bridge-wrap" onclick="switchMainView('friends')">
-                            <span class="duo-vertical-rail-line" aria-hidden="true"></span>
-
-                            <div class="duo-bridge-capsule">
-                                <svg class="duo-vertical-infinity-svg" viewBox="0 0 82 152" aria-hidden="true">
-                                    <defs>
-                                        <linearGradient id="duoVerticalInfinityGrad" gradientUnits="userSpaceOnUse" x1="41" y1="6" x2="41" y2="146">
-                                            <stop id="duoVGradTopStart" offset="0%" stop-color="#a8a29e" />
-                                            <stop id="duoVGradTopEnd" offset="49.9%" stop-color="#a8a29e" />
-                                            <stop id="duoVGradBottomStart" offset="50.1%" stop-color="#a8a29e" />
-                                            <stop id="duoVGradBottomEnd" offset="100%" stop-color="#a8a29e" />
-                                        </linearGradient>
-                                    </defs>
-                                    <path id="duoVerticalInfinityPath" class="duo-vertical-infinity-path" stroke="url(#duoVerticalInfinityGrad)" d="M41 14C22 14 15 34 26 54C32 66 37 72 41 76C45 80 50 86 56 98C67 118 60 138 41 138C22 138 15 118 26 98C32 86 37 80 41 76C45 72 50 66 56 54C67 34 60 14 41 14Z" />
-                                </svg>
-                                <button type="button" id="duoBondStreakPill" onclick="event.stopPropagation(); focusStreakLookup();" title="بحث ومتابعة الستريك" aria-label="بحث ومتابعة الستريك" class="hidden duo-vertical-streak-pill tabular-nums">
-                                    <span id="duoBondStreakValue">0</span>
-                                </button>
-                            </div>
-
-                            <span class="duo-vertical-rail-line" aria-hidden="true"></span>
+                        <div class="duo-6b-wrap" onclick="switchMainView('friends')">
+                            <svg class="duo-6b-svg" viewBox="0 0 106 222" aria-hidden="true">
+                                <line x1="53" y1="0" x2="53" y2="28" class="duo-6b-rail" />
+                                <line x1="53" y1="194" x2="53" y2="222" class="duo-6b-rail" />
+                                <path id="duo6bLoopTop" class="duo-6b-loop-top" stroke="#a8a29e" d="M53 106 C20 96, 17 34, 53 34 C89 34, 86 96, 53 106 Z" />
+                                <path id="duo6bLoopBottom" class="duo-6b-loop-bottom" stroke="#a8a29e" d="M53 116 C20 126, 17 188, 53 188 C89 188, 86 126, 53 116 Z" />
+                            </svg>
+                            <span class="duo-6b-midline" aria-hidden="true"></span>
+                            <button type="button" id="duoBondStreakPill" onclick="event.stopPropagation(); focusStreakLookup();" title="بحث ومتابعة الستريك" aria-label="بحث ومتابعة الستريك" class="hidden duo-vertical-streak-pill tabular-nums">
+                                <span id="duoBondStreakValue">0</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -688,14 +676,14 @@
         const I18N = {
             ar: {
                 langBtn: 'EN', langLabel: 'اللغة / Language', offlineWait: 'بانتظار الاتصال بالشبكة',
-                partnerHandle: 'رمز الشريك', incomingTab: 'الواردة', sentTab: 'المرسلة',
-                unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية',
+                partnerHandle: 'رمز الشريك', heartHint: 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة',
+                incomingTab: 'الواردة', sentTab: 'المرسلة', unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية',
                 openedText: 'تمت قراءتها', lockedNoteText: 'نبضة جديدة مقفلة · اضغط للفتح'
             },
             en: {
                 langBtn: 'AR', langLabel: 'Language / اللغة', offlineWait: 'Waiting for network connection',
-                partnerHandle: 'Partner code', incomingTab: 'Incoming', sentTab: 'Sent',
-                unlinkBtn: 'Unlink', avatarBtn: 'Avatar',
+                partnerHandle: 'Partner code', heartHint: 'Double-tap for 100% · Hold to set intensity',
+                incomingTab: 'Incoming', sentTab: 'Sent', unlinkBtn: 'Unlink', avatarBtn: 'Avatar',
                 openedText: 'Opened', lockedNoteText: 'New pulse locked · Tap to unlock'
             }
         };
@@ -762,21 +750,16 @@
             }
         }
 
-        function applyVerticalInfinityGradient(mySentToday, partnerSentToday) {
-            const topStart = document.getElementById('duoVGradTopStart');
-            const topEnd = document.getElementById('duoVGradTopEnd');
-            const botStart = document.getElementById('duoVGradBottomStart');
-            const botEnd = document.getElementById('duoVGradBottomEnd');
-            if (!topStart || !topEnd || !botStart || !botEnd) return;
-
-            const active = '#9f1239', idle = '#a8a29e';
-            const topColor = mySentToday ? active : idle;
-            const botColor = partnerSentToday ? active : idle;
-
-            topStart.setAttribute('stop-color', topColor);
-            topEnd.setAttribute('stop-color', topColor);
-            botStart.setAttribute('stop-color', botColor);
-            botEnd.setAttribute('stop-color', botColor);
+        /* تحديث ألوان جسر 6B: نصف علوي للمرسل ونصف سفلي للشريك */
+        function apply6bBondColors(mySentToday, partnerSentToday) {
+            const topLoop = document.getElementById('duo6bLoopTop');
+            const botLoop = document.getElementById('duo6bLoopBottom');
+            const canvas = document.getElementById('splitBondCanvas');
+            const active = '#9f1239';
+            const idle = '#a8a29e';
+            if (topLoop) topLoop.setAttribute('stroke', mySentToday ? active : idle);
+            if (botLoop) botLoop.setAttribute('stroke', partnerSentToday ? active : idle);
+            if (canvas) canvas.style.setProperty('--bond-rail-color', (mySentToday && partnerSentToday) ? active : '#dfd3c3');
         }
 
         function unlockBottomLatestPulse() {
@@ -807,7 +790,7 @@
             const today = new Date().toDateString();
             const mySent = linkedPartnerHandle ? (sharedBondLastSent[userHandle] === today || sentPulses.some(p => (p.target || '').toUpperCase() === linkedPartnerHandle && new Date(p.timestamp || 0).toDateString() === today)) : false;
             const partnerSent = linkedPartnerHandle ? (sharedBondLastSent[linkedPartnerHandle] === today || incomingPulses.some(p => (p.senderHandle || '').toUpperCase() === linkedPartnerHandle && new Date(p.timestamp || 0).toDateString() === today)) : false;
-            applyVerticalInfinityGradient(mySent, partnerSent);
+            apply6bBondColors(mySent, partnerSent);
 
             const streakPill = document.getElementById('duoBondStreakPill');
             const streakVal = document.getElementById('duoBondStreakValue');
