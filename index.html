@@ -60,7 +60,7 @@
             z-index: 40;
         }
 
-        /* إطار خارجي واحد فقط بدون أي حد داخلي يتقاطع مع الجسر */
+        /* إطار خارجي واحد فقط بدون أي حد داخلي يقطع الجسر */
         .split-bond-shell {
             position: relative;
             display: flex;
@@ -68,52 +68,77 @@
             border-radius: 30px;
             border: 1px solid #e4d8c8;
             box-shadow: 0 14px 32px -20px rgba(159, 18, 57, 0.16);
-            overflow: visible;
-            background: transparent;
+            overflow: hidden;
+            background: linear-gradient(180deg, var(--top-half-grad, #FBF8F5) 0%, #F5EFE6 50%, #EAE0D5 100%);
         }
 
-        .split-half-top {
-            background: var(--top-half-grad);
-            padding: 18px 18px 104px;
+        .split-column-stage {
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
+            padding: 20px 18px 22px;
             gap: 0;
-            border-top-left-radius: 29px;
-            border-top-right-radius: 29px;
         }
 
-        .split-mid-seam {
+        .centered-identity-col {
             position: relative;
-            width: 100%;
-            height: 0;
+            z-index: 18;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            overflow: visible;
-            z-index: 15;
-        }
-
-        .split-half-bottom {
-            background: var(--bottom-half-grad);
-            padding: 104px 18px 22px;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
             gap: 0;
-            border-bottom-left-radius: 29px;
-            border-bottom-right-radius: 29px;
         }
 
-        /* زر إرسال النبضة (الخيار 2): دائرة عنابية بقلب أبيض مفرغ وحلقة خارجية ناعمة */
+        .centered-identity-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #1e293b;
+            max-width: 190px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .bond-seg-line {
+            width: 2px;
+            height: 28px;
+            background: var(--bond-rail-color);
+            flex-shrink: 0;
+            transition: background-color 0.28s ease;
+        }
+
+        .sketch-note-card {
+            width: 100%;
+            max-width: 270px;
+            background: #ffffff;
+            border: 1px solid #e4d8c8;
+            border-radius: 16px;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: #334155;
+            word-break: break-word;
+            flex-shrink: 0;
+        }
+
+        .sketch-note-card.is-locked {
+            filter: blur(2.5px);
+            opacity: 0.72;
+            user-select: none;
+        }
+
+        /* زر إرسال النبضة (الخيار 2) على الخط الأوسط */
         .seam-send-orb-slot {
             position: absolute;
             top: 50%;
             inset-inline-start: 14px;
             transform: translateY(-50%);
-            z-index: 20;
+            z-index: 22;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -149,69 +174,17 @@
             box-shadow: 0 6px 16px -6px rgba(159, 18, 57, 0.45);
         }
 
-        .sketch-note-card {
-            width: 100%;
-            max-width: 280px;
-            background: #ffffff;
-            border: 1px solid #e4d8c8;
-            border-radius: 16px;
-            padding: 9px 12px;
-            box-shadow: 0 4px 12px -8px rgba(15, 23, 42, 0.12);
-            margin-top: 10px;
-        }
-
-        .sketch-note-card.is-locked {
-            position: relative;
-            filter: blur(2.5px);
-            opacity: 0.72;
-            user-select: none;
-        }
-
-        .sketch-status-row {
-            width: 100%;
-            max-width: 280px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            font-size: 10px;
-            font-weight: 700;
-            color: #57534e;
-            margin-top: 8px;
-        }
-
-        /* جسر 6B العمودي المصغّر مع خطوط موصولة بدقة إلى الحد الخارجي لكل صورة عرض */
-        .duo-vertical-bond {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 16;
-            pointer-events: auto;
-        }
-
+        /* جسر 6B العمودي */
         .duo-6b-wrap {
             position: relative;
             width: 90px;
-            height: 244px;
+            height: 172px;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-        }
-
-        .duo-6b-rail-top,
-        .duo-6b-rail-bottom {
-            width: 2px;
-            height: 36px;
             flex-shrink: 0;
-            background: var(--bond-rail-color);
-            transition: background-color 0.28s ease;
+            z-index: 16;
         }
 
         .duo-6b-svg {
@@ -219,7 +192,6 @@
             height: 172px;
             overflow: visible;
             display: block;
-            flex-shrink: 0;
         }
 
         .duo-6b-loop-top,
@@ -251,27 +223,6 @@
             align-items: center;
             justify-content: center;
             box-shadow: 0 4px 10px -3px rgba(159, 18, 57, 0.45);
-        }
-
-        .centered-identity-col {
-            position: relative;
-            z-index: 18;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-        }
-
-        .centered-identity-label {
-            font-size: 11px;
-            font-weight: 800;
-            color: #1e293b;
-            max-width: 190px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-align: center;
         }
 
         .glass-card {
@@ -309,6 +260,7 @@
             justify-content: center;
             overflow: hidden;
             flex-shrink: 0;
+            transition: border-color 0.28s ease;
         }
 
         .pulse-inline-action { width: 26px; height: 26px; border-radius: 9999px; display: grid; place-items: center; color: #a8a29e; }
@@ -382,57 +334,45 @@
 
         <div id="viewHome" class="space-y-3.5">
             <section id="splitBondCanvas" class="split-bond-shell">
-                <!-- بطاقة المرسل -->
-                <div class="split-half-top">
-                    <div class="centered-identity-col">
-                        <span id="duoMyLabel" class="centered-identity-label">---</span>
-                        <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer"></div>
-                    </div>
-
-                    <div id="topLatestPulseBox" class="hidden sketch-note-card text-center text-[11px] font-semibold text-slate-700 break-words"></div>
-                    <div id="topPulseReadState" class="sketch-status-row"></div>
+                <div class="seam-send-orb-slot">
+                    <button type="button" id="mainHeartOrb" onpointerdown="startHeartCharge(event)" oncontextmenu="return false;" title="إرسال نبضة" aria-label="إرسال نبضة" class="orb-option-2-wrap heart-send-btn">
+                        <span class="orb-option-2-core">
+                            <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>
+                                <circle id="circularChargeRing" cx="50" cy="50" r="45" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
+                            </svg>
+                            <svg id="dynamicHeartSvg" style="transform: scale(0.86);" class="w-6 h-6 transition-transform duration-75 pointer-events-none relative z-10" viewBox="0 0 24 24">
+                                <path id="dynamicHeartMainPath" fill="#ffffff" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </span>
+                    </button>
                 </div>
 
-                <!-- الخط الفاصل بدون حد مرئي: الجسر 6B المصغّر في المنتصف وزر إرسال النبضة (الخيار 2) على اليمين -->
-                <div class="split-mid-seam">
-                    <div class="seam-send-orb-slot">
-                        <button type="button" id="mainHeartOrb" onpointerdown="startHeartCharge(event)" oncontextmenu="return false;" title="إرسال نبضة" aria-label="إرسال نبضة" class="orb-option-2-wrap heart-send-btn">
-                            <span class="orb-option-2-core">
-                                <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 100 100">
-                                    <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5"/>
-                                    <circle id="circularChargeRing" cx="50" cy="50" r="45" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"/>
-                                </svg>
-                                <svg id="dynamicHeartSvg" style="transform: scale(0.86);" class="w-6 h-6 transition-transform duration-75 pointer-events-none relative z-10" viewBox="0 0 24 24">
-                                    <path id="dynamicHeartMainPath" fill="#ffffff" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                </svg>
-                            </span>
+                <!-- الترتيب الطولي المتصل بدون أي فراغات -->
+                <div class="split-column-stage">
+                    <span id="duoMyLabel" class="centered-identity-label">---</span>
+                    <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer"></div>
+
+                    <span id="lineBeforeSentNote" class="bond-seg-line" aria-hidden="true"></span>
+                    <div id="topLatestPulseBox" class="hidden sketch-note-card"></div>
+                    <span id="lineAfterSentNote" class="hidden bond-seg-line" aria-hidden="true"></span>
+
+                    <div id="duoVerticalBond" class="duo-6b-wrap" onclick="switchMainView('friends')">
+                        <svg class="duo-6b-svg" viewBox="0 0 88 172" aria-hidden="true">
+                            <path id="duo6bLoopTop" class="duo-6b-loop-top" stroke="#a8a29e" d="M44 82 C18 74, 15 22, 44 22 C73 22, 70 74, 44 82 Z" />
+                            <path id="duo6bLoopBottom" class="duo-6b-loop-bottom" stroke="#a8a29e" d="M44 90 C18 98, 15 150, 44 150 C73 150, 70 98, 44 90 Z" />
+                        </svg>
+                        <button type="button" id="duoBondStreakPill" onclick="event.stopPropagation(); focusStreakLookup();" title="بحث ومتابعة الستريك" aria-label="بحث ومتابعة الستريك" class="hidden duo-vertical-streak-pill tabular-nums">
+                            <span id="duoBondStreakValue">0</span>
                         </button>
                     </div>
 
-                    <div id="duoVerticalBond" class="duo-vertical-bond">
-                        <div class="duo-6b-wrap" onclick="switchMainView('friends')">
-                            <span class="duo-6b-rail-top" aria-hidden="true"></span>
-                            <svg class="duo-6b-svg" viewBox="0 0 88 172" aria-hidden="true">
-                                <path id="duo6bLoopTop" class="duo-6b-loop-top" stroke="#a8a29e" d="M44 82 C18 74, 15 22, 44 22 C73 22, 70 74, 44 82 Z" />
-                                <path id="duo6bLoopBottom" class="duo-6b-loop-bottom" stroke="#a8a29e" d="M44 90 C18 98, 15 150, 44 150 C73 150, 70 98, 44 90 Z" />
-                            </svg>
-                            <button type="button" id="duoBondStreakPill" onclick="event.stopPropagation(); focusStreakLookup();" title="بحث ومتابعة الستريك" aria-label="بحث ومتابعة الستريك" class="hidden duo-vertical-streak-pill tabular-nums">
-                                <span id="duoBondStreakValue">0</span>
-                            </button>
-                            <span class="duo-6b-rail-bottom" aria-hidden="true"></span>
-                        </div>
-                    </div>
-                </div>
+                    <span id="lineBeforeRecvNote" class="hidden bond-seg-line" aria-hidden="true"></span>
+                    <div id="bottomLatestPulseBox" onclick="unlockBottomLatestPulse()" class="hidden sketch-note-card"></div>
+                    <span id="lineAfterRecvNote" class="bond-seg-line" aria-hidden="true"></span>
 
-                <!-- بطاقة الشريك -->
-                <div class="split-half-bottom">
-                    <div class="centered-identity-col">
-                        <div id="duoPartnerAvatar" onclick="switchMainView('friends')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer">?</div>
-                        <span id="duoPartnerLabel" class="centered-identity-label" data-i18n="partnerHandle">رمز الشريك</span>
-                    </div>
-
-                    <div id="bottomPulseTimeText" class="text-[10px] font-semibold text-stone-500 mt-2"></div>
-                    <div id="bottomLatestPulseBox" onclick="unlockBottomLatestPulse()" class="hidden sketch-note-card text-center text-[11px] font-semibold text-slate-700 break-words"></div>
+                    <div id="duoPartnerAvatar" onclick="switchMainView('friends')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer">?</div>
+                    <span id="duoPartnerLabel" class="centered-identity-label" data-i18n="partnerHandle">رمز الشريك</span>
                 </div>
             </section>
 
@@ -688,15 +628,13 @@
         const I18N = {
             ar: {
                 langBtn: 'EN', langLabel: 'اللغة / Language', offlineWait: 'بانتظار الاتصال بالشبكة',
-                partnerHandle: 'رمز الشريك', heartHint: 'لمستين لـ 100% · أو اضغط باستمرار لتحديد النسبة',
-                incomingTab: 'الواردة', sentTab: 'المرسلة', unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية',
-                openedText: 'تمت قراءتها', lockedNoteText: 'نبضة جديدة مقفلة · اضغط للفتح'
+                partnerHandle: 'رمز الشريك', incomingTab: 'الواردة', sentTab: 'المرسلة',
+                unlinkBtn: 'فك الارتباط', avatarBtn: 'صورة شخصية', lockedNoteText: 'نبضة جديدة مقفلة · اضغط للفتح'
             },
             en: {
                 langBtn: 'AR', langLabel: 'Language / اللغة', offlineWait: 'Waiting for network connection',
-                partnerHandle: 'Partner code', heartHint: 'Double-tap for 100% · Hold to set intensity',
-                incomingTab: 'Incoming', sentTab: 'Sent', unlinkBtn: 'Unlink', avatarBtn: 'Avatar',
-                openedText: 'Opened', lockedNoteText: 'New pulse locked · Tap to unlock'
+                partnerHandle: 'Partner code', incomingTab: 'Incoming', sentTab: 'Sent',
+                unlinkBtn: 'Unlink', avatarBtn: 'Avatar', lockedNoteText: 'New pulse locked · Tap to unlock'
             }
         };
 
@@ -810,36 +748,39 @@
 
             const latestSent = sentPulses[0];
             const topBox = document.getElementById('topLatestPulseBox');
-            const topReadEl = document.getElementById('topPulseReadState');
-            if (latestSent) {
-                if (latestSent.note) {
+            const lineBeforeSent = document.getElementById('lineBeforeSentNote');
+            const lineAfterSent = document.getElementById('lineAfterSentNote');
+            const hasSentNote = Boolean(latestSent && latestSent.note);
+            if (topBox) {
+                if (hasSentNote) {
                     topBox.textContent = latestSent.note;
                     topBox.classList.remove('hidden', 'is-locked');
                 } else {
                     topBox.classList.add('hidden');
                 }
-                if (topReadEl) topReadEl.innerHTML = latestSent.isOpened ? `<span class="pulse-read-dot is-opened"></span><span>${t('openedText')}</span>` : '';
-            } else {
-                if (topBox) topBox.classList.add('hidden');
-                if (topReadEl) topReadEl.innerHTML = '';
             }
+            if (lineBeforeSent) lineBeforeSent.classList.remove('hidden');
+            if (lineAfterSent) lineAfterSent.classList.toggle('hidden', !hasSentNote);
 
             const latestInc = incomingPulses[0];
-            const botTimeEl = document.getElementById('bottomPulseTimeText');
             const botBox = document.getElementById('bottomLatestPulseBox');
-            if (latestInc) {
-                const locked = !latestInc.isOpened;
-                if (botTimeEl) botTimeEl.textContent = formatRelativeTime(latestInc.timestamp);
-                if (botBox) {
+            const lineBeforeRecv = document.getElementById('lineBeforeRecvNote');
+            const lineAfterRecv = document.getElementById('lineAfterRecvNote');
+            const hasRecvNote = Boolean(latestInc);
+            if (botBox) {
+                if (hasRecvNote) {
+                    const locked = !latestInc.isOpened;
                     botBox.classList.remove('hidden');
                     botBox.textContent = locked ? t('lockedNoteText') : (latestInc.note || `${latestInc.score || 100}%`);
                     botBox.classList.toggle('is-locked', locked);
                     botBox.classList.toggle('cursor-pointer', locked);
+                } else {
+                    botBox.classList.add('hidden');
+                    botBox.classList.remove('is-locked', 'cursor-pointer');
                 }
-            } else {
-                if (botTimeEl) botTimeEl.textContent = '';
-                if (botBox) { botBox.classList.add('hidden'); botBox.classList.remove('is-locked', 'cursor-pointer'); }
             }
+            if (lineBeforeRecv) lineBeforeRecv.classList.toggle('hidden', !hasRecvNote);
+            if (lineAfterRecv) lineAfterRecv.classList.remove('hidden');
 
             document.getElementById('pulsesFeedSection')?.classList.toggle('hidden', !userHandle && !(incomingPulses.length + sentPulses.length));
         }
