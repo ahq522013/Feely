@@ -60,20 +60,21 @@
             z-index: 40;
         }
 
-        /* بوكسا المرسل والشريك يلتقيان على حد واحد في منتصف الجسر */
+        /* بوكسا المرسل والشريك بدون حدود خارجية ويلتقيان على حد واحد في منتصف الجسر */
         .split-bond-shell {
             position: relative;
             display: flex;
             flex-direction: column;
-            border-radius: 30px;
-            overflow: hidden;
-            border: 1px solid #e4d8c8;
-            box-shadow: 0 14px 32px -20px rgba(159, 18, 57, 0.16);
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            overflow: visible;
+            background: transparent;
         }
 
         .split-half-top {
             background: var(--top-half-grad);
-            padding: 18px 18px 12px;
+            padding: 18px 18px 104px;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -84,7 +85,7 @@
         .split-mid-seam {
             position: relative;
             width: 100%;
-            height: 2px;
+            height: 1.5px;
             background: var(--bond-rail-color);
             display: flex;
             align-items: center;
@@ -95,7 +96,7 @@
 
         .split-half-bottom {
             background: var(--bottom-half-grad);
-            padding: 12px 18px 18px;
+            padding: 104px 18px 18px;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -132,13 +133,18 @@
             color: #57534e;
         }
 
-        /* الجسر العمودي داخل كبسولة بيضاوية محددة بالبيج */
+        /* الجسر العمودي متمركز مباشرة فوق نقطة التقاء المرسل والشريك */
         .duo-vertical-bond {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            width: 100%;
+            z-index: 15;
+            pointer-events: auto;
         }
 
         .duo-vertical-bridge-wrap {
@@ -189,7 +195,6 @@
             transition: stroke 0.28s ease;
         }
 
-        /* كبسولة ستريك مصغرة بدون قلب وبحد رفيع */
         .duo-vertical-streak-pill {
             position: absolute;
             top: 50%;
@@ -356,10 +361,12 @@
                         <div id="duoMyAvatar" onclick="switchMainView('profile')" class="pulse-avatar-circle text-[#9f1239] font-mono text-xs font-black cursor-pointer"></div>
                     </div>
 
-                    <div id="topPulseTimeText" class="text-[10px] font-semibold text-stone-500"></div>
                     <div id="topLatestPulseBox" class="hidden sketch-note-card text-center text-[11px] font-semibold text-slate-700 break-words"></div>
                     <div id="topPulseReadState" class="sketch-status-row"></div>
+                </div>
 
+                <!-- نقطة التقاء المرسل والشريك مع الجسر العمودي في المنتصف تماماً -->
+                <div class="split-mid-seam">
                     <div id="duoVerticalBond" class="duo-vertical-bond">
                         <div class="duo-vertical-bridge-wrap" onclick="switchMainView('friends')">
                             <span class="duo-vertical-rail-line" aria-hidden="true"></span>
@@ -385,9 +392,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- الحد المشترك بين البوكسين في منتصف الجسر -->
-                <div class="split-mid-seam" aria-hidden="true"></div>
 
                 <!-- بوكس الشريك -->
                 <div class="split-half-bottom">
@@ -734,16 +738,6 @@
             });
         }
 
-        function fetchHandleAvatarFromCloud(h, cb) {
-            const c = (h || '').trim().toUpperCase();
-            if (!c || c === 'مجهول') return;
-            if (avatarsCache[c]) return cb?.(avatarsCache[c]);
-            db.ref('avatars/' + c).once('value', s => {
-                const v = s.val();
-                if (v) { avatarsCache[c] = v; localStorage.setItem('feely_avatars_cache', JSON.stringify(avatarsCache)); cb?.(v); }
-            });
-        }
-
         function focusStreakLookup() {
             switchMainView('search');
             const input = document.getElementById('searchFriendInput');
@@ -753,7 +747,6 @@
             }
         }
 
-        /* التدرج ينتهي في المنتصف تماماً ولا يتمدد للحلقة الثانية، والخطوط الخارجية تبقى بيج */
         function applyVerticalInfinityGradient(mySentToday, partnerSentToday) {
             const topStart = document.getElementById('duoVGradTopStart');
             const topEnd = document.getElementById('duoVGradTopEnd');
@@ -761,9 +754,7 @@
             const botEnd = document.getElementById('duoVGradBottomEnd');
             if (!topStart || !topEnd || !botStart || !botEnd) return;
 
-            const active = '#9f1239';
-            const idle = '#a8a29e';
-
+            const active = '#9f1239', idle = '#a8a29e';
             const topColor = mySentToday ? active : idle;
             const botColor = partnerSentToday ? active : idle;
 
@@ -809,11 +800,9 @@
             if (streakVal) streakVal.textContent = String(linkedPartnerHandle ? (activeStreaksCache[linkedPartnerHandle] || 0) : 0);
 
             const latestSent = sentPulses[0];
-            const topTimeEl = document.getElementById('topPulseTimeText');
             const topBox = document.getElementById('topLatestPulseBox');
             const topReadEl = document.getElementById('topPulseReadState');
             if (latestSent) {
-                if (topTimeEl) topTimeEl.textContent = formatRelativeTime(latestSent.timestamp);
                 if (latestSent.note) {
                     topBox.textContent = latestSent.note;
                     topBox.classList.remove('hidden', 'is-locked');
@@ -822,7 +811,6 @@
                 }
                 if (topReadEl) topReadEl.innerHTML = latestSent.isOpened ? `<span class="pulse-read-dot is-opened"></span><span>${t('openedText')}</span>` : '';
             } else {
-                if (topTimeEl) topTimeEl.textContent = '';
                 if (topBox) topBox.classList.add('hidden');
                 if (topReadEl) topReadEl.innerHTML = '';
             }
